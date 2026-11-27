@@ -1,5 +1,9 @@
 # Changelog
 
+## 27 novembre 2026 — requisiti della versione 0.11 (documentazione)
+
+- Registrati in [REQUISITI_E_TODO.md](docs/REQUISITI_E_TODO.md) i requisiti del prossimo candidato 0.11.0: REL-011-01, UI-VUOTI-01, UI-ARCHIVIO-01, FIT-COMPAT-01, ZONE-04, SOGLIA-STIMA-01, FC-OSS-01, CSV-LINGUA-01 e STORICO-CORR-01, (ZONE-04 comprende anche il cambio del tipo di riferimento e l'inserimento di riferimenti fuori dai test), con testo originale della richiesta, analisi dello stato attuale, criteri di accettazione e decisioni aperte. Riferimenti: guida PCRS 2.4.0 e athletes-test v2.5. Solo documentazione: nessuna modifica al codice o ai binari.
+
 ## 24 novembre 2026 — opentelemetry-api 1.45.2 (avviso Dependabot 1)
 
 - Lockfile Windows e hash aggiornati da `opentelemetry-api` 1.45.1 a 1.45.2, dipendenza indiretta di FastAPI, per la correzione ReDoS nell'analisi di `traceparent`. Fuorigiri non configura un tracer OpenTelemetry, quindi FastAPI non esegue il codice vulnerabile; le intestazioni HTTP non possono comunque contenere a capo. Nessun binario ricompilato: i candidati e la release `v0.10.0-alpha.1` contengono ancora 1.45.1. Android non fissa la versione, che viene risolta alla build successiva. Test Python superati nel venv aggiornato.

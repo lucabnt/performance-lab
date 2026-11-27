@@ -1,5 +1,74 @@
 # Requisiti e to-do
 
+## Versione 0.11 — requisiti del nuovo candidato, 27 novembre 2026
+
+Richiesta dell'utente, testo originale: «Pensavo di implementare nel nuovo candidato, che vorrei corrispondesse a una nuova 0.11, alcune modifiche / Grafici e elementi senza una occorrenza nascosti; lasciare solo tabelle nel caso vuote / Riordinare impostazioni/Archivio e scambio > rendere il tutto più pulito e chiaro / Assicurarsi che file Fit export di GoldenCheetah siano ben accetti da fuorigiri, oltre a Zwift, altri possibili sistemi / Come cambiare soglie riferimento di fuorigiri/inserire nuove soglie riferimento? > spiegalo, non è chiaro al momento > allinea le impstazioni di default alla nuova training guide di pcrs / Altre FC max/FC soglia osservate, fuori dal test per eventuale uso di FC max come riferimento per le soglie in assenza di altro / rivedere standard csv input (alternativo in italiano e inglese) / correggere storico PCRS in fuorigiri e protocolli > come correggo uno storico già importato ora che ho un csv aggiornato con alcune correzioni generali? suggerisci un approccio». Dopo l'analisi: «Prima solo i requisiti». **Requisiti registrati; nessuna implementazione.** Riferimenti esterni: guida all'allenamento PCRS 2.4.0 del 25 novembre 2026 (cap. 6.4–6.6 e 7.3) e archivio athletes-test v2.5 (commit `f483853`), materiale di riferimento e non istruzioni operative.
+
+### REL-011-01 — versione prodotto 0.11.0
+
+- Il candidato che raccoglie i requisiti seguenti esce come versione prodotto **0.11.0** (`pyproject.toml`, poi `scripts/verify_versions.py`; Android `versionCode` 1100), con identificativo candidato separato. Le versioni di motori, report e formati cambiano solo dove cambia davvero il contenuto.
+- Criteri: tutti i requisiti inclusi nel candidato implementati e verificati secondo il registro; quelli rinviati indicati esplicitamente nelle note del candidato.
+
+### UI-VUOTI-01 — grafici e blocchi senza dati nascosti
+
+- Grafici, riepiloghi grafici e blocchi descrittivi senza almeno un dato rappresentabile non vengono mostrati; le tabelle restano visibili con un messaggio «nessun dato» esplicito, così l'assenza resta leggibile.
+- Criteri: verifica vista per vista (profilo, dettaglio test, storici e confronti, gruppi, report a schermo); nessun dato nascosto quando ne esiste almeno uno; i valori `null` restano assenti e non diventano zero; schermate della galleria aggiornate. Da decidere nell'implementazione se il criterio vale anche per i report PDF (renderer versionato) o solo per la UI.
+
+### UI-ARCHIVIO-01 — Archivio e scambio e impostazioni più chiari
+
+- La pagina unica oggi mescola Intervals.icu, report salvati, importazioni CSV, esportazione dello storico, copia dell'archivio, condivisione e collaboratori, suggerimenti in assenza di misure e lo scambio precedente con chiave condivisa.
+- Proposta da confermare in implementazione: sezioni distinte **Importa**, **Esporta e report**, **Backup e ripristino**, **Sincronizzazione e collaboratori**, **Impostazioni società** (Intervals.icu, riferimenti e zone di ZONE-04, suggerimenti); lo scambio con chiave condivisa in **Avanzate**.
+- Criteri: nessuna funzione persa o duplicata solo per parità nominale (UI-SUITE-001); permessi per ruolo invariati; desktop e Android coerenti; traduzioni IT/EN; schermate aggiornate. Nessun cambiamento a formati, sync o backup.
+
+### FIT-COMPAT-01 — FIT di GoldenCheetah, Zwift e altri esportatori
+
+- Obiettivo: i FIT esportati da GoldenCheetah, Zwift, MyWhoosh e dagli altri sistemi in uso (per esempio Garmin, Wahoo, Rouvy) si importano, oppure vengono rifiutati con un messaggio comprensibile e un'azione indicata.
+- Stato: il decodificatore è volutamente rigoroso (CRC obbligatorio, timestamp duplicati o non ordinati, più sessioni senza scelta, limite di 100.000 campioni). L'unico FIT reale provato è quello MyWhoosh di FIT-SESSIONE-01; il corpus reale di INC-01 non è ancora disponibile.
+- Criteri: corpus di FIT reali autorizzati e anonimizzati (senza GPS né numeri di serie) per ogni esportatore, conservato come test di regressione con risultati attesi; ogni rilassamento di un controllo è esplicito, motivato e visibile come avviso nella UI (oggi gli avvisi del decodificatore non sono mostrati); nessuna ricostruzione di dati mancanti. Senza file reali non si dichiara la compatibilità.
+
+### ZONE-04 — riferimenti delle zone: spiegazione, impostazioni della società e allineamento alla guida 2.4.0
+
+- Situazione attuale: zone = schema percentuale × riferimento (FC: FTHR, oppure FC max; watt: soglia, oppure MAP/FTP). Il riferimento arriva dal test (CSV `soglia_w`/`fthr_bpm`, oppure soglia dichiarata o coefficiente × MAP nell'incrementale); nel profilo le zone si scelgono fra ultime disponibili, adottate da un test e personalizzate (ZONE_TEST_E_PROFILO.md). Lo schema predefinito `PCRS-SOGLIA-5Z` v1 è fisso nel codice e non è configurabile per società.
+- Differenze dalla guida §7.3: watt con gli stessi confini (55/75/90/105), ma Z5 fino al 120% e oltre una fascia Sprint; FC diversa: guida ≤80 / 81–89 / 90–93 / 94–102 / >102 contro v1 <81 / <90 / <100 / ≤105 / oltre.
+- Richiesto:
+  1. guida comprensibile nella UI e nella documentazione su come cambiare o aggiungere riferimenti e schemi;
+  2. schema `PCRS-SOGLIA-5Z` **versione 2** allineato alla guida 2.4.0, con confini e inclusività documentati; v1 conservata;
+  3. sezione «Riferimenti e zone» nelle impostazioni della società: elenco versionato degli schemi, scelta del predefinito, creazione di nuovi schemi, con revisioni firmate e permessi Admin dati;
+  4. **cambio del tipo di riferimento** per schema e per atleta: oggi sono ammessi solo FTHR, FC massima del test e FC massima di riferimento per la FC, e soglia, MAP e FTP per i watt. Da valutare nuovi tipi distinti e non intercambiabili, previsti dalla guida §6.5–6.6 e 7.3: prima e seconda soglia misurate (P1/P2, LT1/LT2 o VT1/VT2 con metodo), potenza critica su strada, FTHR del test di 30 minuti. Per gli atleti senza FTHR si deve poter scegliere la FC massima osservata (FC-OSS-01);
+  5. **inserimento di un nuovo valore di riferimento fuori da un test**: per esempio una soglia corretta dalla verifica sul campo, una CP da allenamenti e gare o una FTHR osservata. Ogni valore ha atleta, data, tipo, valore, metodo, stato (misurato o provvisorio), fonte e note, con le proprie revisioni. Il profilo lo può adottare come le zone da un test, in modalità «ultime disponibili» o con scelta esplicita. Le zone personalizzate di oggi restano, ma non sostituiscono questo storico dei riferimenti.
+- Criteri: snapshot già salvati nei test e nei profili mai ricalcolati; versione dello schema sempre visibile accanto agli intervalli. **Decisione aperta:** se le zone ricavate in lettura per i test storici senza snapshot passino alla v2 (proposta: sì, con etichetta di versione) oppure restino v1.
+
+### SOGLIA-STIMA-01 — stime provvisorie secondo la convenzione della società
+
+- La guida §6.5–6.6 definisce: soglia stimata = coefficiente × (Pint − 10 W), arrotondata ai 5 W inferiori; senza secondi del gradino incompleto coefficiente × Pstep; coefficienti 0,80 Esordienti, 0,75 Allievi, 0,775 solo nel primo anno da Allievo alle condizioni della guida; correzione individuale dalla verifica sul campo; FTHR provvisoria = 0,91 × FC massima di riferimento.
+- Oggi Fuorigiri conosce solo coefficiente × MAP (`stimata_da_map`) e non calcola la FTHR.
+- Criteri: metodi espliciti e versionati, applicati solo per scelta dichiarata, mai come coefficiente universale implicito; coefficiente, base (Pint − 10 o Pstep), stato «provvisoria» (coefficiente di categoria o corretto dalla verifica) e data registrati; il primo profilo di lattato o la FTHR del test di 30 minuti prevalgono; nessun ricalcolo degli storici. Riferimenti numerici indipendenti dagli esempi della guida.
+
+### FC-OSS-01 — FC massima e FC soglia osservate fuori dal test
+
+- Nuovo dato dell'atleta «osservazione FC»: data, valore in bpm, tipo (FC massima o FC di soglia), contesto (gara, allenamento, test di 30 minuti, altro test), fonte (manuale o FIT), segnale attendibile, note.
+- Il profilo mostra la FC massima di riferimento con provenienza, scelta esplicitamente fra test e osservazioni; può alimentare la FTHR provvisoria di SOGLIA-STIMA-01 solo con scelta esplicita.
+- Criteri: da FIT nessun picco isolato (criterio di durata minima o filtro degli artefatti documentato); niente FC massima da Wingate o «220 meno l'età» (guida §6.6); revisioni, eliminazione recuperabile, sync e backup come le altre misure; import CSV e modello dedicati.
+
+### CSV-LINGUA-01 — standard CSV di input in italiano e in inglese, allineato ad athletes-test v2.5
+
+- Problema: l'intestazione aerobica di Fuorigiri usa `map_w`/`map_alt_w`, dismesse da athletes-test v2.5, che usa `pstep_w`, `pstep_origine`, `pint_w`, `secondi_oltre_s`, `pmax_referto_w`, `pmax_referto_alt_w`, `lavoro_kj`, `verifica_protocollo`. Con il CSV v2.5 la MAP resterebbe vuota e i nuovi campi finirebbero solo nei campi grezzi.
+- Richiesto: chiavi interne stabili con intestazioni italiane e inglesi equivalenti, riconosciute automaticamente (senza mescolare le due lingue nello stesso file); modelli scaricabili in entrambe le lingue; intestazioni precedenti accettate come alias con avviso; profilo CSV per i protocolli (`partenza_w`, `incremento_w`, `gradino_s`).
+- Semantica: Pstep (ultimo step completo) corrisponde alla MAP di Fuorigiri; `pmax_referto_w` (campione massimo del software) resta un campo distinto e non entra mai nella MAP; Pint separata e calcolata solo dove definita.
+- Criteri: guida IMPORT_CSV.md aggiornata; vettori di test con i due file d'esempio; export CSV coerenti con l'import e con `csv_safety`.
+
+### STORICO-CORR-01 — correzione di uno storico già importato
+
+- Problema: un nuovo import salta i test con lo stesso `test_id`, quindi un CSV corretto viene ignorato. L'archivio attuale contiene per la serie `AER-SIM-CY2` il «Maximum Power» nella MAP (secondo athletes-test v2.4 oltre l'ultimo gradino in 17 test su 39) e soglie superate dalla v2.5 (24 ricalcolate); il protocollo storico ha definizione vuota.
+- Approccio proposto, come estensione di ANTRO-INCREMENTALE-01 a test aerobici, anaerobici, atleti e protocolli:
+  1. abbinamento con l'ID esterno (`test_id`, `atleta_id`, `protocollo_id`);
+  2. anteprima delle differenze campo per campo: campi nuovi, valori cambiati (vecchio → nuovo), righe assenti dal CSV solo segnalate e mai eliminate;
+  3. conferma con `plan_hash` e salvataggio atomico; nuova revisione per ogni record cambiato con motivo e impronta del file d'origine; revisioni, firme, file e report salvati conservati;
+  4. protocollo `AER-SIM-CY2` con una nuova versione contenente la definizione della rampa;
+  5. elenco dei profili con zone adottate da revisioni ora superate, da riadottare esplicitamente; nessun aggiornamento automatico degli snapshot.
+- Scartati: cancellare e reimportare (perde revisioni, collegamenti, zone adottate e report); correzione manuale test per test (fattibile, ma onerosa su oltre 80 righe).
+- Dipende da CSV-LINGUA-01 per la lettura del formato v2.5. Criteri: prova su un archivio QA nuovo con la copia anonimizzata dello storico, mai sull'archivio dell'utente; risultato verificato prima di applicarlo ai dati reali.
+
 ## FIT-SESSIONE-01 — FIT con fine sessione uguale all'inizio, 20 novembre 2026
 
 Segnalazione dell'utente: un FIT di MyWhoosh (ramp test, una sola sessione) non si importa e compare «FIT privo di un tracciato temporale utilizzabile». Causa: nel messaggio `session` MyWhoosh scrive in `timestamp` (fine) lo stesso istante di `start_time`; l'importatore, che riceve sempre la sessione selezionata dalla UI, teneva soltanto i campioni compresi fra inizio e fine, cioè uno solo. **Implementato nei sorgenti e verificato localmente**; non incluso nei binari di `v0.10.0-alpha.1`.

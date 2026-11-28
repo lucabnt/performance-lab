@@ -25,6 +25,8 @@ export function AthleteProgression({
   const series = progressionSeries(tests, protocols, metric);
   const selected = selection ?? series.slice(0, 1).map(s => s.id),
     shown = series.filter(s => selected.includes(s.id));
+  // UI-VUOTI-01: without any test the progression has nothing to show.
+  if (!tests.length) return null;
   return (
     <section className="panel protocol">
       <div className="panel-head">

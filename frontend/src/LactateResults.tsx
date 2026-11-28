@@ -40,85 +40,87 @@ export function LactateResults({analysis: l, Plot}: {analysis: Row; Plot: any}) 
           ))}
         </select>
       </label>
-      <Plot
-        onPoint={(p: Row) => {
-          const match = estimated.find(
-            r => Math.abs(r.value - p?.x) < 0.01 && Math.abs(r.concentration_mmol_l - p?.y) < 0.01
-          );
-          if (match) setSelected(match.concentration_mmol_l);
-        }}
-        data={[
-          {
-            x: points.map((r: Row) => r.power_w),
-            y: points.map((r: Row) => r.mmol_l),
-            type: 'scatter',
-            mode: 'markers',
-            name: tr('Prelievi associati al carico'),
-            marker: {size: 9}
-          },
-          ...(interpolable
-            ? [
+      {(points.length > 0 || estimated.length > 0) && (
+        <Plot
+          onPoint={(p: Row) => {
+            const match = estimated.find(
+              r => Math.abs(r.value - p?.x) < 0.01 && Math.abs(r.concentration_mmol_l - p?.y) < 0.01
+            );
+            if (match) setSelected(match.concentration_mmol_l);
+          }}
+          data={[
+            {
+              x: points.map((r: Row) => r.power_w),
+              y: points.map((r: Row) => r.mmol_l),
+              type: 'scatter',
+              mode: 'markers',
+              name: tr('Prelievi associati al carico'),
+              marker: {size: 9}
+            },
+            ...(interpolable
+              ? [
+                  {
+                    x: points.map((r: Row) => r.power_w),
+                    y: points.map((r: Row) => r.mmol_l),
+                    type: 'scatter',
+                    mode: 'lines',
+                    name: tr('Interpolazione lineare'),
+                    line: {dash: 'dash', color: '#1a62b7'}
+                  }
+                ]
+              : []),
+            {
+              x: estimated.map(r => r.value),
+              y: estimated.map(r => r.concentration_mmol_l),
+              text: estimated.map(r => numberText(r.hr_bpm) + ' bpm · ' + numberText(r.wkg) + ' W/kg'),
+              type: 'scatter',
+              mode: 'markers',
+              name: tr('Valori stimati ai livelli richiesti'),
+              marker: {symbol: 'diamond', size: 10, color: '#b44d78'}
+            },
+            ...(l.curve?.length
+              ? [
+                  {
+                    x: l.curve.map((r: Row) => r.power_w),
+                    y: l.curve.map((r: Row) => r.mmol_l),
+                    type: 'scatter',
+                    mode: 'lines',
+                    visible: 'legendonly',
+                    name: tr('Fit cubico per Dmax'),
+                    line: {dash: 'dot'}
+                  }
+                ]
+              : [])
+          ]}
+          layout={{
+            xaxis: {title: {text: tr('Carico associato · W')}},
+            yaxis: {title: {text: tr('Lattato · mmol/L')}},
+            shapes: estimated
+              .filter(r => selected == null || selected === r.concentration_mmol_l)
+              .flatMap(r => [
                 {
-                  x: points.map((r: Row) => r.power_w),
-                  y: points.map((r: Row) => r.mmol_l),
-                  type: 'scatter',
-                  mode: 'lines',
-                  name: tr('Interpolazione lineare'),
-                  line: {dash: 'dash', color: '#1a62b7'}
-                }
-              ]
-            : []),
-          {
-            x: estimated.map(r => r.value),
-            y: estimated.map(r => r.concentration_mmol_l),
-            text: estimated.map(r => numberText(r.hr_bpm) + ' bpm · ' + numberText(r.wkg) + ' W/kg'),
-            type: 'scatter',
-            mode: 'markers',
-            name: tr('Valori stimati ai livelli richiesti'),
-            marker: {symbol: 'diamond', size: 10, color: '#b44d78'}
-          },
-          ...(l.curve?.length
-            ? [
+                  type: 'line',
+                  xref: 'x',
+                  yref: 'paper',
+                  x0: r.value,
+                  x1: r.value,
+                  y0: 0,
+                  y1: 1,
+                  line: {color: '#b44d78', dash: 'dot', width: 1}
+                },
                 {
-                  x: l.curve.map((r: Row) => r.power_w),
-                  y: l.curve.map((r: Row) => r.mmol_l),
-                  type: 'scatter',
-                  mode: 'lines',
-                  visible: 'legendonly',
-                  name: tr('Fit cubico per Dmax'),
-                  line: {dash: 'dot'}
+                  type: 'line',
+                  xref: 'paper',
+                  x0: 0,
+                  x1: 1,
+                  y0: r.concentration_mmol_l,
+                  y1: r.concentration_mmol_l,
+                  line: {color: '#b44d7833', dash: 'dot', width: 1}
                 }
-              ]
-            : [])
-        ]}
-        layout={{
-          xaxis: {title: {text: tr('Carico associato · W')}},
-          yaxis: {title: {text: tr('Lattato · mmol/L')}},
-          shapes: estimated
-            .filter(r => selected == null || selected === r.concentration_mmol_l)
-            .flatMap(r => [
-              {
-                type: 'line',
-                xref: 'x',
-                yref: 'paper',
-                x0: r.value,
-                x1: r.value,
-                y0: 0,
-                y1: 1,
-                line: {color: '#b44d78', dash: 'dot', width: 1}
-              },
-              {
-                type: 'line',
-                xref: 'paper',
-                x0: 0,
-                x1: 1,
-                y0: r.concentration_mmol_l,
-                y1: r.concentration_mmol_l,
-                line: {color: '#b44d7833', dash: 'dot', width: 1}
-              }
-            ])
-        }}
-      />
+              ])
+          }}
+        />
+      )}
       <div className="table-scroll">
         <table>
           <thead>

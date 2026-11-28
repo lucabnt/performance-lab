@@ -1,5 +1,19 @@
 # Changelog
 
+## 27 novembre 2026 — schemi delle zone della società, riferimenti dell'atleta, Archivio riordinato e versione 0.11.0 (ZONE-04, SOGLIA-STIMA-01, FC-OSS-01, UI-ARCHIVIO-01, UI-VUOTI-01, FIT-COMPAT-01, REL-011-01)
+
+- **Zone:** schema `PCRS-SOGLIA-5Z` v2 allineato alla guida 2.4.0 (fasce FC 81/90/94/102 %, potenza fino a 120 % più Sprint), predefinito per i test dal 25 novembre 2026; v1 invariato per i precedenti. Nuova sezione **Impostazioni società → Schemi delle zone**: schema in vigore, storico, schemi disponibili, nuovi schemi e cambio del predefinito con scelta «dal giorno» o «anche ai test passati senza tracciato». Le zone salvate nei test non vengono riscritte. Nuovi riferimenti negli schemi: FC massima di riferimento, FC alla prima/seconda soglia, P1, P2, CP.
+- **Riferimenti dell'atleta** nel profilo: valori datati con metodo, stato e contesto (FTHR anche da test di 30 minuti, FC massima osservata, soglie, CP, FTP); stime provvisorie su richiesta (soglia = coefficiente × (Pint − 10 W) arrotondata ai 5 W; FTHR = 0,91 × FC massima); FC massima da file FIT mantenuta per almeno 5 s. Le zone automatiche del profilo usano lo schema in vigore con l'ultimo riferimento; la FC massima di riferimento è la più alta attendibile.
+- **Archivio e scambio** diviso in sei schede (Importa, Esporta e report, Backup e ripristino, Sincronizzazione e collaboratori, Impostazioni società, Avanzate).
+- **Elementi vuoti** nascosti nella UI (grafici antropometrico, crescita, lattato, progressione, ultima MAP, schede dei riferimenti); tabelle vuote con messaggio. PDF invariati.
+- **FIT:** avvisi del decodificatore mostrati nell'editor; struttura del corpus di file reali e test di regressione, in attesa dei file.
+- Versione prodotto **0.11.0** nei sorgenti. I report dei test si rigenerano quando cambia lo schema delle zone in vigore per la loro data. Nessun binario prodotto. [Prove](docs/VERIFICA.md).
+
+## 27 novembre 2026 — CSV in italiano e inglese, formato v2.5 e correzione dello storico (CSV-LINGUA-01, STORICO-CORR-01)
+
+- Import CSV: intestazioni tutte italiane o tutte inglesi per ogni tracciato, riconosciute dal file (file misti rifiutati); modelli scaricabili anche con intestazioni inglesi. Test aerobici allineati ad athletes-test v2.5: `pstep_w` è la MAP, `pint_w` la MAP interpolata; massimo a referto, secondi del gradino incompleto, lavoro e origine di Pstep conservati in campi distinti e mostrati nel riepilogo del test; `map_w`/`map_alt_w` ancora accettati con avviso. Nuovo tracciato **Protocolli** con rampa dichiarata. Export CSV aerobico con le nuove colonne.
+- Nuova operazione **Correggi lo storico** (anagrafiche, test aerobici e anaerobici, protocolli): anteprima delle differenze per colonna, nuova revisione per ogni record cambiato con motivo, nessuna eliminazione, elenco dei profili con zone adottate da test corretti, conferma atomica legata all'anteprima. Riferimento: [IMPORT_CSV.md](docs/IMPORT_CSV.md). Nessun binario ricompilato. [Prove](docs/VERIFICA.md).
+
 ## 27 novembre 2026 — requisiti della versione 0.11 (documentazione)
 
 - Registrati in [REQUISITI_E_TODO.md](docs/REQUISITI_E_TODO.md) i requisiti del prossimo candidato 0.11.0: REL-011-01, UI-VUOTI-01, UI-ARCHIVIO-01, FIT-COMPAT-01, ZONE-04, SOGLIA-STIMA-01, FC-OSS-01, CSV-LINGUA-01 e STORICO-CORR-01, (ZONE-04 comprende anche il cambio del tipo di riferimento e l'inserimento di riferimenti fuori dai test), con testo originale della richiesta, analisi dello stato attuale, criteri di accettazione e decisioni aperte. Riferimenti: guida PCRS 2.4.0 e athletes-test v2.5. Solo documentazione: nessuna modifica al codice o ai binari.

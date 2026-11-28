@@ -49,6 +49,7 @@ REPORT_KEY = (
     'source_revisions',
     'format',
     'language',
+    'zone_period',
 )
 
 

@@ -1,0 +1,162 @@
+"""CSV-LINGUA-01 and STORICO-CORR-01 with synthetic data only."""
+
+from test_features import client, post
+
+AEROBIC_IT = 'test_id,atleta_id,data,protocollo_id,durata_s,pstep_w,pstep_origine,pint_w,pmax_referto_w,soglia_w,coeff_soglia,soglia_origine,fc_max_test_bpm,note'
+AEROBIC_EN = 'test_id,athlete_id,date,protocol_id,duration_s,pstep_w,pstep_source,pint_w,report_peak_w,threshold_w,threshold_coefficient,threshold_source,hr_max_test_bpm,notes'
+
+
+def setup(tmp_path):
+    c = client(tmp_path)
+    org = post(c, 'organizations', {'name': 'DEMO correzioni'})['id']
+
+    def preview(profile, text, mode='create'):
+        r = c.post(
+            '/api/v1/import/preview',
+            data={'organization_id': org, 'profile': profile, 'mode': mode},
+            files={'file': ('synthetic.csv', text.encode())},
+        )
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    def commit(profile, p, mode='create', reason=''):
+        r = c.post(
+            '/api/v1/import/commit',
+            json={
+                'organization_id': org,
+                'profile': profile,
+                'staged_hash': p['staged_hash'],
+                'plan_hash': p['plan_hash'],
+                'mode': mode,
+                'reason': reason,
+            },
+        )
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    athletes = 'athlete_id,surname,name,birth_year\nDEMO-1,Rossi,Demo,2011\n'
+    p = preview('atleti', athletes)
+    assert p['language'] == 'en' and p['ready'] == 1
+    commit('atleti', p)
+    return c, org, preview, commit
+
+
+def test_english_headers_templates_and_mixed_languages(tmp_path):
+    c, org, preview, commit = setup(tmp_path)
+    assert c.get('/api/v1/state').json()['athlete'][0]['surname'] == 'Rossi'
+    en = c.get('/api/v1/import/template/test_aerobico', params={'language': 'en'}).content.decode('utf-8-sig')
+    it = c.get('/api/v1/import/template/test_aerobico').content.decode('utf-8-sig')
+    assert en.startswith('test_id,athlete_id,date,protocol_id,duration_s,pstep_w,pstep_source')
+    assert it.startswith('test_id,atleta_id,data,protocollo_id,durata_s,pstep_w,pstep_origine')
+    assert len(en.split(',')) == len(it.split(','))
+    r = c.post(
+        '/api/v1/import/preview',
+        data={'organization_id': org, 'profile': 'atleti'},
+        files={'file': ('mixed.csv', b'atleta_id,surname,nome\nX,Y,Z\n')},
+    )
+    assert r.status_code == 422 and 'miste' in r.text
+    p = preview(
+        'test_aerobico',
+        AEROBIC_EN + '\nT1,DEMO-1,2025-03-01,RAMP-10,1000,230,durata,235,260,184,0.8,stimata_da_pstep,190,\n',
+    )
+    assert p['language'] == 'en' and not p['errors'] and p['ready_rows'] == 1
+    commit('test_aerobico', p)
+    t = c.get('/api/v1/state').json()['test'][0]
+    # Pstep is the MAP of Fuorigiri; the software peak stays separate.
+    assert t['analysis']['map_w'] == 230 and t['analysis']['map_alt_w'] == 235
+    assert t['analysis']['report_peak_w'] == 260 and t['analysis']['pstep_source'] == 'durata'
+
+
+def test_legacy_columns_are_aliases_with_notice(tmp_path):
+    _, _, preview, _ = setup(tmp_path)
+    p = preview(
+        'test_aerobico', 'test_id,atleta_id,data,protocollo_id,map_w,map_alt_w\nT1,DEMO-1,2025-03-01,R,230,235\n'
+    )
+    assert not p['errors'] and len(p['notices']) == 2
+    assert p['preview'][0]['analysis']['map_w'] == 230
+
+
+def test_legacy_and_current_column_together_are_rejected(tmp_path):
+    c, org, _, _ = setup(tmp_path)
+    r = c.post(
+        '/api/v1/import/preview',
+        data={'organization_id': org, 'profile': 'test_aerobico'},
+        files={'file': ('x.csv', b'test_id,atleta_id,data,protocollo_id,map_w,pstep_w\nT1,DEMO-1,2025-03-01,R,1,1\n')},
+    )
+    assert r.status_code == 422 and 'insieme' in r.text
+
+
+def test_update_mode_revises_changed_tests_and_lists_zone_adoptions(tmp_path):
+    c, org, preview, commit = setup(tmp_path)
+    legacy = 'test_id,atleta_id,data,protocollo_id,durata_s,map_w,map_alt_w,soglia_w,coeff_soglia,fthr_bpm,note\n'
+    first = preview('test_aerobico', legacy + 'T1,DEMO-1,2024-03-12,RAMP-10,1028,270,272,216,0.8,166,\n')
+    commit('test_aerobico', first)
+    old = c.get('/api/v1/state').json()['test'][0]
+    athlete = c.get('/api/v1/state').json()['athlete'][0]
+    r = c.put(
+        f'/api/v1/athletes/{athlete["id"]}/training-zones',
+        json={'base': athlete['revision'], 'mode': 'test', 'test_id': old['id'], 'test_revision': old['revision']},
+    )
+    assert r.status_code == 200, r.text
+    corrected = (
+        AEROBIC_IT + '\nT1,DEMO-1,2024-03-12,RAMP-10,1028,240,durata,241.3,270,192,0.8,stimata_da_pstep,182,Corretto\n'
+    )
+    # A create-mode import ignores existing records, as before.
+    assert preview('test_aerobico', corrected)['skipped'] == 1
+    p = preview('test_aerobico', corrected, 'update')
+    assert p['updated'] == 1 and p['ready_rows'] == 0 and not p['errors']
+    changes = {ch['column']: ch for ch in p['updates'][0]['changes']}
+    assert changes['pstep_w']['previous'] == '270' and changes['pstep_w']['incoming'] == '240'
+    assert changes['pint_w']['previous'] == '272'
+    assert 'durata_s' not in changes
+    assert [z['test_id'] for z in p['superseded_zones']] == [old['id']]
+    result = commit('test_aerobico', p, 'update', 'Correzione QA v2.5')
+    assert result['updated'] == 1
+    new = c.get('/api/v1/state').json()['test'][0]
+    assert new['id'] == old['id'] and new['revision'] != old['revision']
+    assert new['analysis']['map_w'] == 240 and new['analysis']['threshold_w'] == 192
+    assert new['analysis']['report_peak_w'] == 270
+    assert new['reason'] == 'Correzione QA v2.5'
+    assert 'map_w' not in new['historical_fields'] and new['historical_fields']['pstep_w'] == '240'
+    history = c.get('/api/v1/records/' + old['id'] + '/revisions').json()
+    assert len(history) == 2 and {h['analysis']['map_w'] for h in history} == {270, 240}
+    # Profile adoption keeps the reviewed snapshot until adopted again.
+    assert c.get('/api/v1/state').json()['athlete'][0]['training_zone_selection']['test_revision'] == old['revision']
+    assert preview('test_aerobico', corrected, 'update')['updated'] == 0
+    # Stale preview: the plan no longer matches the stored revisions.
+    r = c.post(
+        '/api/v1/import/commit',
+        json={
+            'organization_id': org,
+            'profile': 'test_aerobico',
+            'staged_hash': p['staged_hash'],
+            'plan_hash': p['plan_hash'],
+            'mode': 'update',
+        },
+    )
+    assert r.status_code == 409
+    assert c.get('/api/v1/state').json()['test'][0]['revision'] == new['revision']
+
+
+def test_update_athletes_and_protocols(tmp_path):
+    c, org, preview, commit = setup(tmp_path)
+    p = preview('atleti', 'atleta_id,cognome,nome,anno_nascita\nDEMO-1,Rossi,Demo,2012\n', 'update')
+    assert p['updated'] == 1
+    assert p['updates'][0]['changes'] == [{'column': 'anno_nascita', 'previous': '2011', 'incoming': '2012'}]
+    commit('atleti', p, 'update')
+    a = c.get('/api/v1/state').json()['athlete'][0]
+    assert a['birth_year'] == 2012 and a['surname'] == 'Rossi'
+    protocols = 'protocollo_id,tipo,ergometro,partenza_w,incremento_w,gradino_s,descrizione,note\n'
+    p = preview('protocolli', protocols + 'RAMP-10,aerobico,QA,,,,Rampa QA,\n')
+    assert p['ready'] == 1 and not p['errors']
+    commit('protocolli', p)
+    p = preview('protocolli', protocols + 'RAMP-10,aerobico,QA,80,10,60,Rampa QA,Ricostruita\n', 'update')
+    assert {ch['column'] for ch in p['updates'][0]['changes']} == {'partenza_w', 'incremento_w', 'gradino_s', 'note'}
+    commit('protocolli', p, 'update')
+    proto = [x for x in c.get('/api/v1/state').json()['protocol'] if x['family'] == 'RAMP-10'][0]
+    assert proto['ramp'] == {'start_w': 80, 'increment_w': 10, 'step_s': 60, 'open_ended': True}
+    # Tests imported afterwards link to the same historical protocol.
+    p = preview('test_aerobico', AEROBIC_IT + '\nT9,DEMO-1,2025-01-01,RAMP-10,600,160,durata,,,,,,,\n')
+    assert not p['new_protocols'] and p['preview'][0]['protocol_id'] == proto['id']
+    bad = preview('protocolli', protocols + 'X,aerobico,,,10,,,\n')
+    assert bad['errors']

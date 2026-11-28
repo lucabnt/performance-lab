@@ -3,7 +3,7 @@
 from copy import deepcopy
 from datetime import datetime, timezone
 import math
-from .zones import preset, calculate, validate
+from .zones import calculate, validate
 
 CHANNELS = ('hr', 'power')
 REFERENCE_COLUMNS = {
@@ -48,8 +48,21 @@ def bounds(scheme, reference):
     return result
 
 
-def for_test(test):
-    """Prefer archived zone snapshots, fill absent channels without changing input."""
+def same_scheme(a, b):
+    keys = ('name', 'version', 'channel', 'reference', 'zones')
+    return {k: a.get(k) for k in keys} == {k: b.get(k) for k in keys}
+
+
+def for_test(test, organization=None):
+    """Prefer archived zone snapshots, fill absent channels without changing input.
+
+    Missing channels use the society scheme for the test date (ZONE-04). A
+    society period chosen to apply to the past also replaces, when reading,
+    the snapshot of tests without a trace; traced tests keep the zones and the
+    times computed during their analysis. Nothing is written back.
+    """
+    from .zone_policy import effective, scheme_body
+
     if not aerobic(test):
         raise ValueError('Le zone aerobiche richiedono un test aerobico disponibile.')
     saved = {
@@ -59,13 +72,20 @@ def for_test(test):
     }
     configured = {s['channel']: s for s in test.get('settings', {}).get('zone_schemes') or []}
     refs = references(test)
+    period, society = effective(organization, test.get('date') or None)
+    traced = bool(test.get('trace_hash'))
     result = []
     for channel in CHANNELS:
-        if channel in saved:
+        policy = scheme_body(society[channel])
+        if channel in saved and (period.get('builtin') or traced or same_scheme(saved[channel]['scheme'], policy)):
             value = saved[channel]
             value['definition_source'] = 'saved_test'
+        elif channel in saved:
+            value = bounds(policy, refs.get(policy['reference']))
+            value['definition_source'] = 'society_policy'
+            value['saved_scheme'] = {k: saved[channel]['scheme'].get(k) for k in ('name', 'version', 'reference')}
         else:
-            scheme = configured.get(channel) or preset(channel)
+            scheme = configured.get(channel) or policy
             value = bounds(scheme, refs.get(scheme['reference']))
             value['definition_source'] = 'saved_references'
         value['test_id'] = test.get('id')
@@ -86,23 +106,42 @@ def candidates(store, athlete):
     return sorted(rows, key=lambda t: t.get('date', ''), reverse=True)
 
 
+def organization_of(store, athlete):
+    try:
+        return store.get(athlete['organization_id'])
+    except KeyError:
+        return None
+
+
 def profile(store, athlete):
+    """Profile zones. Automatic mode: current society scheme × latest reference (ZONE-04)."""
+    from .athlete_references import current
+    from .zone_policy import effective, scheme_body
+
     selection = athlete.get('training_zone_selection') or {'mode': 'latest'}
     tests = candidates(store, athlete)
     protocols = {p['id']: p for p in store.list('protocol')}
+    organization = organization_of(store, athlete)
     if selection['mode'] == 'latest':
-        definitions = [for_test(t) for t in tests]
+        period, schemes = effective(organization)
+        values = current(athlete, tests)
         zones = []
         for channel in CHANNELS:
-            available = [z for pair in definitions for z in pair if z['scheme']['channel'] == channel]
-            zones.append(
-                deepcopy(
-                    next(
-                        (z for z in available if z.get('reference_value') and z['zones']),
-                        available[0] if available else bounds(preset(channel), None),
+            scheme = scheme_body(schemes[channel])
+            reference = values.get(scheme['reference'])
+            zone = bounds(scheme, reference['value'] if reference else None)
+            zone['definition_source'] = 'society_policy'
+            zone['period_id'] = period['id']
+            if reference:
+                zone['reference'] = reference
+                zone['reference_date'] = reference['date']
+                if reference['origin'] == 'test':
+                    zone.update(
+                        test_id=reference['test_id'],
+                        test_revision=reference['test_revision'],
+                        test_date=reference['date'],
                     )
-                )
-            )
+            zones.append(zone)
     else:
         zones = deepcopy(selection['zones'])
     return {
@@ -118,7 +157,7 @@ def profile(store, athlete):
                 'protocol_id': t.get('protocol_id'),
                 'protocol_name': protocols.get(t.get('protocol_id'), {}).get('name', ''),
                 'protocol_version': protocols.get(t.get('protocol_id'), {}).get('version', ''),
-                'available_channels': [z['scheme']['channel'] for z in for_test(t) if z['zones']],
+                'available_channels': [z['scheme']['channel'] for z in for_test(t, organization) if z['zones']],
             }
             for t in tests
         ],
@@ -141,7 +180,8 @@ def install(app, store, require):
     @app.get('/api/v1/tests/{id}/zones')
     def test_zones(id: str):
         test = require(id, 'test')
-        return {'zones': for_test(test), 'test_id': id, 'test_revision': test['revision']}
+        zones = for_test(test, organization_of(store, test))
+        return {'zones': zones, 'test_id': id, 'test_revision': test['revision']}
 
     @app.get('/api/v1/athletes/{id}/training-zones')
     def athlete_zones(id: str):
@@ -164,7 +204,10 @@ def install(app, store, require):
             if test['revision'] != data.test_revision:
                 raise ConflictError('Il test è cambiato: ricaricare prima di adottarne le zone.')
             choice.update(
-                test_id=test['id'], test_revision=test['revision'], test_date=test['date'], zones=for_test(test)
+                test_id=test['id'],
+                test_revision=test['revision'],
+                test_date=test['date'],
+                zones=for_test(test, organization_of(store, test)),
             )
         elif data.mode == 'custom':
             from uuid import uuid4

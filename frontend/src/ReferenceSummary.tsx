@@ -6,7 +6,8 @@ export function ReferenceSummary({test}: {test: Record<string, any>}) {
     s = test.settings || {},
     en = language === 'en',
     coefficient = thresholdCoefficient(test),
-    source = a.threshold_source || s.threshold_source;
+    source = a.threshold_source || s.threshold_source,
+    estimated = ['stimata_da_map', 'stimata_da_pstep'].includes(source);
   return (
     <section aria-label={en ? 'Test summary' : 'Riepilogo del test'}>
       <h3>{en ? 'Test summary' : 'Riepilogo del test'}</h3>
@@ -30,7 +31,10 @@ export function ReferenceSummary({test}: {test: Record<string, any>}) {
                   ? en
                     ? 'Last complete stage'
                     : 'Ultimo step completo'
-                  : (en ? 'Source: ' : 'Fonte: ') + (a.source || 'legacy')
+                  : a.pstep_source
+                    ? (en ? 'Final step power (Pstep) · origin: ' : 'Potenza finale a step (Pstep) · origine: ') +
+                      a.pstep_source
+                    : (en ? 'Source: ' : 'Fonte: ') + (a.source || 'legacy')
                 : k === 'map_wkg' || k === 'threshold_wkg'
                   ? en
                     ? 'Weight associated with this test'
@@ -56,24 +60,20 @@ export function ReferenceSummary({test}: {test: Record<string, any>}) {
                 {new Intl.NumberFormat(language, {style: 'percent', maximumFractionDigits: 8}).format(coefficient)})
               </p>
             )}
-            {k === 'threshold_w' && source === 'stimata_da_map' && coefficient == null && (
+            {k === 'threshold_w' && estimated && coefficient == null && (
               <p>
                 {en ? 'Coefficient unavailable in the saved data.' : 'Coefficiente non disponibile nei dati salvati.'}
               </p>
             )}
-            {k === 'threshold_w' &&
-              source === 'stimata_da_map' &&
-              coefficient != null &&
-              a.map_w != null &&
-              a.threshold_w != null && (
-                <p>
-                  {numberText(a.map_w)} W ×{' '}
-                  {new Intl.NumberFormat(language, {maximumFractionDigits: 10}).format(coefficient)}
-                  {Math.abs(a.map_w * coefficient - a.threshold_w) < 1e-8 ? ' = ' : ' ≈ '}
-                  {numberText(a.threshold_w)} W
-                </p>
-              )}
-            {k === 'threshold_w' && coefficient != null && source !== 'stimata_da_map' && (
+            {k === 'threshold_w' && estimated && coefficient != null && a.map_w != null && a.threshold_w != null && (
+              <p>
+                {numberText(a.map_w)} W ×{' '}
+                {new Intl.NumberFormat(language, {maximumFractionDigits: 10}).format(coefficient)}
+                {Math.abs(a.map_w * coefficient - a.threshold_w) < 1e-8 ? ' = ' : ' ≈ '}
+                {numberText(a.threshold_w)} W
+              </p>
+            )}
+            {k === 'threshold_w' && coefficient != null && !estimated && (
               <small>{en ? 'Stored coefficient not applied' : 'Coefficiente conservato ma non applicato'}</small>
             )}
             {a.preset && k === 'threshold_w' && (
@@ -84,6 +84,27 @@ export function ReferenceSummary({test}: {test: Record<string, any>}) {
           </div>
         ))}
       </div>
+      {[a.map_alt_w, a.partial_step_s, a.report_peak_w, a.report_peak_alt_w].some(v => v != null) && (
+        <dl className="details-grid">
+          {(
+            [
+              ['map_alt_w', en ? 'Interpolated power (Pint)' : 'Potenza interpolata (Pint)', 'W'],
+              ['partial_step_s', en ? 'Seconds in the incomplete stage' : 'Secondi nel gradino incompleto', 's'],
+              ['report_peak_w', en ? 'Reported maximum (not MAP)' : 'Massimo a referto (non è la MAP)', 'W'],
+              ['report_peak_alt_w', en ? 'Alternative reported maximum' : 'Massimo alternativo a referto', 'W']
+            ] as const
+          )
+            .filter(([k]) => a[k] != null)
+            .map(([k, name, unit]) => (
+              <div key={k}>
+                <dt>{name}</dt>
+                <dd>
+                  {numberText(a[k])} {unit}
+                </dd>
+              </div>
+            ))}
+        </dl>
+      )}
       <p className="muted">
         {en
           ? 'Zone boundaries use the reference saved with this test. Fixed lactate concentrations are not automatic LT1/LT2/FTP values.'

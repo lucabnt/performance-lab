@@ -1,6 +1,6 @@
 import React, {useEffect, useState} from 'react';
 import {DataTable} from '@cycling-suite/ui';
-import {tr} from './i18n';
+import {tr, trBackend} from './i18n';
 
 type Row = Record<string, any>;
 const profiles: Record<string, string> = {
@@ -8,8 +8,11 @@ const profiles: Record<string, string> = {
   atleti: 'Anagrafiche atleti',
   antropometria: 'Antropometria',
   test_aerobico: 'Test aerobici',
-  test_anaerobico: 'Test anaerobici'
+  test_anaerobico: 'Test anaerobici',
+  protocolli: 'Protocolli'
 };
+/** Profiles whose existing records can be corrected from an updated CSV (STORICO-CORR-01). */
+const updatable = ['atleti', 'test_aerobico', 'test_anaerobico', 'protocolli'];
 const families: Record<string, string> = {sprint: 'Sprint breve', wingate15: 'Wingate 15 s', wingate30: 'Wingate 30 s'};
 const cell = (key: string, label: string, render?: (row: Row) => any) => ({
   key,
@@ -18,6 +21,22 @@ const cell = (key: string, label: string, render?: (row: Row) => any) => ({
 });
 
 function columns(profile: string) {
+  if (profile === 'protocolli')
+    return [
+      cell('family', 'Codice protocollo'),
+      cell('protocol_type', 'Tipo', r => tr(r.protocol_type || '—')),
+      cell('ergometer', 'Ergometro'),
+      cell('ramp', 'Rampa', r =>
+        r.ramp
+          ? [
+              r.ramp.start_w != null ? `${r.ramp.start_w} W` : tr('partenza individuale'),
+              `+${r.ramp.increment_w} W`,
+              `${r.ramp.step_s} s`
+            ].join(' · ')
+          : '—'
+      ),
+      cell('description', 'Descrizione')
+    ];
   if (profile === 'appartenenze')
     return [
       cell('athlete_external_id', 'ID esterno'),
@@ -106,7 +125,20 @@ export function ImportPanel({
   const choices = Object.entries(profiles).filter(([key]) => !allowedProfiles || allowedProfiles.includes(key));
   const [profile, setProfile] = useState(() => allowedProfiles?.[0] ?? 'atleti');
   const [result, setResult] = useState<Row | null>(null),
-    [schemas, setSchemas] = useState<Row>({});
+    [schemas, setSchemas] = useState<Row>({}),
+    [mode, setMode] = useState<'create' | 'update'>('create'),
+    [reason, setReason] = useState('');
+  const canUpdate = updatable.includes(profile);
+  const changes = (result?.updates || []).flatMap((u: Row) =>
+    u.changes.map((ch: Row, index: number) => ({
+      ...ch,
+      id: u.id + ':' + index,
+      row: u.row,
+      label: u.label,
+      athlete_name: u.athlete_name,
+      date: u.date
+    }))
+  );
   useEffect(() => {
     run(async () => setSchemas(await api('import/schemas')));
   }, []);
@@ -129,6 +161,7 @@ export function ImportPanel({
             value={profile}
             onChange={e => {
               setProfile(e.target.value);
+              setMode('create');
               setResult(null);
             }}
           >
@@ -146,14 +179,55 @@ export function ImportPanel({
         <button onClick={() => run(() => download('import/template/' + profile, profile + '-modello.csv'))}>
           {tr('Scarica modello CSV vuoto')}
         </button>
+        <button
+          onClick={() => run(() => download('import/template/' + profile + '?language=en', profile + '-template.csv'))}
+        >
+          {tr('Modello con intestazioni in inglese')}
+        </button>
         {profile === 'appartenenze' && (
           <button onClick={() => run(() => download('import/example/appartenenze', 'appartenenze-esempio.csv'))}>
             {tr('Scarica CSV di esempio')}
           </button>
         )}
       </div>
+      {canUpdate && (
+        <fieldset className="import-mode">
+          <legend>{tr('Operazione')}</legend>
+          <label>
+            <input
+              type="radio"
+              name="import-mode"
+              checked={mode === 'create'}
+              onChange={() => {
+                setMode('create');
+                setResult(null);
+              }}
+            />
+            {tr('Aggiungi solo i record nuovi')}
+          </label>
+          <label>
+            <input
+              type="radio"
+              name="import-mode"
+              checked={mode === 'update'}
+              onChange={() => {
+                setMode('update');
+                setResult(null);
+              }}
+            />
+            {tr('Correggi lo storico: aggiorna i record esistenti')}
+          </label>
+          {mode === 'update' && (
+            <p className="hint">
+              {tr(
+                'Ogni record modificato riceve una nuova revisione; le revisioni precedenti restano consultabili. I record assenti dal file non vengono eliminati e le colonne assenti non cambiano; una cella vuota svuota il valore.'
+              )}
+            </p>
+          )}
+        </fieldset>
+      )}
       <input
-        key={profile}
+        key={profile + mode}
         aria-label={tr('CSV da importare')}
         disabled={readOnly}
         type="file"
@@ -167,6 +241,7 @@ export function ImportPanel({
               form.append('file', file);
               form.append('organization_id', org);
               form.append('profile', profile);
+              form.append('mode', mode);
               setResult(await api('import/preview', form));
             });
         }}
@@ -174,6 +249,11 @@ export function ImportPanel({
       <details>
         <summary>{tr('Istruzioni e formato CSV')}</summary>
         <p>{tr('Importa prima le anagrafiche. Per associare i dati agli atleti usa atleta_id, non il nome.')}</p>
+        <p>
+          {tr(
+            'Le intestazioni possono essere tutte in italiano oppure tutte in inglese; i valori codificati (per esempio si/no e la fonte del peso) restano quelli indicati nella guida. Le colonne map_w e map_alt_w dei file precedenti sono lette come pstep_w e pint_w, con un avviso.'
+          )}
+        </p>
         {profile === 'appartenenze' && (
           <p>
             {tr(
@@ -213,8 +293,21 @@ export function ImportPanel({
       {result && (
         <>
           <p>
-            {result.rows} {tr('righe ·')} {ready} {tr('record pronti ·')} {result.skipped} {tr('già presenti')}
+            {result.rows} {tr('righe ·')} {ready} {tr('record pronti ·')}{' '}
+            {mode === 'update' && (
+              <>
+                {result.updated} {tr('da aggiornare ·')}{' '}
+              </>
+            )}
+            {result.skipped} {tr(mode === 'update' ? 'invariati' : 'già presenti')}
+            {result.language === 'en' && ' · ' + tr('intestazioni in inglese')}
           </p>
+          {!!result.notices?.length && (
+            <DataTable
+              rows={result.notices}
+              columns={[cell('row', 'Riga'), cell('message', 'Avviso', r => trBackend(r.message))]}
+            />
+          )}
           {!!result.new_groups?.length && (
             <p>
               {tr('Nuove categorie e stagioni:')}{' '}
@@ -248,26 +341,73 @@ export function ImportPanel({
               />
             </>
           )}
-          <DataTable rows={rows} columns={columns(profile)} />
-          <p>
-            {tr('Record mostrati nell’anteprima:')} {result.preview.length} / {ready}
-          </p>
+          {!!changes.length && (
+            <>
+              <h3>{tr('Modifiche ai record esistenti')}</h3>
+              <DataTable
+                rows={changes}
+                columns={[
+                  cell('row', 'Riga'),
+                  cell('label', 'Record'),
+                  cell('athlete_name', 'Atleta'),
+                  cell('date', 'Data'),
+                  cell('column', 'Colonna'),
+                  cell('previous', 'Valore attuale', r => r.previous || '—'),
+                  cell('incoming', 'Valore nel CSV', r => r.incoming || '—')
+                ]}
+              />
+            </>
+          )}
+          {!!result.superseded_zones?.length && (
+            <>
+              <p role="status">
+                {tr(
+                  'Questi profili usano zone adottate da un test che verrà corretto. Le zone adottate non cambiano: dopo l’aggiornamento riadottale dal profilo, se opportuno.'
+                )}
+              </p>
+              <DataTable
+                rows={result.superseded_zones.map((z: Row) => ({...z, id: z.athlete_id}))}
+                columns={[cell('athlete_external_id', 'ID atleta'), cell('athlete_name', 'Atleta')]}
+              />
+            </>
+          )}
+          {(rows.length > 0 || mode === 'create') && (
+            <>
+              <DataTable rows={rows} columns={columns(profile)} />
+              <p>
+                {tr('Record mostrati nell’anteprima:')} {result.preview.length} / {ready}
+              </p>
+            </>
+          )}
+          {mode === 'update' && (
+            <label>
+              {tr('Motivo della correzione')}
+              <input
+                value={reason}
+                maxLength={1000}
+                placeholder={tr('Correzione da CSV aggiornato')}
+                onChange={e => setReason(e.target.value)}
+              />
+            </label>
+          )}
           <button
-            disabled={readOnly || result.errors.length > 0 || !ready}
+            disabled={readOnly || result.errors.length > 0 || !result.ready}
             onClick={() =>
               run(async () => {
                 await api('import/commit', {
                   organization_id: org,
                   profile,
                   staged_hash: result.staged_hash,
-                  plan_hash: result.plan_hash
+                  plan_hash: result.plan_hash,
+                  mode,
+                  reason
                 });
                 setResult(null);
                 await refresh();
               })
             }
           >
-            {tr('Conferma importazione atomica')}
+            {tr(mode === 'update' ? 'Conferma aggiornamento atomico' : 'Conferma importazione atomica')}
           </button>
         </>
       )}

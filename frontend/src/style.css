@@ -552,3 +552,74 @@ details > section {
   max-width: 100%;
   box-sizing: border-box;
 }
+/* CSV import: operation choice and secondary values of historical tests. */
+.import-mode {
+  display: grid;
+  gap: 8px;
+}
+.import-mode > label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 400;
+}
+.import-mode > label > input {
+  width: auto;
+  margin: 0;
+}
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px 16px;
+  margin: 12px 0;
+}
+.details-grid dt {
+  font-size: 12px;
+  color: #61738a;
+}
+.details-grid dd {
+  margin: 2px 0 0;
+  font-weight: 600;
+}
+/* UI-ARCHIVIO-01: sections of Archive and exchange. */
+.archive-tabs {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.archive-tabs > button {
+  width: auto;
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  justify-content: center;
+  border: 1px solid #c9d6e0;
+  background: #fff;
+  color: #2b3a4a;
+}
+.archive-tabs > button.active {
+  background: #0b5ea8;
+  border-color: #0b5ea8;
+  color: #fff;
+}
+.empty-table {
+  margin: 6px 0 12px;
+}
+/* Dialog forms of zone settings and athlete references: one field per row. */
+.stacked-form > label,
+.stacked-form > div > label {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0;
+}
+.stacked-form > label.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.stacked-form > label.check > input {
+  width: auto;
+}

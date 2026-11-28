@@ -190,11 +190,11 @@ export function ManualTestEditor({
     </form>
   );
 }
-export function ZoneEditor({value, onChange}: {value: Row[]; onChange: (v: Row[]) => void}) {
+export function ZoneEditor({value, onChange, title}: {value: Row[]; onChange: (v: Row[]) => void; title?: string}) {
   const update = (i: number, s: Row) => onChange(value.map((v, j) => (i === j ? s : v)));
   return (
     <section>
-      <h3>{tr('Zone personalizzate')}</h3>
+      <h3>{title ?? tr('Zone personalizzate')}</h3>
       {value.map((s, i) => (
         <div className="zone-editor" key={s.channel}>
           <div className="form-grid">
@@ -210,8 +210,8 @@ export function ZoneEditor({value, onChange}: {value: Row[]; onChange: (v: Row[]
               {tr('Riferimento')}
               <select value={s.reference} onChange={e => update(i, {...s, reference: e.target.value})}>
                 {(s.channel === 'hr'
-                  ? ['fthr_bpm', 'fc_max_test_bpm', 'fc_max_reference_bpm']
-                  : ['threshold_w', 'map_w', 'ftp_w']
+                  ? ['fthr_bpm', 'fc_max_reference_bpm', 'fc_max_test_bpm', 'hr_lt1_bpm', 'hr_lt2_bpm']
+                  : ['threshold_w', 'p1_w', 'p2_w', 'cp_w', 'map_w', 'ftp_w']
                 ).map(r => (
                   <option key={r} value={r}>
                     {metricLabel(r)}

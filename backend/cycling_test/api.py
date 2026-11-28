@@ -388,6 +388,12 @@ def create_app(root=None, token=None, frontend=None):
     from .workspace_api import install_workspaces
 
     install_workspaces(app, workspaces, store, download)
+    from .zone_policy import install as install_zone_policy
+
+    install_zone_policy(app, store, require)
+    from .athlete_references import install as install_references
+
+    install_references(app, store, require)
     from .training_zones import install as install_training_zones
 
     install_training_zones(app, store, require)

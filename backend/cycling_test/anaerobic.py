@@ -297,7 +297,7 @@ def finish(a, spec, settings, source):
     return a
 
 
-def historical_plan(store, org, raw):
+def historical_plan(store, org, raw, mode='create'):
     from .csv_import import read, number
 
     rows = read(raw)
@@ -317,6 +317,7 @@ def historical_plan(store, org, raw):
         if a['organization_id'] == org and a.get('status') != 'deleted'
     }
     athletes.update({a['id']: a for a in athletes.copy().values()})
+    org_athletes = {a['id'] for a in athletes.values()}
     existing = {t['id'] for t in store.list('test')}
     tests = store.list('test')
     protocols = {
@@ -327,6 +328,8 @@ def historical_plan(store, org, raw):
     entries = []
     errors = []
     skipped = 0
+    bases = {}
+    updates = []
     digest = hashlib.sha256(raw).hexdigest()
     for i, r in enumerate(rows, 2):
         try:
@@ -338,11 +341,25 @@ def historical_plan(store, org, raw):
             if code != 'ANA-15-070' and (r.get('tipo_test') not in FAMILIES or not r.get('durata_s')):
                 raise ValueError('Protocollo non riconosciuto: usare CSV esteso con tipo_test e durata_s espliciti.')
             identity = str(uuid5(NAMESPACE_URL, org + '|anaerobic-test|' + r['test_id']))
-            if identity in existing or any(
-                t['athlete_id'] == athlete['id'] and r['test_id'] in (t['id'], t.get('external_id')) for t in tests
-            ):
+            previous = [
+                t
+                for t in tests
+                if t['id'] == identity
+                or (t['athlete_id'] in org_athletes and r['test_id'] in (t['id'], t.get('external_id')))
+            ]
+            old = previous[0] if previous else None
+            if old and mode == 'create':
                 skipped += 1
                 continue
+            if old:
+                if not old.get('historical') or old.get('test_type') not in FAMILIES:
+                    raise ValueError('Lo stesso ID appartiene a un test non anaerobico o con tracciato.')
+                if old.get('status') == 'deleted':
+                    raise ValueError('Test eliminato: ripristinarlo prima di aggiornarlo.')
+                if old['athlete_id'] != athlete['id']:
+                    raise ValueError(
+                        'Atleta diverso da quello del test esistente: correggere l’attribuzione dal profilo.'
+                    )
             legacy = code == 'ANA-15-070'
             if legacy and (
                 (r.get('tipo_test') and r['tipo_test'] != 'wingate15')
@@ -424,11 +441,50 @@ def historical_plan(store, org, raw):
                 'objects': [],
                 'group_ids': [],
             }
+            if old:
+                from .csv_update import DEFAULT_REASON, diff
+
+                changes = diff(old.get('historical_fields', {}), r, ignore=('test_id', 'atleta_id'))
+                if not changes:
+                    skipped += 1
+                    continue
+                merged = {
+                    **old,
+                    **{k: v for k, v in payload.items() if k not in ('id', 'external_id', 'athlete_snapshot')},
+                    'import_hash': digest,
+                    'reason': DEFAULT_REASON,
+                }
+                bases[old['id']] = old['revision']
+                entries.append(('test', merged))
+                updates.append(
+                    {
+                        'row': i,
+                        'id': old['id'],
+                        'kind': 'test',
+                        'label': r['test_id'],
+                        'athlete_external_id': r['atleta_id'],
+                        'athlete_name': (athlete.get('surname', '') + ' ' + athlete.get('name', '')).strip(),
+                        'date': r['data'],
+                        'changes': changes,
+                    }
+                )
+                continue
             entries.append(('test', payload))
             existing.add(identity)
         except (ValueError, KeyError, TypeError) as exc:
             errors.append({'row': i, 'error': str(exc)})
-    return {'entries': entries, 'errors': errors, 'skipped': skipped, 'rows': len(rows), 'hash': digest}
+    from .csv_update import superseded_zone_adoptions
+
+    return {
+        'entries': entries,
+        'bases': bases,
+        'updates': updates,
+        'superseded_zones': superseded_zone_adoptions(store, org, {u['id'] for u in updates}),
+        'errors': errors,
+        'skipped': skipped,
+        'rows': len(rows),
+        'hash': digest,
+    }
 
 
 def csv_row(test, protocol):

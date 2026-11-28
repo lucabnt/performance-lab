@@ -1,5 +1,20 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 27 novembre 2026 — ZONE-04, SOGLIA-STIMA-01, FC-OSS-01, UI-ARCHIVIO-01, UI-VUOTI-01, FIT-COMPAT-01, REL-011-01 (sorgenti)
+
+- **Test automatici:** nuovo `tests/test_zone_policy.py` (5 test): periodi predefiniti v1/v2 e confini FC della guida (FTHR 180 bpm → Z4 169,2–183,6 bpm); periodo «anche al passato» che cambia la lettura dei test senza tracciato ma non di quelli con tracciato, periodo «dal giorno» senza effetto sul passato, predefinito v2 che non sostituisce zone salvate; stime con gli esempi della guida (240/253 W → 190 W con 0,80; 240/258 W → 185 W con 0,75 e 190 W con 0,775; FTHR 0,91 × 200 = 182); FC mantenuta 5 s che ignora picchi e interruzioni; API di schemi, periodi, riferimenti, stima FTHR, zone automatiche del profilo ed eliminazione recuperabile. `tests/test_fit_corpus.py` saltato: nessun FIT reale nel corpus. Suite Python prima delle ultime modifiche solo frontend/versione: **384 passati**.
+- **GUI web** (archivio QA `.local/qa-011-import`, dati sintetici): schede di Archivio e scambio; Impostazioni società con schemi in vigore (v2), cambio del predefinito «anche ai test passati» → test storico del 2024 letto con v2 e indicazione delle zone salvate v1; profilo con riferimenti dai test, stima della soglia dal test (0,8 × 231,3 W → 185 W) salvata e usata dalle zone automatiche. Errore trovato e corretto durante la prova: pagina bianca per un effetto React che restituiva una promessa.
+- **Versione:** `verify_versions.py` coerente su **0.11.0**.
+- **`scripts/verify.py` completo sullo stato finale dei sorgenti:** tutti gli 11 passi riusciti (versioni, UI comune, core, hash del lockfile, ruff, formato Python e frontend, build con `tsc`, pytest, test dei modelli frontend, `git diff --check`).
+- Limiti: nessuna verifica Android né build; vista di gruppo non rivista per UI-VUOTI-01; **schermate della galleria non rinnovate** (le catture del pannello di prova risultavano tagliate); stime con FIT reali non provate.
+
+## 27 novembre 2026 — CSV-LINGUA-01 e STORICO-CORR-01 (sorgenti)
+
+- **Test automatici:** nuovo `tests/test_csv_correction.py` (5 test: intestazioni inglesi e modelli, file misti rifiutati, alias `map_w`/`map_alt_w` con avviso, colonna precedente e nuova insieme rifiutate, aggiornamento con differenze, revisione, motivo, zone adottate elencate, anteprima superata rifiutata con 409, anagrafiche e protocolli). Suite Python completa: **379 passati**. Build frontend riuscita.
+- **Prova su dati reali in archivio temporaneo** (cartella temporanea fuori dalla repository): CSV di athletes-test precedenti alla v2.4 importati in modalità normale (23 atleti, 103 rilevazioni, protocolli, 51 aerobici con 2 avvisi di colonna precedente, 38 anaerobici), poi CSV v2.5 in modalità correzione: 1 anagrafica, 7 protocolli, **51 test aerobici aggiornati** (40 MAP, 24 coefficienti, 43 soglie), 38 anaerobici invariati, nessun errore. Esempio: 12/03/2024 MAP 270 → 240 W, Pint 272 → 241,3 W, massimo a referto 270 W separato, soglia 216 → 192 W. Rampa di AER-SIM-CY2 registrata (80 W, +10 W, 60 s) in una seconda revisione del protocollo.
+- **GUI web** (archivio QA nuovo `.local/qa-011-import`, dati sintetici): scelta dell'operazione, anteprima delle modifiche colonna per colonna, conferma con motivo predefinito, dettaglio del test con Pstep, Pint e massimo a referto distinti.
+- Limiti: correzione **non applicata all'archivio reale** dell'utente; vista Android non provata; i messaggi del backend con parti variabili (codici protocollo, colonne) restano in italiano anche nell'interfaccia inglese.
+
 ## 21 novembre 2026 — APK firmato e cartella di release da rc-20261121-04
 
 - **Firma:** release rigenerato e firmato dal titolare in Android Studio con il keystore esistente. `apksigner`: schema v2, un firmatario, `CN=Luca Bontempi, C=IT`, certificato SHA-256 `a04c6d2d…406d` (lo stesso del 20 novembre). Zipalign `-P 16` e scansione percorsi superati. **104.067.356 byte**, SHA-256 `05ca1542444c7f3def837e414ff94891268ea8d1e7393be1011b930669475088`.

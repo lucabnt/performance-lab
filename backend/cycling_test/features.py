@@ -197,11 +197,13 @@ def install_features(app, store, require, download, preview):
             else None
         )
         analysis = attach(enrich(analysis, [], settings), store.get(old['protocol_id']), settings)
+        from .csv_update import current_fields
+
         historic = {
-            **old.get('historical_fields', {}),
+            **current_fields(old.get('historical_fields')),
             'data': data.date.isoformat(),
-            'map_w': data.map_w,
-            'map_alt_w': data.map_alt_w,
+            'pstep_w': data.map_w,
+            'pint_w': data.map_alt_w,
             'peso_kg': settings.get('weight_kg'),
             'soglia_w': analysis.get('threshold_w'),
             'soglia_origine': analysis.get('threshold_source'),
@@ -281,22 +283,17 @@ def install_features(app, store, require, download, preview):
         }
 
     @app.get('/api/v1/import/template/{profile}')
-    def import_template(profile: str):
+    def import_template(profile: str, language: str = 'it'):
         from .csv_import import template_csv
 
-        return download(template_csv(profile), 'text/csv; charset=utf-8', profile + '-modello.csv')
+        suffix = '-modello.csv' if language == 'it' else '-template.csv'
+        return download(template_csv(profile, language), 'text/csv; charset=utf-8', profile + suffix)
 
     @app.get('/api/v1/import/example/appartenenze')
     def membership_example():
         from .membership_import import sample_csv
 
         return download(sample_csv(), 'text/csv; charset=utf-8', 'appartenenze-esempio.csv')
-
-    @app.get('/api/v1/zones/presets')
-    def presets():
-        from .zones import preset
-
-        return [preset('hr'), preset('power')]
 
     @app.post('/api/v1/protocols/manual')
     def manual(data: Protocol):
@@ -365,22 +362,30 @@ def install_features(app, store, require, download, preview):
         return download(encoded(p).encode(), 'application/json', f'protocol-{id}.json')
 
     @app.post('/api/v1/import/preview')
-    def import_preview(file: UploadFile, organization_id: str = Form(), profile: str = Form()):
+    def import_preview(
+        file: UploadFile, organization_id: str = Form(), profile: str = Form(), mode: str = Form('create')
+    ):
         from .csv_import import plan_import, plan_digest
 
         require(organization_id, 'organization')
         raw = file.file.read(30_000_001)
         if len(raw) > 30_000_000:
             raise ValueError('CSV troppo grande.')
-        result = plan_import(store, organization_id, profile, raw)
+        result = plan_import(store, organization_id, profile, raw, mode)
         digest = store.object(raw)
         athletes = {a['id']: a for a in store.list('athlete') if a['organization_id'] == organization_id}
         protocols = {p['id']: p for p in store.list('protocol')}
         protocols.update({p['id']: p for kind, p in result['entries'] if kind == 'protocol'})
         groups = {g['id']: g for g in store.list('group')}
         groups.update({p['id']: p for kind, p in result['entries'] if kind == 'group'})
-        records = [(kind, p) for kind, p in result['entries'] if kind not in ('protocol', 'group')]
-        created = [p for kind, p in result['entries'] if kind == 'protocol']
+        updated = set(result.get('bases', {}))
+        records = [
+            (kind, p)
+            for kind, p in result['entries']
+            if (kind not in ('protocol', 'group') or profile == 'protocolli')
+            and (kind == 'measurement' or p['id'] not in updated)
+        ]
+        created = [p for kind, p in result['entries'] if kind == 'protocol' and p['id'] not in updated]
         preview = []
         for kind, payload in records[:20]:
             athlete = athletes.get(payload.get('athlete_id'), {})
@@ -413,6 +418,7 @@ def install_features(app, store, require, download, preview):
             'plan_hash': plan_digest(result),
             'ready': len(result['entries']),
             'ready_rows': len(records),
+            'updated': len(result.get('updates', [])),
             'new_protocols': [{'code': p['family'], 'name': p['name']} for p in created],
             'new_groups': [
                 {'name': p['name'], 'season': p.get('season', '')} for kind, p in result['entries'] if kind == 'group'
@@ -425,6 +431,8 @@ def install_features(app, store, require, download, preview):
         profile: str
         staged_hash: str
         plan_hash: str | None = None
+        mode: Literal['create', 'update'] = 'create'
+        reason: str = Field(default='', max_length=1000)
 
     @app.post('/api/v1/import/commit')
     def commit(data: Commit):
@@ -432,16 +440,23 @@ def install_features(app, store, require, download, preview):
         from .store import ConflictError
 
         require(data.organization_id, 'organization')
-        result = plan_import(store, data.organization_id, data.profile, store.read_object(data.staged_hash))
+        result = plan_import(store, data.organization_id, data.profile, store.read_object(data.staged_hash), data.mode)
         if result['errors']:
             raise ValueError('Correggere tutte le righe segnalate prima del commit.')
         if (data.plan_hash is not None and data.plan_hash != plan_digest(result)) or (
             result.get('bases') and data.plan_hash is None
         ):
             raise ConflictError('I dati o le integrazioni sono cambiati: ripetere anteprima prima di confermare.')
+        if data.reason.strip():
+            # The reason labels the new revisions; it is chosen after the preview.
+            for _, payload in result['entries']:
+                if payload['id'] in result.get('bases', {}) and data.profile != 'antropometria':
+                    payload['reason'] = data.reason.strip()
         batch = {
             'organization_id': data.organization_id,
             'hash': result['hash'],
+            'source_hash': result.get('source_hash'),
+            'mode': data.mode,
             'profile': data.profile,
             'objects': [data.staged_hash],
             'record_ids': [p['id'] for _, p in result['entries']],
@@ -454,6 +469,7 @@ def install_features(app, store, require, download, preview):
         return {
             'imported': len(result['entries']),
             'integrated': len(result.get('bases', {})),
+            'updated': len(result.get('updates', [])),
             'skipped': result['skipped'],
             'batch_id': records[-1]['id'] if records else None,
         }

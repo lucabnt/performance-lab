@@ -14,6 +14,7 @@ LABELS = {
     'fc_max_reference_bpm': ('FC massima riferimento (bpm)', 'Reference maximum HR (bpm)'),
     'dichiarato': ('Dichiarata', 'Declared'),
     'stimata_da_map': ('Stimata dalla MAP', 'Estimated from MAP'),
+    'stimata_da_pstep': ('Stimata dalla potenza finale (Pstep)', 'Estimated from final step power (Pstep)'),
     'lactate_2_w': ('Potenza a 2 mmol/L (W)', 'Power at 2 mmol/L (W)'),
     'lactate_4_w': ('Potenza a 4 mmol/L (W)', 'Power at 4 mmol/L (W)'),
     'vo2peak_l_min': ('VO2peak (L/min)', 'VO2peak (L/min)'),

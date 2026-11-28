@@ -1303,3 +1303,90 @@ export async function setLanguage(value: string, save: (language: string) => Pro
   localStorage.setItem('fuorigiri-language', value);
   location.reload();
 }
+Object.assign(translations, {
+  // CSV-LINGUA-01 and STORICO-CORR-01
+  'partenza individuale': 'individual start',
+  'Modello con intestazioni in inglese': 'Template with English headers',
+  'Aggiungi solo i record nuovi': 'Add new records only',
+  'Correggi lo storico: aggiorna i record esistenti': 'Correct the history: update existing records',
+  'Ogni record modificato riceve una nuova revisione; le revisioni precedenti restano consultabili. I record assenti dal file non vengono eliminati e le colonne assenti non cambiano; una cella vuota svuota il valore.':
+    'Each changed record receives a new revision; previous revisions remain available. Records missing from the file are not deleted and missing columns do not change; an empty cell clears the value.',
+  'Le intestazioni possono essere tutte in italiano oppure tutte in inglese; i valori codificati (per esempio si/no e la fonte del peso) restano quelli indicati nella guida. Le colonne map_w e map_alt_w dei file precedenti sono lette come pstep_w e pint_w, con un avviso.':
+    'Headers can be all in Italian or all in English; coded values (for example si/no and the weight source) stay as described in the guide. The map_w and map_alt_w columns of previous files are read as pstep_w and pint_w, with a warning.',
+  'da aggiornare ·': 'to update ·',
+  invariati: 'unchanged',
+  'intestazioni in inglese': 'English headers',
+  'Modifiche ai record esistenti': 'Changes to existing records',
+  'Questi profili usano zone adottate da un test che verrà corretto. Le zone adottate non cambiano: dopo l’aggiornamento riadottale dal profilo, se opportuno.':
+    'These profiles use zones adopted from a test that will be corrected. Adopted zones do not change: after the update, adopt them again from the profile if appropriate.',
+  'Correzione da CSV aggiornato': 'Correction from updated CSV',
+  Rampa: 'Ramp',
+  'Codice protocollo': 'Protocol code',
+  Colonna: 'Column',
+  'Valore attuale': 'Current value',
+  Record: 'Record',
+  Avviso: 'Notice',
+  'Conferma aggiornamento atomico': 'Confirm atomic update',
+  Descrizione: 'Description',
+  aerobico: 'aerobic',
+  anaerobico: 'anaerobic',
+  'Risultati facoltativi: i valori assenti restano vuoti, mai zero. pstep_w è la potenza dell’ultimo step completo (MAP di Fuorigiri), pint_w la potenza interpolata; pmax_referto_w resta il massimo a referto e non diventa MAP.':
+    'Results are optional: missing values stay blank, never zero. pstep_w is the power of the last completed stage (Fuorigiri MAP), pint_w the interpolated power; pmax_referto_w stays the reported maximum and never becomes MAP.',
+  'Un protocollo per riga, con il codice usato nei test. Rampa facoltativa: incremento_w e gradino_s insieme, partenza_w se nota. I protocolli anaerobici aggiornano solo descrizione e note di un protocollo storico già presente.':
+    'One protocol per row, with the code used in the tests. Optional ramp: incremento_w and gradino_s together, partenza_w if known. Anaerobic protocols only update the description and notes of an existing historical protocol.',
+  'Colonna precedente map_w letta come pstep_w (potenza dell’ultimo step completo): verificare che non contenga il campione massimo del software.':
+    'Previous map_w column read as pstep_w (power of the last completed stage): check that it does not contain the software maximum sample.',
+  'Colonna precedente map_alt_w letta come pint_w (potenza interpolata): verificare che non contenga il massimo alternativo a referto.':
+    'Previous map_alt_w column read as pint_w (interpolated power): check that it does not contain the alternative reported maximum.',
+  'Aggiornamento non disponibile per questo profilo: le rilevazioni integrano già i campi mancanti.':
+    'Update not available for this profile: measurements already add missing fields.',
+  'Modalità di importazione non valida.': 'Invalid import mode.',
+  'Lo stesso ID appartiene a un test non aerobico.': 'The same ID belongs to a non-aerobic test.',
+  'Il test esistente ha un tracciato: correggerlo dal dettaglio del test.':
+    'The existing test has a trace: correct it from the test detail.',
+  'Test eliminato: ripristinarlo prima di aggiornarlo.': 'Deleted test: restore it before updating it.',
+  'Atleta diverso da quello del test esistente: correggere l’attribuzione dal profilo.':
+    'Athlete differs from the existing test: correct the attribution from the profile.',
+  'Atleta eliminato: ripristinarlo prima di aggiornarlo.': 'Deleted athlete: restore it before updating it.',
+  'pint_w inferiore a pstep_w: la potenza interpolata non può essere più bassa.':
+    'pint_w lower than pstep_w: the interpolated power cannot be lower.',
+  'Lo stesso ID appartiene a un test non anaerobico o con tracciato.':
+    'The same ID belongs to a non-anaerobic test or one with a trace.',
+  'CSV non in UTF-8: salvare il file come CSV UTF-8.': 'CSV not in UTF-8: save the file as CSV UTF-8.',
+  'Lingua del modello non supportata: usare it oppure en.': 'Unsupported template language: use it or en.',
+  'protocollo_id obbligatorio.': 'protocollo_id is required.',
+  'Codice protocollo ripetuto nel file.': 'Protocol code repeated in the file.',
+  'tipo deve essere aerobico oppure anaerobico.': 'tipo must be aerobico or anaerobico.',
+  'Un protocollo anaerobico non ha parametri di rampa.': 'An anaerobic protocol has no ramp parameters.',
+  'partenza_w richiede anche incremento_w e gradino_s.': 'partenza_w also requires incremento_w and gradino_s.',
+  'incremento_w e gradino_s vanno indicati insieme.': 'incremento_w and gradino_s must be given together.',
+  'Parametri della rampa fuori intervallo.': 'Ramp parameters out of range.'
+});
+Object.assign(translations, {
+  // FIT-COMPAT-01
+  'Avvisi sul file importato': 'Warnings about the imported file',
+  'Confermare manualmente fine sforzo e offset. Il termine del file può includere recupero o defaticamento.':
+    'Confirm the end of effort and offset manually. The end of the file may include recovery or cool-down.'
+});
+Object.assign(translations, {
+  // UI-ARCHIVIO-01
+  'Sezioni di Archivio e scambio': 'Archive and exchange sections',
+  Importa: 'Import',
+  'Esporta e report': 'Export and reports',
+  'Backup e ripristino': 'Backup and restore',
+  'Sincronizzazione e collaboratori': 'Synchronisation and collaborators',
+  'Impostazioni società': 'Club settings',
+  Avanzate: 'Advanced',
+  'Anagrafiche, misure, test e protocolli da CSV; correzione dello storico già importato.':
+    'Athletes, measurements, tests and protocols from CSV; correction of history already imported.',
+  'Esportazione CSV dello storico, report dell’archivio e report salvati.':
+    'CSV export of the history, archive reports and saved reports.',
+  'Copia completa dell’archivio, anche protetta da password, e ripristino.':
+    'Full copy of the archive, optionally password protected, and restore.',
+  'Scambio fra dispositivi, inviti, ruoli e conflitti.': 'Exchange between devices, invitations, roles and conflicts.',
+  'Schemi delle zone, collegamento a Intervals.icu e valori suggeriti.':
+    'Zone schemes, Intervals.icu link and suggested values.',
+  'Funzioni precedenti mantenute per compatibilità.': 'Previous functions kept for compatibility.',
+  'Nessuna impostazione avanzata per questa società: lo scambio con chiave condivisa riguarda solo gli archivi precedenti senza identità firmate.':
+    'No advanced settings for this club: exchange with a shared key only concerns previous archives without signed identities.'
+});

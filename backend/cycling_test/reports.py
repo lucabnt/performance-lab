@@ -16,13 +16,14 @@ from .scientific_labels import reason as scientific_reason, METHODS
 
 from .anaerobic import CSV_HEADER as ANAEROBIC_HEADER
 from . import csv_safety as safe_csv
+from .csv_update import current_fields
 
 RENDERER_VERSION = '0.10-vo2-1'
 CSV_HEADERS = {
     'test_anaerobico': ANAEROBIC_HEADER,
     "atleti": "atleta_id,cognome,nome,anno_nascita,anno_nascita_confermato,origine_anno_nascita,sesso,attivo,note",
     "antropometria": "atleta_id,data,peso_kg,statura_cm,altezza_perineale_cm,peso_fonte,origine",
-    "test_aerobico": "test_id,atleta_id,data,protocollo_id,durata_s,map_w,map_alt_w,peso_kg,peso_fonte,soglia_w,coeff_soglia,soglia_origine,lattato_2mmol_w,lattato_4mmol_w,fc_max_test_bpm,fc_max_riferimento_bpm,fthr_bpm,fthr_pct_fcmax,lavoro_battito_j,lavoro_battito_max_j,cadenza_media_rpm,cadenza_max_rpm,rapporto_trasm_m,pedivella_m,segnale_fc_interrotto,referto_leggibile,tracciato_parziale,note",
+    "test_aerobico": "test_id,atleta_id,data,protocollo_id,durata_s,pstep_w,pstep_origine,pint_w,secondi_oltre_s,pmax_referto_w,pmax_referto_alt_w,lavoro_kj,verifica_protocollo,peso_kg,peso_fonte,soglia_w,coeff_soglia,soglia_origine,lattato_2mmol_w,lattato_4mmol_w,fc_max_test_bpm,fc_max_riferimento_bpm,fthr_bpm,fthr_pct_fcmax,lavoro_battito_j,lavoro_battito_max_j,cadenza_media_rpm,cadenza_max_rpm,rapporto_trasm_m,pedivella_m,segnale_fc_interrotto,referto_leggibile,tracciato_parziale,note",
 }
 
 
@@ -150,7 +151,7 @@ def specialist_charts(analysis):
     return images
 
 
-def report(test, athlete, protocol, format, language='it'):
+def report(test, athlete, protocol, format, language='it', organization=None):
     if test.get('test_type') == 'custom':
         from .custom_report import render
 
@@ -163,7 +164,7 @@ def report(test, athlete, protocol, format, language='it'):
         return render(test, athlete, protocol, format, language)
     from .training_zones import for_test
 
-    a = {**test["analysis"], 'zones': for_test(test)}
+    a = {**test["analysis"], 'zones': for_test(test, organization)}
     title = f"{athlete['surname']} {athlete['name']}"
     metrics = [
         ("Data", test["date"]),
@@ -574,8 +575,13 @@ def export_csv(store, organization_id):
                 "data": t["date"],
                 "protocollo_id": protocol["family"],
                 "durata_s": a["duration_s"],
-                "map_w": a["map_w"],
-                "map_alt_w": a["map_alt_w"],
+                "pstep_w": a["map_w"],
+                "pint_w": a["map_alt_w"],
+                "pstep_origine": a.get("pstep_source"),
+                "secondi_oltre_s": a.get("partial_step_s"),
+                "pmax_referto_w": a.get("report_peak_w"),
+                "pmax_referto_alt_w": a.get("report_peak_alt_w"),
+                "lavoro_kj": a.get("work_kj"),
                 "peso_kg": s.get("weight_kg"),
                 "peso_fonte": "manuale",
                 "fc_max_test_bpm": a["fc_max_test_bpm"],
@@ -588,7 +594,7 @@ def export_csv(store, organization_id):
         versions.append({"test_id": t["id"], "protocol_version_id": protocol["id"], "version": protocol["version"]})
         row = rows['test_aerobico'][-1]
         row.update(lattato_2mmol_w=a.get('lactate_2_w'), lattato_4mmol_w=a.get('lactate_4_w'))
-        row.update(t.get('historical_fields', {}))
+        row.update(current_fields(t.get('historical_fields')))
         row.update(test_id=t['id'], atleta_id=t['athlete_id'])
         if not t.get('historical') or t.get('entry_source') == 'manuale':
             row.update(

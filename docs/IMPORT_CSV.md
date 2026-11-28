@@ -1,5 +1,42 @@
 # Importazione in blocco da CSV
 
+## Intestazioni in italiano o in inglese — 27 novembre 2026 (CSV-LINGUA-01)
+
+Ogni tracciato accetta le intestazioni tutte in italiano oppure tutte in inglese: la lingua viene riconosciuta dal file e indicata nell'anteprima. Un file che mescola le due lingue viene rifiutato. Il pulsante **Modello con intestazioni in inglese** scarica lo stesso modello con i nomi inglesi (stesso ordine di colonne). I valori codificati non cambiano con la lingua: `si`/`no` (sono accettati anche `yes`, `true`, `1`, `false`, `0` per `attivo` e `anno_nascita_confermato`), fonti del peso, `soglia_origine`, `pstep_origine`, tipi di test. L'export resta in italiano.
+
+**Test aerobici, formato allineato ad athletes-test v2.5:**
+
+```csv
+test_id,atleta_id,data,protocollo_id,durata_s,pstep_w,pstep_origine,pint_w,secondi_oltre_s,pmax_referto_w,pmax_referto_alt_w,lavoro_kj,verifica_protocollo,peso_kg,peso_fonte,soglia_w,coeff_soglia,soglia_origine,lattato_2mmol_w,lattato_4mmol_w,fc_max_test_bpm,fc_max_riferimento_bpm,fthr_bpm,fthr_pct_fcmax,lavoro_battito_j,lavoro_battito_max_j,cadenza_media_rpm,cadenza_max_rpm,rapporto_trasm_m,pedivella_m,segnale_fc_interrotto,referto_leggibile,tracciato_parziale,note
+```
+
+- `pstep_w`, potenza dell'ultimo step completo, è la **MAP** di Fuorigiri; `pint_w`, potenza interpolata, è la MAP interpolata e non può essere inferiore a `pstep_w`; `secondi_oltre_s` sono i secondi del gradino incompleto. `pstep_origine` dice come è stata ottenuta Pstep (`durata`, `scheda`, `referto`).
+- `pmax_referto_w` e `pmax_referto_alt_w` (per esempio il «Maximum Power» del Cyclus 2) restano valori a referto separati e **non diventano mai MAP**. `lavoro_kj` e `verifica_protocollo` sono conservati come dichiarati.
+- Le colonne precedenti `map_w` e `map_alt_w` sono ancora accettate e lette come `pstep_w` e `pint_w`, con un avviso: verificare che non contengano il massimo del software. Una colonna precedente insieme alla nuova è un errore.
+
+Intestazioni inglesi dei test aerobici: `test_id, athlete_id, date, protocol_id, duration_s, pstep_w, pstep_source, pint_w, partial_step_s, report_peak_w, report_peak_alt_w, work_kj, protocol_check, weight_kg, weight_source, threshold_w, threshold_coefficient, threshold_source, lactate_2mmol_w, lactate_4mmol_w, hr_max_test_bpm, hr_max_reference_bpm, fthr_bpm, fthr_pct_hrmax, work_per_beat_j, work_per_beat_max_j, cadence_mean_rpm, cadence_max_rpm, gear_development_m, crank_length_m, hr_signal_interrupted, report_readable, partial_trace, notes`. Le corrispondenze degli altri tracciati sono in `backend/cycling_test/csv_headers.py` e nei modelli scaricabili.
+
+**Protocolli (nuovo tracciato):**
+
+```csv
+protocollo_id,tipo,ergometro,partenza_w,incremento_w,gradino_s,descrizione,note
+```
+
+Un protocollo per riga, con il codice usato nei test; `tipo` è `aerobico` o `anaerobico`. Per una rampa `incremento_w` e `gradino_s` vanno indicati insieme, `partenza_w` solo se nota (vuota per una partenza individuale): la rampa è registrata come dichiarata, aperta, senza inventare una fine o generare step. I codici aerobici creano o aggiornano il protocollo d'archivio a cui sono collegati i test storici; importare i protocolli prima o dopo i test è indifferente. I codici anaerobici aggiornano solo descrizione, ergometro e note di un protocollo storico già creato dall'import dei test; gli altri si definiscono nella sezione Protocolli.
+
+## Correggere uno storico già importato — 27 novembre 2026 (STORICO-CORR-01)
+
+Per applicare un CSV corretto (per esempio una nuova versione di athletes-test) scegliere in **Operazione** l'opzione **Correggi lo storico: aggiorna i record esistenti**. È disponibile per anagrafiche, test aerobici, test anaerobici e protocolli; l'antropometria usa già l'integrazione incrementale descritta sotto. Ordine consigliato: anagrafiche, protocolli, test aerobici, test anaerobici, poi l'antropometria in modalità normale.
+
+- I record si riconoscono dall'ID esterno: `atleta_id`, `protocollo_id`, `test_id`. Le righe senza record corrispondente vengono create come in un import normale.
+- L'anteprima elenca, per ogni record, solo le colonne che cambiano, con **Valore attuale** e **Valore nel CSV**. Le colonne assenti dal file non vengono toccate; una cella vuota in una colonna presente svuota il valore (compare come «—»). I record assenti dal file non vengono mai eliminati; i record già uguali risultano «invariati».
+- Alla conferma ogni record cambiato riceve **una nuova revisione** con il motivo indicato (predefinito «Correzione da CSV aggiornato») e l'impronta del lotto; il file originale resta nello storico delle importazioni. Revisioni precedenti, firme, file e report salvati restano consultabili. Il salvataggio è atomico e legato all'anteprima: se i dati cambiano nel frattempo viene richiesta una nuova anteprima.
+- Bloccano la riga: un test eliminato (ripristinarlo prima), un atleta diverso da quello del test esistente (correggere l'attribuzione dal profilo), un test con tracciato (si corregge dal dettaglio del test).
+- Le zone di allenamento **adottate da un test** nel profilo sono uno snapshot e non cambiano: l'anteprima elenca gli atleti interessati, così da riadottarle se opportuno. Le zone in modalità «Ultime zone disponibili» seguono automaticamente la nuova revisione.
+- Il protocollo d'archivio aggiornato riceve una nuova revisione con i parametri della rampa; i test restano collegati allo stesso protocollo.
+
+Prima di applicarla ai dati reali conviene provare la correzione su una copia dell'archivio o su un archivio QA nuovo.
+
 ## Integrazione incrementale antropometrica — 8 novembre 2026
 
 Reimportare il CSV può completare una rilevazione esistente, senza duplicarla. Esempio: una riga già acquisita con statura 168 cm riceve peso 56 kg e altezza perineale 80 cm; dopo conferma il profilo conserva una sola rilevazione, con rapporto 47,62%. È possibile indicare solo i campi da aggiungere, lasciando vuoti gli altri.
@@ -21,15 +58,16 @@ atleta_id,data,peso_kg,statura_cm,altezza_perineale_cm,peso_fonte,origine
 
 La rilevazione può essere corretta nell’editor, conservando revisioni e provenienza. Per l’integrazione tramite reimport vale la procedura incrementale seguente. Non confondere questa misura con gli arti inferiori o con statura meno statura seduta.
 
-Aprire **Importa CSV** nella testata di **Atleti**, **Società e gruppi** o **Test e analisi**; per le rilevazioni usare lo stesso comando nel riquadro **Antropometria** del profilo. Ogni finestra propone solo i tracciati pertinenti (nei test, aerobico/anaerobico). Tutti e cinque i tracciati restano disponibili in **Archivio e scambio → Importazioni CSV**, sezione espandibile. Premere **Scarica modello CSV vuoto**. Ogni modello contiene soltanto la riga delle intestazioni; non contiene persone o misure dimostrative. Compilare e salvare in CSV UTF-8, poi scegliere il file dalla stessa sezione. Importare prima le anagrafiche: le associazioni usano gli ID, non i nomi.
+Aprire **Importa CSV** nella testata di **Atleti**, **Società e gruppi** o **Test e analisi**; per le rilevazioni usare lo stesso comando nel riquadro **Antropometria** del profilo. Ogni finestra propone solo i tracciati pertinenti (nei test, aerobico/anaerobico). Tutti i tracciati restano disponibili in **Archivio e scambio → Importa**. Premere **Scarica modello CSV vuoto**. Ogni modello contiene soltanto la riga delle intestazioni; non contiene persone o misure dimostrative. Compilare e salvare in CSV UTF-8, poi scegliere il file dalla stessa sezione. Importare prima le anagrafiche: le associazioni usano gli ID, non i nomi.
 
 | Tipo | Campi sempre obbligatori | Contenuto |
 |---|---|---|
 | Anagrafiche atleti | atleta_id, cognome, nome | Nascita, conferma, fonte, sesso, stato e note facoltativi |
 | Antropometria | atleta_id, data | Almeno peso_kg o statura_cm; peso_fonte e origine conservati |
-| Test aerobici | test_id, atleta_id, data, protocollo_id | Risultati dichiarati, dati mancanti vuoti |
+| Test aerobici | test_id, atleta_id, data, protocollo_id | Risultati dichiarati (pstep_w = MAP), dati mancanti vuoti |
 | Appartenenze storiche e future | atleta_id, nome, cognome, data_inizio, gruppo | Fine, sottogruppo/stagione, anno categoria e note facoltativi |
 | Test anaerobici | test_id, atleta_id, data, protocollo_id | tipo_test e durata_s richiesti per codici diversi dallo storico ANA-15-070 |
+| Protocolli | protocollo_id, tipo | Ergometro, rampa (partenza, incremento, gradino), descrizione e note |
 
 Date nel formato `AAAA-MM-GG`. Sono accettati CSV con virgola o punto e virgola; un numero con virgola decimale deve essere correttamente racchiuso fra virgolette quando il separatore è la virgola. Il modello scaricato usa virgole e UTF-8 con BOM. Lasciare vuoti i risultati non rilevati: zero significa zero. Tutte le colonne opzionali sono elencate e presenti nel modello.
 

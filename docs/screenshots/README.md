@@ -1,5 +1,9 @@
 # Schermate dell’interfaccia
 
+## Da rinnovare — 27 novembre 2026
+
+Dopo UI-ARCHIVIO-01, CSV-LINGUA-01, STORICO-CORR-01 e ZONE-04 (sorgenti 0.11.0) queste schermate mostrano ancora la disposizione precedente: `intervals-configurazione.png`, `report-esportazioni.jpg`, `report-esportazione-in-corso.png`, `import-csv-anaerobici.png`, `import-csv-appartenenze.png`, `import-perineale.png` (Archivio e scambio senza schede, import senza scelta dell'operazione). Mancano le nuove viste: schemi delle zone della società, anteprima di correzione dello storico, riferimenti per le zone nel profilo. Da catturare con dati sintetici prima del candidato 0.11.
+
 ## Crescita e maturazione — 19 novembre 2026
 
 Rinnovata `crescita-maturazione.jpg` dopo MAT-PHV-01: frontend compilato 0.10.0/common UI 0.2.9, backend reale `growth-maturity/3`, nuovo corpus `.local/qa-galleria-20261119-01` generato con `demo_suite.py`, solo dati sintetici. Profilo Crescita DEMO peak Andrea, anteprima al 20/10/2026, con la nuova card «HV massima osservata» accanto a HV e PHV longitudinale. Cattura Qt WebEngine del viewport 1231 × 944 a scala 1,25 (1539 × 1180 px), senza ritocchi, token o barra degli indirizzi; il browser integrato produceva solo catture ridotte. Le altre immagini mantengono la propria provenienza.

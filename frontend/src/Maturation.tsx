@@ -419,22 +419,24 @@ export function MaturationPanel({
           {a.age_years >= 18 && a.stability && (
             <p className="hint">{a.stability.interpretation || a.stability.reason}</p>
           )}
-          <Plot
-            data={[
-              {
-                x: a.hv.map((r: Row) => r.mid_date),
-                y: a.hv.map((r: Row) => r.value),
-                name: tr('HV · cm/anno'),
-                type: 'scatter',
-                mode: 'lines+markers',
-                connectgaps: false
-              }
-            ]}
-            layout={{
-              xaxis: {title: {text: en ? 'Interval midpoint' : 'Centro dell’intervallo'}},
-              yaxis: {title: {text: tr('cm/anno')}}
-            }}
-          />
+          {a.hv?.some((r: Row) => r.value != null) && (
+            <Plot
+              data={[
+                {
+                  x: a.hv.map((r: Row) => r.mid_date),
+                  y: a.hv.map((r: Row) => r.value),
+                  name: tr('HV · cm/anno'),
+                  type: 'scatter',
+                  mode: 'lines+markers',
+                  connectgaps: false
+                }
+              ]}
+              layout={{
+                xaxis: {title: {text: en ? 'Interval midpoint' : 'Centro dell’intervallo'}},
+                yaxis: {title: {text: tr('cm/anno')}}
+              }}
+            />
+          )}
           <h3>{en ? 'All dated estimates' : 'Tutte le stime datate'}</h3>
           <div className="maturity-table">
             <table>

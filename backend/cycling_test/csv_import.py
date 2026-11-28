@@ -6,6 +6,8 @@ import hashlib
 from datetime import date
 from uuid import uuid5, NAMESPACE_URL
 
+from .csv_update import DEFAULT_REASON, current_fields, diff, superseded_zone_adoptions
+
 SCHEMAS = {
     'appartenenze': {
         'required': ['atleta_id', 'nome', 'cognome', 'data_inizio', 'gruppo'],
@@ -25,7 +27,11 @@ SCHEMAS = {
     },
     'test_aerobico': {
         'required': ['test_id', 'atleta_id', 'data', 'protocollo_id'],
-        'rule': 'Risultati facoltativi: i valori assenti restano vuoti, mai zero.',
+        'rule': 'Risultati facoltativi: i valori assenti restano vuoti, mai zero. pstep_w è la potenza dell’ultimo step completo (MAP di Fuorigiri), pint_w la potenza interpolata; pmax_referto_w resta il massimo a referto e non diventa MAP.',
+    },
+    'protocolli': {
+        'required': ['protocollo_id', 'tipo'],
+        'rule': 'Un protocollo per riga, con il codice usato nei test. Rampa facoltativa: incremento_w e gradino_s insieme, partenza_w se nota. I protocolli anaerobici aggiornano solo descrizione e note di un protocollo storico già presente.',
     },
 }
 
@@ -37,15 +43,21 @@ def import_columns(profile):
         from .membership_import import COLUMNS
 
         return COLUMNS
+    if profile == 'protocolli':
+        from .protocol_import import COLUMNS
+
+        return COLUMNS
     from .reports import CSV_HEADERS
     from .anaerobic import EXTENDED_HEADER
 
     return (EXTENDED_HEADER if profile == 'test_anaerobico' else CSV_HEADERS[profile]).split(',')
 
 
-def template_csv(profile):
+def template_csv(profile, language='it'):
+    from .csv_headers import columns
+
     stream = io.StringIO(newline='')
-    csv.writer(stream).writerow(import_columns(profile))
+    csv.writer(stream).writerow(columns(profile, language))
     return stream.getvalue().encode('utf-8-sig')
 
 
@@ -122,7 +134,33 @@ def decode_trace_csv(raw):
     }
 
 
-def plan_import(store, org, profile, raw):
+def plan_import(store, org, profile, raw, mode='create'):
+    from .csv_headers import normalize
+
+    if mode not in ('create', 'update'):
+        raise ValueError('Modalità di importazione non valida.')
+    if profile not in SCHEMAS:
+        raise ValueError('Profilo CSV non supportato.')
+    source_hash = hashlib.sha256(raw).hexdigest()
+    raw, language, header_warnings = normalize(profile, raw)
+    if mode == 'update' and profile in ('antropometria', 'appartenenze'):
+        raise ValueError(
+            'Aggiornamento non disponibile per questo profilo: le rilevazioni integrano già i campi mancanti.'
+        )
+    result = _plan(store, org, profile, raw, mode)
+    # Records carry the hash of the canonical text; the batch also keeps the original file.
+    result['source_hash'] = source_hash
+    result['language'] = language
+    result['mode'] = mode
+    result['notices'] = [{'row': 1, 'message': w} for w in header_warnings] + result.get('notices', [])
+    return result
+
+
+def _plan(store, org, profile, raw, mode):
+    if profile == 'protocolli':
+        from .protocol_import import plan_protocols
+
+        return plan_protocols(store, org, raw, mode)
     if profile == 'appartenenze':
         from .membership_import import plan_memberships
 
@@ -130,7 +168,7 @@ def plan_import(store, org, profile, raw):
     if profile == 'test_anaerobico':
         from .anaerobic import historical_plan
 
-        return historical_plan(store, org, raw)
+        return historical_plan(store, org, raw, mode)
     from .api import Athlete, Measurement
 
     if profile not in ('atleti', 'antropometria', 'test_aerobico'):
@@ -159,13 +197,23 @@ def plan_import(store, org, profile, raw):
         p['family']: p for p in store.list('protocol') if p.get('historical') and p.get('organization_id') == org
     }
     batch = hashlib.sha256(raw).hexdigest()
+    organization = existing.get(org) or next((o for o in store.list('organization') if o['id'] == org), None)
+    updates = []
+    tests = store.list('test') if profile == 'test_aerobico' else []
+    org_athletes = {a['id'] for a in athletes.values()}
     for i, r in enumerate(rows, 2):
         try:
             external = r.get('atleta_id', '').strip()
             if not external:
                 raise ValueError('atleta_id obbligatorio.')
             if profile == 'atleti':
-                if external in athletes:
+                for column in ('attivo', 'anno_nascita_confermato'):
+                    value = r.get(column, '').strip().lower()
+                    if value in ('yes', 'true', '1', 'sì'):
+                        r[column] = 'si'
+                    elif value in ('false', '0'):
+                        r[column] = 'no'
+                if external in athletes and mode == 'create':
                     skipped += 1
                     continue
                 payload = Athlete(
@@ -181,6 +229,36 @@ def plan_import(store, org, profile, raw):
                 ).model_dump(mode='json')
                 kind = 'athlete'
                 identity = external
+                if external in athletes:
+                    old = athletes[external]
+                    if old.get('status') == 'deleted':
+                        raise ValueError('Atleta eliminato: ripristinarlo prima di aggiornarlo.')
+                    changes = diff(athlete_fields(old), r, ignore=('atleta_id',))
+                    if not changes:
+                        skipped += 1
+                        continue
+                    columns = {c['column'] for c in changes}
+                    merged = {
+                        **old,
+                        **{k: payload[k] for column, k in ATHLETE_COLUMNS.items() if column in columns},
+                        'import_hash': batch,
+                        'reason': DEFAULT_REASON,
+                    }
+                    bases[old['id']] = old['revision']
+                    entries.append(('athlete', merged))
+                    updates.append(
+                        {
+                            'row': i,
+                            'id': old['id'],
+                            'kind': 'athlete',
+                            'label': external,
+                            'athlete_external_id': external,
+                            'athlete_name': (old.get('surname', '') + ' ' + old.get('name', '')).strip(),
+                            'date': '',
+                            'changes': changes,
+                        }
+                    )
+                    continue
             else:
                 if external not in athletes:
                     raise ValueError('Atleta non riconciliato: importare prima le anagrafiche.')
@@ -297,13 +375,30 @@ def plan_import(store, org, profile, raw):
                     kind = 'measurement'
                     identity = external + '|' + r['data'] + '|' + str(r)
                 else:
-                    source_id = r.get('test_id', '')
-                    if any(
-                        t['athlete_id'] == athlete_id and (t['id'] == source_id or t.get('external_id') == source_id)
-                        for t in store.list('test')
-                    ):
+                    source_id = r.get('test_id', '').strip()
+                    if not source_id:
+                        raise ValueError('test_id obbligatorio.')
+                    previous = [
+                        t
+                        for t in tests
+                        if (t.get('organization_id') == org or t['athlete_id'] in org_athletes)
+                        and source_id in (t['id'], t.get('external_id'))
+                    ]
+                    old = previous[0] if previous else None
+                    if old and mode == 'create':
                         skipped += 1
                         continue
+                    if old:
+                        if old.get('test_type'):
+                            raise ValueError('Lo stesso ID appartiene a un test non aerobico.')
+                        if not old.get('historical'):
+                            raise ValueError('Il test esistente ha un tracciato: correggerlo dal dettaglio del test.')
+                        if old.get('status') == 'deleted':
+                            raise ValueError('Test eliminato: ripristinarlo prima di aggiornarlo.')
+                        if old['athlete_id'] != athlete_id:
+                            raise ValueError(
+                                'Atleta diverso da quello del test esistente: correggere l’attribuzione dal profilo.'
+                            )
                     family = r.get('protocollo_id', '').strip()
                     if not family:
                         raise ValueError('Codice protocollo obbligatorio.')
@@ -332,11 +427,25 @@ def plan_import(store, org, profile, raw):
                         raise ValueError(
                             'Coefficiente soglia fuori intervallo: deve essere maggiore di 0 e non oltre 2.'
                         )
-                    a = {k: number(r.get(k)) for k in ('map_w', 'map_alt_w', 'fc_max_test_bpm', 'fthr_bpm')}
+                    # pstep_w is the last completed step (Fuorigiri MAP); pint_w the interpolated
+                    # power. The software peak stays a separate value and never becomes MAP.
+                    a = {
+                        'map_w': number(r.get('pstep_w')),
+                        'map_alt_w': number(r.get('pint_w')),
+                        'fc_max_test_bpm': number(r.get('fc_max_test_bpm')),
+                        'fthr_bpm': number(r.get('fthr_bpm')),
+                        'report_peak_w': number(r.get('pmax_referto_w')),
+                        'report_peak_alt_w': number(r.get('pmax_referto_alt_w')),
+                        'partial_step_s': number(r.get('secondi_oltre_s')),
+                        'work_kj': number(r.get('lavoro_kj')),
+                    }
                     if any(v is not None and v < 0 for v in a.values()):
                         raise ValueError('Valori prestativi negativi non validi.')
                     if any(a.get(k) is not None and not 0 < a[k] <= 250 for k in ('fc_max_test_bpm', 'fthr_bpm')):
                         raise ValueError('FC fuori intervallo.')
+                    if a['map_w'] is not None and a['map_alt_w'] is not None and a['map_alt_w'] < a['map_w']:
+                        raise ValueError('pint_w inferiore a pstep_w: la potenza interpolata non può essere più bassa.')
+                    a['pstep_source'] = r.get('pstep_origine', '').strip() or None
                     a.update(
                         threshold_w=number(r.get('soglia_w')),
                         threshold_source=r.get('soglia_origine') or 'dichiarato',
@@ -382,12 +491,43 @@ def plan_import(store, org, profile, raw):
                             for k, v in z.items()
                             if k not in ('test_id', 'test_revision', 'test_date', 'definition_source')
                         }
-                        for z in for_test(payload)
+                        for z in for_test(payload, organization)
                     ]
+                    if old:
+                        stored = current_fields(old.get('historical_fields'))
+                        changes = diff(stored, r, ignore=('test_id', 'atleta_id'))
+                        if not changes:
+                            skipped += 1
+                            continue
+                        merged = {
+                            **old,
+                            'date': payload['date'],
+                            'protocol_id': payload['protocol_id'],
+                            'settings': {**old.get('settings', {}), **payload['settings']},
+                            'analysis': {**old.get('analysis', {}), **payload['analysis']},
+                            'notes': payload['notes'],
+                            'historical_fields': {**stored, **r},
+                            'import_hash': batch,
+                            'reason': DEFAULT_REASON,
+                        }
+                        bases[old['id']] = old['revision']
+                        entries.append(('test', merged))
+                        athlete = athletes[external]
+                        updates.append(
+                            {
+                                'row': i,
+                                'id': old['id'],
+                                'kind': 'test',
+                                'label': source_id,
+                                'athlete_external_id': external,
+                                'athlete_name': (athlete.get('surname', '') + ' ' + athlete.get('name', '')).strip(),
+                                'date': payload['date'],
+                                'changes': changes,
+                            }
+                        )
+                        continue
                     kind = 'test'
-                    identity = r.get('test_id')
-                    if not identity:
-                        raise ValueError('test_id obbligatorio.')
+                    identity = source_id
             id = str(uuid5(NAMESPACE_URL, org + '|' + kind + '|' + identity))
             if id in existing:
                 skipped += 1
@@ -402,6 +542,8 @@ def plan_import(store, org, profile, raw):
     return {
         'entries': entries,
         'bases': bases,
+        'updates': updates,
+        'superseded_zones': superseded_zone_adoptions(store, org, {u['id'] for u in updates if u['kind'] == 'test'}),
         'integrated_fields': integrated_fields,
         'warnings': warnings,
         'errors': errors,
@@ -418,3 +560,30 @@ def plan_digest(result):
     return hashlib.sha256(
         encoded({'entries': result['entries'], 'bases': result.get('bases', {})}).encode()
     ).hexdigest()
+
+
+# CSV column -> athlete record field, for corrections of existing athletes.
+ATHLETE_COLUMNS = {
+    'cognome': 'surname',
+    'nome': 'name',
+    'anno_nascita': 'birth_year',
+    'anno_nascita_confermato': 'birth_confirmed',
+    'origine_anno_nascita': 'birth_source',
+    'sesso': 'sex',
+    'attivo': 'status',
+    'note': 'notes',
+}
+
+
+def athlete_fields(athlete):
+    """Stored athlete expressed with the CSV columns used for comparison."""
+    return {
+        'cognome': athlete.get('surname', ''),
+        'nome': athlete.get('name', ''),
+        'anno_nascita': athlete.get('birth_year'),
+        'anno_nascita_confermato': 'si' if athlete.get('birth_confirmed') else 'no',
+        'origine_anno_nascita': athlete.get('birth_source', ''),
+        'sesso': athlete.get('sex', ''),
+        'attivo': 'no' if athlete.get('status') == 'archived' else 'si',
+        'note': athlete.get('notes', ''),
+    }

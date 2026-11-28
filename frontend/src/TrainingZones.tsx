@@ -19,6 +19,12 @@ export function ZoneBounds({zones, profile = false}: {zones: Row[]; profile?: bo
           </h3>
           <p>
             {metricLabel(z.scheme.reference)}: {numberText(z.reference_value)} {z.scheme.channel === 'hr' ? 'bpm' : 'W'}
+            {profile && z.reference?.origin === 'riferimento' && (
+              <>
+                {' '}
+                · {en ? 'Reference of' : 'Riferimento del'} {z.reference.date}
+              </>
+            )}
             {profile && z.test_date && (
               <>
                 {' '}
@@ -85,6 +91,18 @@ export function TestZones({test, api, run}: {test: Row; api: any; run: any}) {
               ? 'Bounds use the saved references. Archived schemes are preserved; missing schemes use the version shown below. Without samples, time spent in zones is unavailable.'
               : 'Gli intervalli usano i riferimenti salvati. Gli schemi archiviati vengono conservati; dove mancano si applica la versione mostrata sotto. Senza campioni non è disponibile il tempo trascorso nelle zone.'}
           </p>
+          {zones.some(z => z.definition_source === 'society_policy') && (
+            <p className="hint">
+              {en
+                ? 'Read with the society scheme applied to past tests; the zones saved with the test ('
+                : 'Lette con lo schema della società applicato ai test passati; le zone salvate con il test ('}
+              {zones
+                .filter(z => z.saved_scheme)
+                .map(z => `${z.saved_scheme.name} v${z.saved_scheme.version}`)
+                .join(', ')}
+              {en ? ') are kept unchanged.' : ') restano invariate.'}
+            </p>
+          )}
           {zones.some(z => z.definition_source === 'saved_references') && (
             <p className="hint">
               {en
@@ -124,7 +142,7 @@ export function AthleteTrainingZones({
     [preview, setPreview] = useState<Row | null>(null);
   const en = language === 'en';
   const modes: Row = {
-    latest: en ? 'Latest available zones' : 'Ultime zone disponibili',
+    latest: en ? 'Society scheme with the latest references' : 'Schema della società con gli ultimi riferimenti',
     test: en ? 'Zones from a selected test' : 'Zone adottate da un test',
     custom: en ? 'Custom zones' : 'Zone personalizzate'
   };
@@ -209,8 +227,8 @@ export function AthleteTrainingZones({
           <p className="muted">
             {data.mode === 'latest'
               ? en
-                ? 'Uses the latest available reference for each channel, by test date. Heart-rate and power zones may come from different tests.'
-                : 'Usa l’ultimo riferimento disponibile per ciascun canale, in ordine di data del test. FC e watt possono provenire da test diversi.'
+                ? 'Uses the society scheme in force today (Archive and exchange → Society settings) with the latest reference of each channel, from tests or from the references below. Heart rate and power may come from different dates.'
+                : 'Usa lo schema della società in vigore oggi (Archivio e scambio → Impostazioni società) con l’ultimo riferimento di ciascun canale, dai test o dai riferimenti qui sotto. FC e watt possono avere date diverse.'
               : data.mode === 'test'
                 ? en
                   ? 'Saved copy of the selected test revision. Later test corrections do not automatically change profile zones.'
@@ -219,27 +237,44 @@ export function AthleteTrainingZones({
                   ? 'References and bounds explicitly defined for this profile.'
                   : 'Riferimenti e intervalli definiti esplicitamente per questo profilo.'}
           </p>
+          {!data.zones.some((z: Row) => z.reference_value != null) && (
+            <p className="hint">
+              {en
+                ? 'No reference available yet: add an aerobic test or a reference below.'
+                : 'Nessun riferimento ancora disponibile: inserisci un test aerobico o un riferimento qui sotto.'}
+            </p>
+          )}
           <div className="stats">
-            {data.zones.map((z: Row) => (
-              <div className="stat" key={z.scheme.channel}>
-                <small>
-                  {z.scheme.channel === 'hr'
-                    ? en
-                      ? 'Heart rate reference'
-                      : 'Riferimento FC'
-                    : en
-                      ? 'Power reference'
-                      : 'Riferimento potenza'}
-                </small>
-                <strong>
-                  {numberText(z.reference_value)} {z.scheme.channel === 'hr' ? 'bpm' : 'W'}
-                </strong>
-                <span>
-                  {metricLabel(z.scheme.reference)}
-                  {z.test_date ? ' · ' + z.test_date : ''}
-                </span>
-              </div>
-            ))}
+            {data.zones
+              .filter((z: Row) => data.mode !== 'latest' || z.reference_value != null)
+              .map((z: Row) => (
+                <div className="stat" key={z.scheme.channel}>
+                  <small>
+                    {z.scheme.channel === 'hr'
+                      ? en
+                        ? 'Heart rate reference'
+                        : 'Riferimento FC'
+                      : en
+                        ? 'Power reference'
+                        : 'Riferimento potenza'}
+                  </small>
+                  <strong>
+                    {numberText(z.reference_value)} {z.scheme.channel === 'hr' ? 'bpm' : 'W'}
+                  </strong>
+                  <span>
+                    {metricLabel(z.scheme.reference)}
+                    {z.reference?.origin === 'riferimento'
+                      ? (en ? ' · reference ' : ' · riferimento ') + z.reference.date
+                      : z.test_date
+                        ? ' · ' + (en ? 'test ' : 'test ') + z.test_date
+                        : ''}
+                    {z.reference?.status === 'provvisorio' ? (en ? ' · provisional' : ' · provvisorio') : ''}
+                  </span>
+                  <small>
+                    {z.scheme.name} · v{z.scheme.version}
+                  </small>
+                </div>
+              ))}
           </div>
           <details>
             <summary>{en ? 'HR/power ranges and percentages' : 'Intervalli e percentuali FC/potenza'}</summary>

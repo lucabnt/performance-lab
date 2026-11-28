@@ -193,13 +193,19 @@ def install(app, store, require, download):
     def test_report(id: str, format: Literal["pdf", "md"], language: Literal['it', 'en'] = 'it'):
         from .reports import report, RENDERER_VERSION
 
+        from .zone_policy import effective, organization_of
+
         t = require(id, "test")
+        organization = organization_of(store, t)
+        # Zones follow the society scheme for the test date: a new period means a new report.
+        period = effective(organization, t.get('date'))[0]['id']
         cached = next(
             (
                 r
                 for r in store.list('report')
                 if r.get('renderer_version') == RENDERER_VERSION
                 and r.get('test_revision') == t['revision']
+                and r.get('zone_period', 'builtin-v1') == period
                 and r.get('format') == format
                 and r.get('language', 'it') == language
             ),
@@ -215,6 +221,7 @@ def install(app, store, require, download):
                 require(t["protocol_id"], "protocol"),
                 format,
                 language,
+                organization,
             )
             from .store import save_report
 
@@ -227,6 +234,7 @@ def install(app, store, require, download):
                     'test_revision': t['revision'],
                     'format': format,
                     'language': language,
+                    'zone_period': period,
                 },
                 body,
             )

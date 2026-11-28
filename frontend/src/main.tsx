@@ -21,6 +21,18 @@ import {useSyncJob} from './useSyncJob';
 import {SyncJobStatus} from './SyncJobStatus';
 import {ReferenceSummary} from './ReferenceSummary';
 import {AthleteTrainingZones, TestZones} from './TrainingZones';
+import {AthleteReferences} from './AthleteReferences';
+import {ZoneSettings} from './ZoneSettings';
+
+/** UI-ARCHIVIO-01: sections of Archive and exchange, with a one-line purpose each. */
+const archiveTabs: [string, string, string][] = [
+  ['import', 'Importa', 'Anagrafiche, misure, test e protocolli da CSV; correzione dello storico già importato.'],
+  ['export', 'Esporta e report', 'Esportazione CSV dello storico, report dell’archivio e report salvati.'],
+  ['backup', 'Backup e ripristino', 'Copia completa dell’archivio, anche protetta da password, e ripristino.'],
+  ['sync', 'Sincronizzazione e collaboratori', 'Scambio fra dispositivi, inviti, ruoli e conflitti.'],
+  ['society', 'Impostazioni società', 'Schemi delle zone, collegamento a Intervals.icu e valori suggeriti.'],
+  ['advanced', 'Avanzate', 'Funzioni precedenti mantenute per compatibilità.']
+];
 import {TimeInput, validTimes} from './time';
 import {AthleteProgression} from './AthleteProgression';
 import {rememberedSelection, saveSelection, loadArchiveSelection} from './archiveSelection';
@@ -204,6 +216,7 @@ function App() {
   const [testProtocol, setTestProtocol] = useState<Row | undefined>(),
     [entryMode, setEntryMode] = useState('manual');
   const [membershipGroup, setMembershipGroup] = useState('');
+  const [archiveTab, setArchiveTab] = useState('import');
   const [membershipCategory, setMembershipCategory] = useState('');
   const [newGroupParent, setNewGroupParent] = useState('');
   const [state, setState] = useState<State>(empty),
@@ -458,7 +471,7 @@ function App() {
       notes: ''
     });
     run(async () => {
-      const zones = await api('zones/presets');
+      const zones = await api(`zones/presets?organization_id=${encodeURIComponent(org)}&on=${today()}`);
       setDraft(d => ({...d, zone_schemes: zones}));
     });
     open('test');
@@ -1256,17 +1269,27 @@ function App() {
                     text={athlete.birth_confirmed ? tr('Confermato') : tr('Da confermare')}
                   />
                   <Stat label={tr('TEST')} value={athleteTests.length} text={tr('Nello storico individuale')} />
-                  <Stat
-                    label={tr('ULTIMA MAP')}
-                    value={n(
-                      athleteTests.filter(t => !t.test_type && t.analysis.map_w != null).at(-1)?.analysis.map_w,
-                      ' W'
-                    )}
-                    text={tr('Ultimo step completo')}
-                  />
+                  {athleteTests.some(t => !t.test_type && t.analysis.map_w != null) && (
+                    <Stat
+                      label={tr('ULTIMA MAP')}
+                      value={n(
+                        athleteTests.filter(t => !t.test_type && t.analysis.map_w != null).at(-1)?.analysis.map_w,
+                        ' W'
+                      )}
+                      text={tr('Ultimo step completo')}
+                    />
+                  )}
                 </div>
                 <AthleteTrainingZones
                   key={selected}
+                  athlete={athlete}
+                  api={api}
+                  run={run}
+                  refresh={refresh}
+                  canEdit={canEdit}
+                />
+                <AthleteReferences
+                  key={'references-' + selected}
                   athlete={athlete}
                   api={api}
                   run={run}
@@ -1380,29 +1403,33 @@ function App() {
                   canEdit={canEdit}
                   onRestore={restoreRecord}
                 />
-                <section className="panel protocol">
-                  <h2>{language === 'en' ? 'Anthropometric trends' : 'Andamento antropometrico'}</h2>
-                  <Plot
-                    data={['weight_kg', 'height_cm'].map((k, i) => {
-                      const rows = state.measurement
-                        .filter(m => m.athlete_id === selected)
-                        .sort((a, b) => a.date.localeCompare(b.date));
-                      return {
-                        x: rows.map(r => r.date),
-                        y: rows.map(r => r[k]),
-                        name: metricLabel(k),
-                        type: 'scatter',
-                        mode: 'lines+markers',
-                        yaxis: i ? 'y2' : 'y',
-                        connectgaps: true
-                      };
-                    })}
-                    layout={{
-                      yaxis: {title: {text: 'kg'}},
-                      yaxis2: {title: {text: 'cm'}, overlaying: 'y', side: 'right'}
-                    }}
-                  />
-                </section>
+                {state.measurement.some(
+                  m => m.athlete_id === selected && (m.weight_kg != null || m.height_cm != null)
+                ) && (
+                  <section className="panel protocol">
+                    <h2>{language === 'en' ? 'Anthropometric trends' : 'Andamento antropometrico'}</h2>
+                    <Plot
+                      data={['weight_kg', 'height_cm'].map((k, i) => {
+                        const rows = state.measurement
+                          .filter(m => m.athlete_id === selected)
+                          .sort((a, b) => a.date.localeCompare(b.date));
+                        return {
+                          x: rows.map(r => r.date),
+                          y: rows.map(r => r[k]),
+                          name: metricLabel(k),
+                          type: 'scatter',
+                          mode: 'lines+markers',
+                          yaxis: i ? 'y2' : 'y',
+                          connectgaps: true
+                        };
+                      })}
+                      layout={{
+                        yaxis: {title: {text: 'kg'}},
+                        yaxis2: {title: {text: 'cm'}, overlaying: 'y', side: 'right'}
+                      }}
+                    />
+                  </section>
+                )}
                 <MaturationPanel
                   key={selected}
                   athlete={athlete}
@@ -1665,26 +1692,20 @@ function App() {
             )}
             {page === 'archive' && (
               <>
-                <IntervalsSettings
-                  organization={organization}
-                  canEdit={canEdit && !busy}
-                  api={api}
-                  run={run}
-                  refresh={refresh}
-                />
-                <ArchiveReports org={org} state={state} api={api} run={run} download={download} />
-                <WorkspacePanel
-                  sync={sync}
-                  api={api}
-                  run={run}
-                  refresh={refresh}
-                  download={download}
-                  token={token}
-                  workspace={workspace}
-                  section="reports"
-                />
-                <details className="panel protocol">
-                  <summary>{tr('Importazioni CSV')}</summary>
+                <nav className="archive-tabs" aria-label={tr('Sezioni di Archivio e scambio')}>
+                  {archiveTabs.map(([id, label]) => (
+                    <button
+                      key={id}
+                      className={archiveTab === id ? 'active' : ''}
+                      aria-current={archiveTab === id ? 'page' : undefined}
+                      onClick={() => setArchiveTab(id)}
+                    >
+                      {tr(label)}
+                    </button>
+                  ))}
+                </nav>
+                <p className="muted">{tr(archiveTabs.find(([id]) => id === archiveTab)![2])}</p>
+                {archiveTab === 'import' && (
                   <ImportPanel
                     readOnly={!canEdit}
                     org={org}
@@ -1693,29 +1714,43 @@ function App() {
                     refresh={refresh}
                     download={download}
                   />
-                </details>
-                <div className="cards">
-                  <section className="panel protocol">
-                    <Download />
-                    <h2>{tr('Esporta lo storico')}</h2>
-                    <p>
-                      {tr(
-                        'CSV di anagrafiche, antropometria, incrementali e anaerobici, dati estesi e manifest delle versioni.'
-                      )}
-                    </p>
-                    <button onClick={() => run(() => download('export/' + org, 'storico-csv.zip'))}>
-                      {tr('Esporta CSV')}
-                    </button>
-                  </section>
+                )}
+                {archiveTab === 'export' && (
+                  <>
+                    <section className="panel protocol">
+                      <Download />
+                      <h2>{tr('Esporta lo storico')}</h2>
+                      <p>
+                        {tr(
+                          'CSV di anagrafiche, antropometria, incrementali e anaerobici, dati estesi e manifest delle versioni.'
+                        )}
+                      </p>
+                      <button onClick={() => run(() => download('export/' + org, 'storico-csv.zip'))}>
+                        {tr('Esporta CSV')}
+                      </button>
+                    </section>
+                    <ArchiveReports org={org} state={state} api={api} run={run} download={download} />
+                    <WorkspacePanel
+                      sync={sync}
+                      api={api}
+                      run={run}
+                      refresh={refresh}
+                      download={download}
+                      token={token}
+                      workspace={workspace}
+                      section="reports"
+                    />
+                  </>
+                )}
+                {archiveTab === 'backup' && (
                   <section className="panel protocol">
                     <HardDrive />
                     <h2>{tr('Copia dell’archivio')}</h2>
                     <p>{tr('Database consistente e file originali. Il backup scaricato non è cifrato.')}</p>
                     <ArchiveMaintenance key={workspace || 'legacy'} {...{api, run, download, refresh, activate}} />
                   </section>
-                </div>
-                <details className="panel protocol">
-                  <summary>{tr('Condivisione e collaboratori')}</summary>
+                )}
+                {archiveTab === 'sync' && (
                   <WorkspacePanel
                     sync={sync}
                     api={api}
@@ -1726,79 +1761,99 @@ function App() {
                     workspace={workspace}
                     section="sharing"
                   />
-                </details>
-                <details className="panel protocol">
-                  <summary>{tr('Impostazioni avanzate')}</summary>
-                  {canEdit && <DefaultsPanel org={org} api={api} run={run} />}
-                  {!workspace && (
-                    <details>
-                      <summary>{tr('Scambio precedente con chiave condivisa')}</summary>{' '}
-                      <section className="panel protocol">
-                        <span className="tag amber">{tr('SPERIMENTALE')}</span>
-                        <h2>{tr('Scambio tramite cartella')}</h2>
-                        <p>
-                          {tr(
-                            'Seleziona un percorso già sincronizzato dal tuo client cloud, disponibile offline e separato dai dati locali dell’app.'
-                          )}
-                        </p>
-                        <div className="hint">
-                          {tr(
-                            'Lo scambio comprende tutto questo archivio: è bloccato se contiene più società. Scambio precedente senza identità firmate. Preferire una società separata con inviti personali; conservare la chiave separatamente.'
-                          )}
-                        </div>
-                        <Field label={tr('Percorso della cartella sincronizzata')}>
-                          <input
-                            value={syncFolder}
-                            onChange={e => setSyncFolder(e.target.value)}
-                            placeholder={tr('C:\\Users\\…\\Drive\\Fuorigiri')}
-                          />
-                        </Field>
-                        <Field label={tr('Chiave di scambio')}>
-                          <input
-                            type="password"
-                            value={syncKey}
-                            onChange={e => setSyncKey(e.target.value)}
-                            autoComplete="off"
-                          />
-                        </Field>
-                        <div className="actions">
-                          <button
-                            onClick={() =>
-                              run(async () => {
-                                const r = await api('sync/key', {});
-                                setSyncKey(r.key);
-                                setNotice(
-                                  tr(
-                                    'Chiave creata. Copiala dal campo con un gestore di password e conservala prima di chiudere.'
-                                  )
-                                );
-                              })
-                            }
-                          >
-                            {tr('Genera chiave')}
-                          </button>
-                          <button
-                            className="primary"
-                            disabled={busy || !syncFolder || !syncKey || state.organization.length !== 1}
-                            onClick={() =>
-                              run(async () => {
-                                const r = await api('sync', {folder: syncFolder, key: syncKey});
-                                setNotice(
-                                  `${r.written_to_folder} pacchetti scritti · ${r.received} acquisiti · ${r.conflicts} conflitti · ${r.pending} in attesa. ${r.status}`
-                                );
-                                if (r.errors.length) setError(r.errors.join('; '));
-                                await refresh();
-                              })
-                            }
-                          >
-                            <FolderSync size={16} />
-                            {tr('Scambia modifiche')}
-                          </button>
-                        </div>
-                      </section>
-                    </details>
-                  )}
-                </details>
+                )}
+                {archiveTab === 'society' && organization && (
+                  <>
+                    <ZoneSettings organization={organization} api={api} run={run} canEdit={canEdit && !busy} />
+                    <IntervalsSettings
+                      organization={organization}
+                      canEdit={canEdit && !busy}
+                      api={api}
+                      run={run}
+                      refresh={refresh}
+                    />
+                    {canEdit && <DefaultsPanel org={org} api={api} run={run} />}
+                  </>
+                )}
+                {archiveTab === 'advanced' && (
+                  <>
+                    {workspace && (
+                      <p className="panel">
+                        {tr(
+                          'Nessuna impostazione avanzata per questa società: lo scambio con chiave condivisa riguarda solo gli archivi precedenti senza identità firmate.'
+                        )}
+                      </p>
+                    )}
+                    {!workspace && (
+                      <details>
+                        <summary>{tr('Scambio precedente con chiave condivisa')}</summary>{' '}
+                        <section className="panel protocol">
+                          <span className="tag amber">{tr('SPERIMENTALE')}</span>
+                          <h2>{tr('Scambio tramite cartella')}</h2>
+                          <p>
+                            {tr(
+                              'Seleziona un percorso già sincronizzato dal tuo client cloud, disponibile offline e separato dai dati locali dell’app.'
+                            )}
+                          </p>
+                          <div className="hint">
+                            {tr(
+                              'Lo scambio comprende tutto questo archivio: è bloccato se contiene più società. Scambio precedente senza identità firmate. Preferire una società separata con inviti personali; conservare la chiave separatamente.'
+                            )}
+                          </div>
+                          <Field label={tr('Percorso della cartella sincronizzata')}>
+                            <input
+                              value={syncFolder}
+                              onChange={e => setSyncFolder(e.target.value)}
+                              placeholder={tr('C:\\Users\\…\\Drive\\Fuorigiri')}
+                            />
+                          </Field>
+                          <Field label={tr('Chiave di scambio')}>
+                            <input
+                              type="password"
+                              value={syncKey}
+                              onChange={e => setSyncKey(e.target.value)}
+                              autoComplete="off"
+                            />
+                          </Field>
+                          <div className="actions">
+                            <button
+                              onClick={() =>
+                                run(async () => {
+                                  const r = await api('sync/key', {});
+                                  setSyncKey(r.key);
+                                  setNotice(
+                                    tr(
+                                      'Chiave creata. Copiala dal campo con un gestore di password e conservala prima di chiudere.'
+                                    )
+                                  );
+                                })
+                              }
+                            >
+                              {tr('Genera chiave')}
+                            </button>
+                            <button
+                              className="primary"
+                              disabled={busy || !syncFolder || !syncKey || state.organization.length !== 1}
+                              onClick={() =>
+                                run(async () => {
+                                  const r = await api('sync', {folder: syncFolder, key: syncKey});
+                                  setNotice(
+                                    `${r.written_to_folder} pacchetti scritti · ${r.received} acquisiti · ${r.conflicts} conflitti · ${r.pending} in attesa. ${r.status}`
+                                  );
+                                  if (r.errors.length) setError(r.errors.join('; '));
+                                  await refresh();
+                                })
+                              }
+                            >
+                              <FolderSync size={16} />
+                              {tr('Scambia modifiche')}
+                            </button>
+                          </div>
+                        </section>
+                      </details>
+                    )}
+                  </>
+                )}
               </>
             )}
           </>
@@ -2198,6 +2253,16 @@ function App() {
                   <option value="end_s">{tr('Imposta fine sforzo')}</option>
                 </select>
               </label>
+              {!!trace?.warnings?.length && (
+                <div className="hint" role="status">
+                  <strong>{tr('Avvisi sul file importato')}</strong>
+                  <ul>
+                    {trace.warnings.map((w: string) => (
+                      <li key={w}>{trBackend(w)}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               {trace && (
                 <>
                   <Trace

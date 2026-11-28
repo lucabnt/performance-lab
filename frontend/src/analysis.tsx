@@ -24,6 +24,9 @@ const methodNames: Row = {
 };
 const value = (v: any) => (v == null ? 'n.d.' : typeof v === 'number' ? numberText(v) : String(v));
 
+/** UI-VUOTI-01: a gas chart is shown only when one of its channels has a value. */
+const gasHas = (g: Row, keys: string[]) => g.bins.some((r: Row) => keys.some(k => r[k] != null));
+
 export function TraceImporter({api, run, done, disabled}: {api: any; run: any; done: any; disabled: boolean}) {
   const [file, setFile] = useState<File | null>(null),
     [sessions, setSessions] = useState<Row[]>([]),
@@ -662,51 +665,62 @@ export function AnalysisResults({analysis: a, Plot}: {analysis: Row; Plot: any})
             {tr('VO₂max verificato:')} {value(g.vo2max.value)} {tr('L/min ·')}{' '}
             {g.vo2max.reason ? tr(reasons[g.vo2max.reason] || g.vo2max.reason) : g.vo2max.evidence}
           </p>
-          <Plot
-            data={['vo2', 'vco2'].map(k => ({
-              x: g.bins.map((r: Row) => r.t / 60),
-              y: g.bins.map((r: Row) => r[k]),
-              type: 'scatter',
-              mode: 'lines',
-              name: k.toUpperCase()
-            }))}
-            layout={{xaxis: {title: {text: tr('Tempo FIT · min')}}, yaxis: {title: {text: 'L/min'}}}}
-          />
-          <Plot
-            data={[
-              {
-                x: g.bins.map((r: Row) => r.vo2),
-                y: g.bins.map((r: Row) => r.vco2),
+          {gasHas(g, ['vo2', 'vco2']) && (
+            <Plot
+              data={['vo2', 'vco2'].map(k => ({
+                x: g.bins.map((r: Row) => r.t / 60),
+                y: g.bins.map((r: Row) => r[k]),
                 type: 'scatter',
-                mode: 'markers',
-                name: 'V-slope'
-              }
-            ]}
-            layout={{xaxis: {title: {text: 'VO₂ · L/min'}}, yaxis: {title: {text: 'VCO₂ · L/min'}}}}
-          />
-          <Plot
-            data={['peto2', 'petco2'].map(k => ({
-              x: g.bins.map((r: Row) => r.t / 60),
-              y: g.bins.map((r: Row) => r[k]),
-              type: 'scatter',
-              mode: 'lines',
-              name: k.toUpperCase()
-            }))}
-            layout={{xaxis: {title: {text: tr('Tempo FIT · min')}}, yaxis: {title: {text: tr('Gas end-tidal · mmHg')}}}}
-          />
-          <Plot
-            data={['ve_vo2', 've_vco2'].map(k => ({
-              x: g.bins.map((r: Row) => r.t / 60),
-              y: g.bins.map((r: Row) => r[k]),
-              type: 'scatter',
-              mode: 'lines',
-              name: k.replace('_', '/').toUpperCase()
-            }))}
-            layout={{
-              xaxis: {title: {text: tr('Tempo FIT · min')}},
-              yaxis: {title: {text: tr('Equivalenti ventilatori')}}
-            }}
-          />
+                mode: 'lines',
+                name: k.toUpperCase()
+              }))}
+              layout={{xaxis: {title: {text: tr('Tempo FIT · min')}}, yaxis: {title: {text: 'L/min'}}}}
+            />
+          )}
+          {gasHas(g, ['vo2', 'vco2']) && (
+            <Plot
+              data={[
+                {
+                  x: g.bins.map((r: Row) => r.vo2),
+                  y: g.bins.map((r: Row) => r.vco2),
+                  type: 'scatter',
+                  mode: 'markers',
+                  name: 'V-slope'
+                }
+              ]}
+              layout={{xaxis: {title: {text: 'VO₂ · L/min'}}, yaxis: {title: {text: 'VCO₂ · L/min'}}}}
+            />
+          )}
+          {gasHas(g, ['peto2', 'petco2']) && (
+            <Plot
+              data={['peto2', 'petco2'].map(k => ({
+                x: g.bins.map((r: Row) => r.t / 60),
+                y: g.bins.map((r: Row) => r[k]),
+                type: 'scatter',
+                mode: 'lines',
+                name: k.toUpperCase()
+              }))}
+              layout={{
+                xaxis: {title: {text: tr('Tempo FIT · min')}},
+                yaxis: {title: {text: tr('Gas end-tidal · mmHg')}}
+              }}
+            />
+          )}
+          {gasHas(g, ['ve_vo2', 've_vco2']) && (
+            <Plot
+              data={['ve_vo2', 've_vco2'].map(k => ({
+                x: g.bins.map((r: Row) => r.t / 60),
+                y: g.bins.map((r: Row) => r[k]),
+                type: 'scatter',
+                mode: 'lines',
+                name: k.replace('_', '/').toUpperCase()
+              }))}
+              layout={{
+                xaxis: {title: {text: tr('Tempo FIT · min')}},
+                yaxis: {title: {text: tr('Equivalenti ventilatori')}}
+              }}
+            />
+          )}
           {['vt1', 'vt2'].map(k => (
             <p key={k}>
               {k.toUpperCase()} {tr('· suggerimento esplorativo:')} {value(g.suggestions[k].value)}{' '}

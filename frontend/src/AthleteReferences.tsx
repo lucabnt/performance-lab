@@ -40,6 +40,12 @@ const CONTEXTS: Record<string, [string, string]> = {
 const pick = (pair?: [string, string]) => (pair ? pair[language === 'en' ? 1 : 0] : '—');
 const typeLabel = (type: string) => metricLabel(type).replace(/ · (bpm|W)$/, '');
 const unit = (type: string) => (HR(type) ? 'bpm' : 'W');
+/** Labels shared with the CSV import preview. */
+export const referenceLabels = {
+  type: typeLabel,
+  method: (method: string) => pick(METHODS[method]),
+  context: (context?: string | null) => (context ? pick(CONTEXTS[context]) : '—')
+};
 const blank = (): Row => ({
   type: 'fthr_bpm',
   date: new Date().toLocaleDateString('en-CA'),
@@ -198,7 +204,7 @@ export function AthleteReferences({
             render: (r: Row) =>
               [
                 r.context ? pick(CONTEXTS[r.context]) : '',
-                r.source === 'fit' ? 'FIT' : '',
+                r.source === 'fit' ? 'FIT' : r.source === 'csv' ? 'CSV' : '',
                 r.signal_reliable === false ? (en ? 'unreliable signal' : 'segnale non attendibile') : ''
               ]
                 .filter(Boolean)

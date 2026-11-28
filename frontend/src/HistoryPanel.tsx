@@ -2,6 +2,7 @@ import {useState, useEffect} from 'react';
 import {DataTable} from '@cycling-suite/ui';
 import {anaerobicMetrics} from './anaerobic';
 import {metricLabel, numberText} from './metrics';
+import {EmptyTable} from './EmptyTable';
 import {tr} from './i18n';
 import {historySeries, historyTraces, initialHistorySelection, historyCategories} from './historyChartModel';
 type Row = Record<string, any>;
@@ -307,7 +308,7 @@ export function HistoryPanel({
       {data && (
         <details className="panel protocol">
           <summary>{tr('Copertura dati ed esportazione dell’archivio filtrato')}</summary>
-          <DataTable
+          <EmptyTable
             rows={Object.entries(data.coverage).map(([key, v]: any) => ({key, ...v, missing: v.total - v.valid}))}
             columns={[
               {key: 'key', label: tr('Campo'), render: (r: Row) => label(r.key)},

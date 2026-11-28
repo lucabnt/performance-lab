@@ -387,7 +387,11 @@ def install_features(app, store, require, download, preview):
         ]
         created = [p for kind, p in result['entries'] if kind == 'protocol' and p['id'] not in updated]
         preview = []
-        for kind, payload in records[:20]:
+        if 'preview_rows' in result:
+            # Profiles that change lists inside existing records describe their own new rows.
+            records = result['preview_rows']
+            preview = records[:20]
+        for kind, payload in records[:20] if 'preview_rows' not in result else []:
             athlete = athletes.get(payload.get('athlete_id'), {})
             protocol = protocols.get(payload.get('protocol_id'), {})
             preview.append(
@@ -413,7 +417,9 @@ def install_features(app, store, require, download, preview):
                     import_action='integrate' if payload['id'] in result.get('bases', {}) else 'create',
                     added_fields=result.get('integrated_fields', {}).get(payload['id'], []),
                 )
-        return {k: v for k, v in result.items() if k not in ('entries', 'bases', 'integrated_fields')} | {
+        return {
+            k: v for k, v in result.items() if k not in ('entries', 'bases', 'integrated_fields', 'preview_rows')
+        } | {
             'staged_hash': digest,
             'plan_hash': plan_digest(result),
             'ready': len(result['entries']),

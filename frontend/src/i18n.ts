@@ -1305,6 +1305,20 @@ export async function setLanguage(value: string, save: (language: string) => Pro
 }
 Object.assign(translations, {
   // CSV-LINGUA-01 and STORICO-CORR-01
+  'Riferimenti dell’atleta (FC osservate, soglie)': 'Athlete references (observed HR, thresholds)',
+  'ID riferimento': 'Reference ID',
+  Contesto: 'Context',
+  'Metodo e stato': 'Method and status',
+  provvisorio: 'provisional',
+  'segnale non attendibile': 'unreliable signal',
+  'Una riga per valore datato, per esempio la FC massima di una gara o la FTHR di un test di 30 minuti. I valori si aggiungono ai riferimenti del profilo; con riferimento_id una correzione successiva aggiorna lo stesso valore. Una FC con segnale_attendibile = no resta registrata ma non diventa la FC massima di riferimento.':
+    'One row per dated value, for example the maximum HR of a race or the FTHR of a 30-minute test. Values are added to the profile references; with riferimento_id a later correction updates the same value. An HR with segnale_attendibile = no is kept but never becomes the reference maximum HR.',
+  'Un riferimento per riga: tipo fc_max, fthr, fc_soglia1, fc_soglia2, soglia, p1, p2, cp oppure ftp; valore in bpm o W. Metodo facoltativo (osservata per fc_max, altrimenti dichiarato), stato misurato o provvisorio, contesto laboratorio, test_interno, gara, allenamento o altro. Le stime non si importano: si calcolano nel profilo.':
+    'One reference per row: type fc_max, fthr, fc_soglia1, fc_soglia2, soglia, p1, p2, cp or ftp; value in bpm or W. Optional method (osservata for fc_max, otherwise dichiarato), status misurato or provvisorio, context laboratorio, test_interno, gara, allenamento or altro. Estimates are not imported: they are computed in the profile.',
+  'Le stime si calcolano nel profilo con i loro input; per un valore provvisorio usare metodo dichiarato e stato provvisorio.':
+    'Estimates are computed in the profile with their inputs; for a provisional value use method dichiarato and status provvisorio.',
+  'Data futura.': 'Future date.',
+  'Riferimento ripetuto nel file.': 'Reference repeated in the file.',
   'partenza individuale': 'individual start',
   'Modello con intestazioni in inglese': 'Template with English headers',
   'Aggiungi solo i record nuovi': 'Add new records only',

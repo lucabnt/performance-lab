@@ -29,6 +29,10 @@ SCHEMAS = {
         'required': ['test_id', 'atleta_id', 'data', 'protocollo_id'],
         'rule': 'Risultati facoltativi: i valori assenti restano vuoti, mai zero. pstep_w è la potenza dell’ultimo step completo (MAP di Fuorigiri), pint_w la potenza interpolata; pmax_referto_w resta il massimo a referto e non diventa MAP.',
     },
+    'riferimenti': {
+        'required': ['atleta_id', 'data', 'tipo', 'valore'],
+        'rule': 'Un riferimento per riga: tipo fc_max, fthr, fc_soglia1, fc_soglia2, soglia, p1, p2, cp oppure ftp; valore in bpm o W. Metodo facoltativo (osservata per fc_max, altrimenti dichiarato), stato misurato o provvisorio, contesto laboratorio, test_interno, gara, allenamento o altro. Le stime non si importano: si calcolano nel profilo.',
+    },
     'protocolli': {
         'required': ['protocollo_id', 'tipo'],
         'rule': 'Un protocollo per riga, con il codice usato nei test. Rampa facoltativa: incremento_w e gradino_s insieme, partenza_w se nota. I protocolli anaerobici aggiornano solo descrizione e note di un protocollo storico già presente.',
@@ -45,6 +49,10 @@ def import_columns(profile):
         return COLUMNS
     if profile == 'protocolli':
         from .protocol_import import COLUMNS
+
+        return COLUMNS
+    if profile == 'riferimenti':
+        from .reference_import import COLUMNS
 
         return COLUMNS
     from .reports import CSV_HEADERS
@@ -157,6 +165,10 @@ def plan_import(store, org, profile, raw, mode='create'):
 
 
 def _plan(store, org, profile, raw, mode):
+    if profile == 'riferimenti':
+        from .reference_import import plan_references
+
+        return plan_references(store, org, raw, mode)
     if profile == 'protocolli':
         from .protocol_import import plan_protocols
 

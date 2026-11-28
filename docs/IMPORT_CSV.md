@@ -24,9 +24,24 @@ protocollo_id,tipo,ergometro,partenza_w,incremento_w,gradino_s,descrizione,note
 
 Un protocollo per riga, con il codice usato nei test; `tipo` è `aerobico` o `anaerobico`. Per una rampa `incremento_w` e `gradino_s` vanno indicati insieme, `partenza_w` solo se nota (vuota per una partenza individuale): la rampa è registrata come dichiarata, aperta, senza inventare una fine o generare step. I codici aerobici creano o aggiornano il protocollo d'archivio a cui sono collegati i test storici; importare i protocolli prima o dopo i test è indifferente. I codici anaerobici aggiornano solo descrizione, ergometro e note di un protocollo storico già creato dall'import dei test; gli altri si definiscono nella sezione Protocolli.
 
+### Riferimenti dell'atleta — 28 novembre 2026 (FC-OSS-01)
+
+```csv
+riferimento_id,atleta_id,data,tipo,valore,metodo,stato,contesto,segnale_attendibile,note
+```
+
+Intestazioni inglesi: `reference_id,athlete_id,date,type,value,method,status,context,signal_reliable,notes`. Una riga per valore datato fuori dai test, per esempio la FC massima di una gara o la FTHR di un test di 30 minuti; i valori si aggiungono ai **Riferimenti dell'atleta** del profilo, con fonte CSV.
+
+- `tipo`: `fc_max`, `fthr`, `fc_soglia1`, `fc_soglia2` (bpm, 40–250) oppure `soglia`, `p1`, `p2`, `cp`, `ftp` (W). Sono accettati anche i nomi interni (`hr_max_bpm`, `threshold_w`, …).
+- `metodo` facoltativo: `osservata` per `fc_max`, altrimenti `dichiarato`; ammessi anche `lattato`, `ventilatorio`, `test_30min`, `verifica_campo`, `cp_strada`. Le **stime non si importano** (`stima_pint`, `stima_pstep`, `stima_fcmax` rifiutate): si calcolano nel profilo con i loro input. Un valore provvisorio ricevuto da altri si importa come `dichiarato` con `stato` `provvisorio`.
+- `stato`: `misurato` (predefinito) o `provvisorio`; `contesto`: `laboratorio`, `test_interno`, `gara`, `allenamento`, `altro`.
+- `segnale_attendibile` (`si`/`no`, solo per la FC): una FC con `no` resta registrata ma non diventa la FC massima di riferimento.
+- Date nel formato AAAA-MM-GG, non future; atleta già presente e attivo.
+- Con `riferimento_id` la riga è riconosciuta nei caricamenti successivi e, in **Correggi lo storico**, aggiorna lo stesso riferimento (differenze per colonna, nuova revisione dell'atleta). Senza ID una riga identica per tipo, data, valore e metodo viene saltata e non può essere corretta da CSV: modificarla dal profilo. I riferimenti eliminati dal profilo non vengono ripristinati dall'import.
+
 ## Correggere uno storico già importato — 27 novembre 2026 (STORICO-CORR-01)
 
-Per applicare un CSV corretto (per esempio una nuova versione di athletes-test) scegliere in **Operazione** l'opzione **Correggi lo storico: aggiorna i record esistenti**. È disponibile per anagrafiche, test aerobici, test anaerobici e protocolli; l'antropometria usa già l'integrazione incrementale descritta sotto. Ordine consigliato: anagrafiche, protocolli, test aerobici, test anaerobici, poi l'antropometria in modalità normale.
+Per applicare un CSV corretto (per esempio una nuova versione di athletes-test) scegliere in **Operazione** l'opzione **Correggi lo storico: aggiorna i record esistenti**. È disponibile per anagrafiche, test aerobici, test anaerobici, protocolli e riferimenti dell'atleta (solo righe con `riferimento_id`); l'antropometria usa già l'integrazione incrementale descritta sotto. Ordine consigliato: anagrafiche, protocolli, test aerobici, test anaerobici, poi l'antropometria in modalità normale.
 
 - I record si riconoscono dall'ID esterno: `atleta_id`, `protocollo_id`, `test_id`. Le righe senza record corrispondente vengono create come in un import normale.
 - L'anteprima elenca, per ogni record, solo le colonne che cambiano, con **Valore attuale** e **Valore nel CSV**. Le colonne assenti dal file non vengono toccate; una cella vuota in una colonna presente svuota il valore (compare come «—»). I record assenti dal file non vengono mai eliminati; i record già uguali risultano «invariati».
@@ -83,7 +98,7 @@ Negli export CSV di Fuorigiri i testi che iniziano con `=`, `+`, `-`, `@`, tabul
 
 ## Anteprima e conferma
 
-Le cinque anteprime mostrano colonne adatte ai dati: per i test, ID, atleta riconciliato, data, protocollo e risultati principali; per antropometria, peso, statura, fonte e origine. La vista mostra fino a 20 record e ne dichiara il numero; il lotto conserva tutte le righe. I protocolli d’archivio da creare sono elencati separatamente e non aumentano il conteggio delle righe pronte mostrato all’operatore.
+Le anteprime mostrano colonne adatte ai dati: per i test, ID, atleta riconciliato, data, protocollo e risultati principali; per antropometria, peso, statura, fonte e origine. La vista mostra fino a 20 record e ne dichiara il numero; il lotto conserva tutte le righe. I protocolli d’archivio da creare sono elencati separatamente e non aumentano il conteggio delle righe pronte mostrato all’operatore.
 
 Correggere tutti gli errori prima di **Conferma importazione atomica**. I duplicati riconosciuti vengono saltati. Il caricamento per anteprima non salva atleti, misure o test; il file viene conservato nello staging locale. CSV e modelli non sostituiscono un backup completo dell’archivio.
 

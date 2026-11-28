@@ -1,5 +1,10 @@
 # Changelog
 
+## 28 novembre 2026 — import CSV dei riferimenti dell'atleta e viste di gruppo senza dati (FC-OSS-01, UI-VUOTI-01)
+
+- Nuovo tracciato CSV **Riferimenti dell'atleta** (italiano o inglese): FC massima osservata, FTHR, FC alle soglie, soglia, P1, P2, CP e FTP con data, metodo, stato, contesto e segnale attendibile, aggiunti ai riferimenti del profilo. Le stime non si importano; con `riferimento_id` la correzione aggiorna lo stesso valore con una nuova revisione. [IMPORT_CSV.md](docs/IMPORT_CSV.md).
+- Elementi vuoti: grafico del confronto sugli stessi atleti e grafici dei gas senza canale nascosti, tabelle di crescita, coppie e copertura con messaggio «Nessun dato». PDF invariati. Nessun binario prodotto. [Prove](docs/VERIFICA.md).
+
 ## 27 novembre 2026 — schemi delle zone della società, riferimenti dell'atleta, Archivio riordinato e versione 0.11.0 (ZONE-04, SOGLIA-STIMA-01, FC-OSS-01, UI-ARCHIVIO-01, UI-VUOTI-01, FIT-COMPAT-01, REL-011-01)
 
 - **Zone:** schema `PCRS-SOGLIA-5Z` v2 allineato alla guida 2.4.0 (fasce FC 81/90/94/102 %, potenza fino a 120 % più Sprint), predefinito per i test dal 25 novembre 2026; v1 invariato per i precedenti. Nuova sezione **Impostazioni società → Schemi delle zone**: schema in vigore, storico, schemi disponibili, nuovi schemi e cambio del predefinito con scelta «dal giorno» o «anche ai test passati senza tracciato». Le zone salvate nei test non vengono riscritte. Nuovi riferimenti negli schemi: FC massima di riferimento, FC alla prima/seconda soglia, P1, P2, CP.

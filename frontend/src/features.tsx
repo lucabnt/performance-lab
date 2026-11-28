@@ -6,6 +6,7 @@ export {DataTable, SortableTable};
 import {FieldSchemaEditor, FieldValues, TestExtensions} from './customFields';
 import {metricLabel, numberText} from './metrics';
 import {thresholdCoefficient} from './thresholdReference';
+import {EmptyTable} from './EmptyTable';
 import {tr} from './i18n';
 import {maturityText} from './maturityText';
 import React, {useState, useEffect} from 'react';
@@ -512,7 +513,7 @@ export function GrowthPanel({org, api, run, Plot}: {org: string; api: any; run: 
         <p>
           {tr('Variazioni descrittive fra rilevazioni. La velocità annualizzata non è una previsione di crescita.')}
         </p>
-        <DataTable
+        <EmptyTable
           rows={growth.map(r => ({
             ...r,
             delta: Number(r.delta.toFixed(3)),
@@ -571,17 +572,19 @@ export function GrowthPanel({org, api, run, Plot}: {org: string; api: any; run: 
               {pairs.n_pairs} {tr('coppie comparabili')} · {pairs.unpaired_first} / {pairs.unpaired_second}{' '}
               {tr('risultati senza coppia')}
             </p>
-            <Plot
-              data={[
-                {
-                  x: pairs.pairs.map((r: Row) => r.athlete),
-                  y: pairs.pairs.map((r: Row) => r[metric + '_delta']),
-                  type: 'bar',
-                  name: 'Delta ' + metricLabel(metric)
-                }
-              ]}
-            />
-            <DataTable
+            {pairs.pairs.some((r: Row) => r[metric + '_delta'] != null) && (
+              <Plot
+                data={[
+                  {
+                    x: pairs.pairs.map((r: Row) => r.athlete),
+                    y: pairs.pairs.map((r: Row) => r[metric + '_delta']),
+                    type: 'bar',
+                    name: 'Delta ' + metricLabel(metric)
+                  }
+                ]}
+              />
+            )}
+            <EmptyTable
               rows={pairs.pairs.map((r: Row) => ({
                 ...r,
                 delta: r[metric + '_delta'],

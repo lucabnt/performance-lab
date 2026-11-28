@@ -1,5 +1,12 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 28 novembre 2026 — import CSV dei riferimenti (FC-OSS-01) e viste di gruppo (UI-VUOTI-01) (sorgenti)
+
+- **Test automatici:** due test nuovi in `tests/test_csv_correction.py`: quattro riferimenti sintetici importati nello stesso record atleta con fonte CSV, FC non attendibile (214 bpm) conservata ma esclusa dalla FC massima di riferimento (201 bpm), secondo caricamento dello stesso file tutto saltato, correzione per `riferimento_id` (201 → 203 bpm) con differenze sulle colonne `valore` e `note`; intestazioni inglesi, stima rifiutata, FC fuori intervallo, segnale attendibile su un riferimento di potenza, atleta inesistente, modello con intestazioni canoniche.
+- **GUI web** (archivio QA `.local/qa-011-import`, dati sintetici): scelta del tracciato in Archivio e scambio → Importa, anteprima con tipo, valore, metodo e stato, contesto e «segnale non attendibile», errore della riga con stima. Conferma non eseguita dalla GUI (coperta dai test). Build frontend riuscita dopo le modifiche alle viste di gruppo; queste non sono state riaperte nella GUI.
+- **`scripts/verify.py` completo:** tutti gli 11 passi riusciti.
+- Limiti: Android non provato; schermate della galleria non rinnovate.
+
 ## 27 novembre 2026 — ZONE-04, SOGLIA-STIMA-01, FC-OSS-01, UI-ARCHIVIO-01, UI-VUOTI-01, FIT-COMPAT-01, REL-011-01 (sorgenti)
 
 - **Test automatici:** nuovo `tests/test_zone_policy.py` (5 test): periodi predefiniti v1/v2 e confini FC della guida (FTHR 180 bpm → Z4 169,2–183,6 bpm); periodo «anche al passato» che cambia la lettura dei test senza tracciato ma non di quelli con tracciato, periodo «dal giorno» senza effetto sul passato, predefinito v2 che non sostituisce zone salvate; stime con gli esempi della guida (240/253 W → 190 W con 0,80; 240/258 W → 185 W con 0,75 e 190 W con 0,775; FTHR 0,91 × 200 = 182); FC mantenuta 5 s che ignora picchi e interruzioni; API di schemi, periodi, riferimenti, stima FTHR, zone automatiche del profilo ed eliminazione recuperabile. `tests/test_fit_corpus.py` saltato: nessun FIT reale nel corpus. Suite Python prima delle ultime modifiche solo frontend/versione: **384 passati**.

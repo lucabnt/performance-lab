@@ -113,6 +113,18 @@ ENGLISH = {
         'anno_categoria': 'category_year',
         'note': 'notes',
     },
+    'riferimenti': {
+        'riferimento_id': 'reference_id',
+        'atleta_id': 'athlete_id',
+        'data': 'date',
+        'tipo': 'type',
+        'valore': 'value',
+        'metodo': 'method',
+        'stato': 'status',
+        'contesto': 'context',
+        'segnale_attendibile': 'signal_reliable',
+        'note': 'notes',
+    },
     'protocolli': {
         'protocollo_id': 'protocol_id',
         'tipo': 'type',

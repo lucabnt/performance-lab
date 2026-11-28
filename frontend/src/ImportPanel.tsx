@@ -1,6 +1,7 @@
 import React, {useEffect, useState} from 'react';
 import {DataTable} from '@cycling-suite/ui';
 import {tr, trBackend} from './i18n';
+import {referenceLabels} from './AthleteReferences';
 
 type Row = Record<string, any>;
 const profiles: Record<string, string> = {
@@ -9,10 +10,11 @@ const profiles: Record<string, string> = {
   antropometria: 'Antropometria',
   test_aerobico: 'Test aerobici',
   test_anaerobico: 'Test anaerobici',
-  protocolli: 'Protocolli'
+  protocolli: 'Protocolli',
+  riferimenti: 'Riferimenti dell’atleta (FC osservate, soglie)'
 };
 /** Profiles whose existing records can be corrected from an updated CSV (STORICO-CORR-01). */
-const updatable = ['atleti', 'test_aerobico', 'test_anaerobico', 'protocolli'];
+const updatable = ['atleti', 'test_aerobico', 'test_anaerobico', 'protocolli', 'riferimenti'];
 const families: Record<string, string> = {sprint: 'Sprint breve', wingate15: 'Wingate 15 s', wingate30: 'Wingate 30 s'};
 const cell = (key: string, label: string, render?: (row: Row) => any) => ({
   key,
@@ -21,6 +23,22 @@ const cell = (key: string, label: string, render?: (row: Row) => any) => ({
 });
 
 function columns(profile: string) {
+  if (profile === 'riferimenti')
+    return [
+      cell('external_id', 'ID riferimento', r => r.external_id || '—'),
+      cell('athlete_external_id', 'ID atleta'),
+      cell('athlete_name', 'Atleta'),
+      cell('date', 'Data'),
+      cell('type', 'Riferimento', r => referenceLabels.type(r.type)),
+      cell('value', 'Valore', r => `${r.value} ${r.unit}`),
+      cell('method', 'Metodo e stato', r => [referenceLabels.method(r.method), tr(r.status)].join(' · ')),
+      cell('context', 'Contesto', r =>
+        [referenceLabels.context(r.context), r.signal_reliable === false ? tr('segnale non attendibile') : '']
+          .filter(Boolean)
+          .join(' · ')
+      ),
+      cell('notes', 'Note')
+    ];
   if (profile === 'protocolli')
     return [
       cell('family', 'Codice protocollo'),
@@ -258,6 +276,13 @@ export function ImportPanel({
           <p>
             {tr(
               'Una riga per appartenenza: lo stesso atleta può comparire in più stagioni. Sottogruppo identifica la stagione; i gruppi mancanti vengono proposti in anteprima. Gli esempi sono sintetici: sostituisci ID, nomi e date con i tuoi dati.'
+            )}
+          </p>
+        )}
+        {profile === 'riferimenti' && (
+          <p>
+            {tr(
+              'Una riga per valore datato, per esempio la FC massima di una gara o la FTHR di un test di 30 minuti. I valori si aggiungono ai riferimenti del profilo; con riferimento_id una correzione successiva aggiorna lo stesso valore. Una FC con segnale_attendibile = no resta registrata ma non diventa la FC massima di riferimento.'
             )}
           </p>
         )}

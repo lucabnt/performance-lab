@@ -160,3 +160,54 @@ def test_update_athletes_and_protocols(tmp_path):
     assert not p['new_protocols'] and p['preview'][0]['protocol_id'] == proto['id']
     bad = preview('protocolli', protocols + 'X,aerobico,,,10,,,\n')
     assert bad['errors']
+
+
+REFERENCES = 'riferimento_id,atleta_id,data,tipo,valore,metodo,stato,contesto,segnale_attendibile,note'
+
+
+def test_reference_rows_extend_the_athlete_and_feed_the_profile(tmp_path):
+    c, org, preview, commit = setup(tmp_path)
+    athlete = c.get('/api/v1/state').json()['athlete'][0]
+    text = (
+        REFERENCES
+        + '\nR1,DEMO-1,2026-05-10,fc_max,201,,,gara,si,'
+        + '\nR2,DEMO-1,2026-06-02,fc_max,214,,,allenamento,no,picco sospetto'
+        + '\n,DEMO-1,2026-06-20,fthr,184,test_30min,,test_interno,,'
+        + '\n,DEMO-1,2026-06-21,cp,245,cp_strada,provvisorio,allenamento,,'
+    )
+    p = preview('riferimenti', text)
+    assert p['errors'] == [] and p['ready'] == 1 and p['ready_rows'] == 4
+    assert {r['type'] for r in p['preview']} == {'hr_max_bpm', 'fthr_bpm', 'cp_w'}
+    commit('riferimenti', p)
+    refs = c.get(f"/api/v1/athletes/{athlete['id']}/references").json()
+    assert len(refs['references']) == 4 and refs['references'][0]['source'] == 'csv'
+    # The unreliable 214 bpm is kept but the reference maximum stays 201 bpm.
+    assert refs['current']['fc_max_reference_bpm']['value'] == 201
+    assert refs['current']['fthr_bpm']['value'] == 184 and refs['current']['cp_w']['status'] == 'provvisorio'
+    # Same file again: nothing new, exact duplicates without an ID are recognised.
+    again = preview('riferimenti', text)
+    assert again['ready'] == 0 and again['skipped'] == 4
+    # Correction by reference ID: column-by-column changes, one new athlete revision.
+    fixed = REFERENCES + '\nR1,DEMO-1,2026-05-10,fc_max,203,,,gara,si,dal FIT rivisto'
+    p = preview('riferimenti', fixed, 'update')
+    assert p['updated'] == 1 and {ch['column'] for ch in p['updates'][0]['changes']} == {'valore', 'note'}
+    commit('riferimenti', p, 'update', 'Revisione FC massima')
+    refs = c.get(f"/api/v1/athletes/{athlete['id']}/references").json()
+    assert refs['current']['fc_max_reference_bpm']['value'] == 203 and len(refs['references']) == 4
+
+
+def test_reference_rows_reject_estimates_and_wrong_values(tmp_path):
+    c, org, preview, commit = setup(tmp_path)
+    text = (
+        'reference_id,athlete_id,date,type,value,method,status,context,signal_reliable,notes'
+        + '\n,DEMO-1,2026-05-10,threshold_w,190,stima_pint,,,,'
+        + '\n,DEMO-1,2026-05-10,fc_max,260,,,,,'
+        + '\n,DEMO-1,2026-05-10,soglia,190,,,,si,'
+        + '\n,NESSUNO,2026-05-10,fc_max,190,,,,,'
+        + '\n,DEMO-1,2026-05-10,ftp,230,,,,,'
+    )
+    p = preview('riferimenti', text)
+    assert p['language'] == 'en'
+    assert [e['row'] for e in p['errors']] == [2, 3, 4, 5]
+    assert 'profilo' in p['errors'][0]['error']
+    assert c.get('/api/v1/import/template/riferimenti').content.decode('utf-8-sig').startswith(REFERENCES)

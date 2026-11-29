@@ -1,5 +1,13 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 29 novembre 2026 — candidato locale rc-20261129-01 (0.11.0, Windows + Android)
+
+- **Origine:** commit `b2b4836`, working tree pulito (`.claude/launch.json` escluso solo in `.git/info/exclude`), `npm ci` e build frontend nuova, `verify_versions.py` coerente su 0.11.0. Build in cartelle nuove `.local/candidate-windows-20261129-02` e `.local/candidate-android-20261129-02` (sostituiscono quelle di controllo -01, compilate prima della correzione anaerobica).
+- **Windows:** bundle con bootloader locale registrato; Defender su bundle e installer senza minacce; smoke con PATH di sistema riuscito («0.11.0: import, logo e backend HTTP verificati»).
+- **Android:** zipalign e firma debug verificati, release non firmato; audit native 222 ELF con 4 non allineati a 16 KB (già noti); scanner dei percorsi predefinito pulito, `--strict` solo percorsi upstream Chaquopy già noti. Emulatore Pixel_9 API 35 x86_64: aggiornamento sopra l'installazione con dati conservati, strumentale **OK (2 test)**, avvio senza FATAL/ANR.
+- **Confezionamento** `scripts/package_candidate.py` → `dist/candidates/Fuorigiri-0.11.0-rc-20261129-01/`: 25 checksum riverificati, ZIP integri, portabile identico al bundle, frontend identico in bundle e APK, moduli cryptography riparati presenti. SHA-256: installer `31a48e2b…1868`, portabile `96751b9f…6844`, APK release non firmato `35be05b1…2b09`, APK debug `3496b7c4…02ba`, sorgenti `0a247a75…b088`.
+- **Non eseguiti:** firma release con la chiave del titolare, installazione e riapertura Windows con Defender attivo (WIN-AV-01), PC pulito, telefono ARM64, pagine 16 KB, provider cloud reali. Nessuna pubblicazione.
+
 ## 29 novembre 2026 — controlli prima del candidato 0.11 (build locali, emulatore, galleria)
 
 - **Versioni Android (RT-16):** `py -3.12 scripts/test_android_versions.py --venv .local/android-versions-312` sui sorgenti `45f1be3`: **385 passati, 2 saltati**.

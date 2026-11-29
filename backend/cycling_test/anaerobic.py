@@ -335,7 +335,11 @@ def historical_plan(store, org, raw, mode='create'):
         try:
             if not r['test_id'].strip() or not r['protocollo_id'].strip():
                 raise ValueError('ID test e protocollo obbligatori.')
-            athlete = athletes[r['atleta_id']]
+            athlete = athletes.get(r['atleta_id'].strip())
+            if athlete is None:
+                raise ValueError(
+                    f'Atleta {r["atleta_id"].strip() or "—"} non presente nella società o eliminato: importare o ripristinare prima l’anagrafica.'
+                )
             date.fromisoformat(r['data'])
             code = r['protocollo_id']
             if code != 'ANA-15-070' and (r.get('tipo_test') not in FAMILIES or not r.get('durata_s')):

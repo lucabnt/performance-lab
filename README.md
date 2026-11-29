@@ -33,7 +33,9 @@ Fuorigiri serve a tecnici e operatori che vogliono conservare misure e confronta
 
 Schermate reali della versione **0.10.0**, aggiornate il **20 ottobre 2026**, con persone e risultati interamente sintetici. Mostrano l’interfaccia web condivisa con la finestra desktop; non rappresentano un collaudo Android. Cliccare un’immagine per aprirla a dimensione originale.
 
-Aggiornamento del **7 novembre 2026**: [configurazione Intervals.icu](docs/screenshots/intervals-configurazione.png), [pulsante nel profilo](docs/screenshots/intervals-profilo.png) e [ID nell’anagrafica](docs/screenshots/intervals-id.png), catture responsive con soli dati sintetici. [Provenienza e verifiche](docs/screenshots/README.md).
+Aggiornamento del **7 novembre 2026**: [configurazione Intervals.icu](docs/screenshots/intervals-configurazione.png), [pulsante nel profilo](docs/screenshots/intervals-profilo.png) e [ID nell’anagrafica](docs/screenshots/intervals-id.png), catture responsive con soli dati sintetici (configurazione sostituita il 29 novembre da una cattura desktop). [Provenienza e verifiche](docs/screenshots/README.md).
+
+Aggiornamento del **29 novembre 2026** (sorgenti 0.11.0): [schemi delle zone della società](docs/screenshots/zone-schemi-societa.png), [riferimenti per le zone nel profilo](docs/screenshots/riferimenti-profilo.png), [import CSV dei riferimenti](docs/screenshots/import-riferimenti.png) e [correzione dello storico da CSV](docs/screenshots/correzione-storico.png), con soli dati sintetici.
 
 **Atleti e squadra** — profili, ricerca, gruppi e riepilogo dell’archivio della società.
 

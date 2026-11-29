@@ -1,5 +1,16 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 29 novembre 2026 — controlli prima del candidato 0.11 (build locali, emulatore, galleria)
+
+- **Versioni Android (RT-16):** `py -3.12 scripts/test_android_versions.py --venv .local/android-versions-312` sui sorgenti `45f1be3`: **385 passati, 2 saltati**.
+- **APK** (`.local/candidate-android-20261129-01`, debug, release non firmato e test strumentale, Gradle offline, sorgenti `45f1be3`): zipalign e firma debug verificati, release non firmato come atteso. Audit native `--require-16k`: 222 ELF, **4 non allineati a 16 KB** (gli stessi già noti: FreeType Chaquopy entrambe le ABI, OpenBLAS/libpng x86_64). Scanner dei percorsi: predefinito pulito; `--strict` trova solo i percorsi dei builder upstream Chaquopy già noti.
+- **Emulatore** Pixel_9, API 35 x86_64, pagine 4 KB: APK installato sopra la versione precedente con dati conservati; strumentale **OK (2 test)**; avvio dal launcher senza FATAL/ANR, società sintetica riaperta. Non provati: ARM64 reale, pagine 16 KB, flussi 0.11 su Android.
+- **Windows** (`.local/candidate-windows-20261129-01`, bundle PyInstaller con bootloader locale registrato): moduli dei riferimenti e correzione del messaggio anaerobico presenti nel PYZ; Defender sul bundle e sull'installer `Fuorigiri-0.11.0-windows-x64-setup.exe` (`.local/installer-windows-20261129-01`) **senza minacce**; smoke con PATH di sistema: «Fuorigiri Performance Lab 0.11.0: import, logo e backend HTTP verificati». Non eseguiti: installazione e riapertura con protezioni attive (WIN-AV-01), PC pulito.
+- **Galleria:** dieci catture Qt WebEngine 1280 × 800 dal corpus nuovo `.local/qa-galleria-20261129-01`, controllate visivamente ([provenienza](screenshots/README.md)). Anteprime di import anaerobici, appartenenze, antropometria e riferimenti; correzione dello storico (2 da aggiornare, 2 invariati); profilo con la FC 214 non attendibile esclusa dalla FC massima (201).
+- **Correzione trovata durante le catture:** l'import anaerobico con un atleta eliminato mostrava l'errore `'SIM-1-018'`; ora un messaggio esplicito, con un controllo aggiunto in `tests/test_features.py`. Inclusa nella build Windows, **non nell'APK** (compilato prima).
+- **Suite Python completa** dopo la correzione: **386 passati, 1 saltato**.
+- Nessun candidato confezionato, firmato o pubblicato.
+
 ## 28 novembre 2026 — import CSV dei riferimenti (FC-OSS-01) e viste di gruppo (UI-VUOTI-01) (sorgenti)
 
 - **Test automatici:** due test nuovi in `tests/test_csv_correction.py`: quattro riferimenti sintetici importati nello stesso record atleta con fonte CSV, FC non attendibile (214 bpm) conservata ma esclusa dalla FC massima di riferimento (201 bpm), secondo caricamento dello stesso file tutto saltato, correzione per `riferimento_id` (201 → 203 bpm) con differenze sulle colonne `valore` e `note`; intestazioni inglesi, stima rifiutata, FC fuori intervallo, segnale attendibile su un riferimento di potenza, atleta inesistente, modello con intestazioni canoniche.

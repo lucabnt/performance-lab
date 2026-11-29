@@ -1,8 +1,23 @@
 # Schermate dell’interfaccia
 
-## Da rinnovare — 27 novembre 2026
+## Versione 0.11.0 — 29 novembre 2026
 
-Dopo UI-ARCHIVIO-01, CSV-LINGUA-01, STORICO-CORR-01 e ZONE-04 (sorgenti 0.11.0) queste schermate mostrano ancora la disposizione precedente: `intervals-configurazione.png`, `report-esportazioni.jpg`, `report-esportazione-in-corso.png`, `import-csv-anaerobici.png`, `import-csv-appartenenze.png`, `import-perineale.png` (Archivio e scambio senza schede, import senza scelta dell'operazione). Mancano le nuove viste: schemi delle zone della società, anteprima di correzione dello storico, riferimenti per le zone nel profilo. Da catturare con dati sintetici prima del candidato 0.11.
+Rinnovate dopo UI-ARCHIVIO-01, CSV-LINGUA-01, STORICO-CORR-01, ZONE-04 e FC-OSS-01: frontend compilato 0.11.0 (commit `45f1be3`), backend reale e nuovo corpus `.local/qa-galleria-20261129-01` generato con `demo_suite.py`, solo dati sintetici (società Velodromo Aurora - SIMULAZIONE). Catture Qt WebEngine del viewport desktop 1280 × 800 a scala 1, senza ritocchi, token o barra degli indirizzi. I CSV usati nelle anteprime sono sintetici e scritti per la cattura; nessuna conferma salvo i riferimenti di Greco Martina, importati nello stesso archivio QA per mostrare profilo e correzione.
+
+| File | Vista |
+|---|---|
+| `zone-schemi-societa.png` | Archivio e scambio → Impostazioni società: schemi FC/potenza predefiniti v2 e storico dei periodi (v1 anche al passato, v2 dal 25/11/2026). |
+| `intervals-configurazione.png` | Stessa scheda, collegamenti Intervals.icu attivati; sostituisce la cattura responsive del 7 novembre. |
+| `report-esportazioni.jpg` | Scheda Esporta e report: esportazione CSV dello storico e report dell’archivio. |
+| `report-esportazione-in-corso.png` | Report completo dell’archivio durante la generazione del PDF (spinner della UI comune, comandi disattivati). |
+| `import-csv-anaerobici.png` | Importa → Test anaerobici: tre Wingate 30 s, nuovo protocollo WG30-LAB proposto in anteprima. |
+| `import-csv-appartenenze.png` | Importa → Appartenenze: stagioni 2027 nuove proposte in anteprima. |
+| `import-perineale.png` | Importa → Antropometria: integrazione dell’altezza perineale in una rilevazione esistente e una rilevazione nuova. |
+| `import-riferimenti.png` | Importa → Riferimenti dell’atleta: FC osservate (una con segnale non attendibile), FTHR da test di 30 minuti e CP provvisoria. |
+| `correzione-storico.png` | Correggi lo storico sullo stesso tracciato: confronto per colonna (2 da aggiornare, 2 invariati) e motivo della correzione. |
+| `riferimenti-profilo.png` | Profilo: riepilogo dei riferimenti (la FC 214 non attendibile non diventa FC massima) e voci con fonte CSV. |
+
+Restano con la provenienza precedente le altre immagini, comprese quelle Android (nessuna nuova cattura su emulatore per la 0.11).
 
 ## Crescita e maturazione — 19 novembre 2026
 

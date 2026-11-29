@@ -1,5 +1,11 @@
 # Changelog
 
+## 29 novembre 2026 — galleria 0.11, prove Android e build di controllo
+
+- Galleria: rinnovate le schermate di Archivio e scambio, import CSV, Intervals.icu ed esportazione report; nuove schermate per schemi delle zone, riferimenti nel profilo, import dei riferimenti e correzione dello storico. [Provenienza](docs/screenshots/README.md).
+- Import dei test anaerobici: un `atleta_id` sconosciuto o di un atleta eliminato produce ora un messaggio comprensibile invece dell'identificativo nudo.
+- Build di controllo Windows e Android in cartelle locali nuove, non distribuite. [Prove](docs/VERIFICA.md).
+
 ## 28 novembre 2026 — import CSV dei riferimenti dell'atleta e viste di gruppo senza dati (FC-OSS-01, UI-VUOTI-01)
 
 - Nuovo tracciato CSV **Riferimenti dell'atleta** (italiano o inglese): FC massima osservata, FTHR, FC alle soglie, soglia, P1, P2, CP e FTP con data, metodo, stato, contesto e segnale attendibile, aggiunti ai riferimenti del profilo. Le stime non si importano; con `riferimento_id` la correzione aggiorna lo stesso valore con una nuova revisione. [IMPORT_CSV.md](docs/IMPORT_CSV.md).

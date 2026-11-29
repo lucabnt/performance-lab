@@ -413,6 +413,8 @@ def test_general_anaerobic_csv_templates_support_all_families_and_legacy(tmp_pat
     )
     assert preview(raw)['skipped'] == 4
     assert len(c.get('/api/v1/state').json()['test']) == 4
+    unknown = raw.decode().replace(a['id'], 'NESSUNO', 1).encode()
+    assert 'NESSUNO non presente nella società' in preview(unknown)['errors'][0]['error']
     # Conflicting explicit legacy metadata must not be silently overridden.
     out = io.StringIO()
     writer = csv.DictWriter(out, fieldnames=fields)

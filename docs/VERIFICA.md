@@ -1,5 +1,12 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 29 novembre 2026 — APK 0.11.0 firmato e cartella di release da rc-20261129-01
+
+- **Firma:** release rigenerato e firmato dal titolare in Android Studio con il keystore esistente (sorgenti `95d7900`, codice identico a `b2b4836`). `apksigner`: schema v2, un firmatario, `CN=Luca Bontempi, C=IT`, certificato SHA-256 `a04c6d2d…406d` (lo stesso della 0.10.0-alpha.1). `versionCode` 1100, `versionName` 0.11.0. Zipalign `-P 16` e scansione percorsi superati. **104.252.828 byte**, SHA-256 `8b73eb17d46b56bef554dda09a27ab34ae0a6197bb6e406ac2ebd64ba703a384`.
+- **Confronto con il candidato:** stesse 219 voci del release non firmato di `rc-20261129-01`; nelle quattro `.imy` di Chaquopy stessi file e stessi contenuti, differiscono solo le intestazioni dei `.pyc`, più `assets/chaquopy/build.json` che ne elenca le impronte.
+- **Cartella di release** `dist/release/Fuorigiri-0.11.0-rc-20261129-01/` (non pubblicata, nessun tag): installer, portabile, sorgenti e wheel native da `rc-20261129-01` dopo il ricontrollo dei suoi checksum, APK firmato, `SHA256SUMS.txt` sui cinque allegati e bozza `RELEASE_NOTES.md`. Output originale di Android Studio in `.local/android-studio-release-20261129-01`.
+- Non provato: installazione del release firmato sopra la 0.10.0-alpha.1 su emulatore o telefono.
+
 ## 29 novembre 2026 — candidato locale rc-20261129-01 (0.11.0, Windows + Android)
 
 - **Origine:** commit `b2b4836`, working tree pulito (`.claude/launch.json` escluso solo in `.git/info/exclude`), `npm ci` e build frontend nuova, `verify_versions.py` coerente su 0.11.0. Build in cartelle nuove `.local/candidate-windows-20261129-02` e `.local/candidate-android-20261129-02` (sostituiscono quelle di controllo -01, compilate prima della correzione anaerobica).

@@ -121,7 +121,7 @@ Prima di distribuire: telefono ARM64 e conservazione dei suoi dati, export PDF t
 
 ## Revisione pre-alpha — 2 novembre 2026
 
-ALPHA-REVIEW-01 è successivo alla preparazione sotto: correzione backup e dipendenze aggiornate richiedono un nuovo candidato e nuove verifiche T-02–T-07. Non promuovere `alpha-prep-20261102-01` come comprensivo delle correzioni. Prima della distribuzione Android risolvere Pillow nativo e qualificare il parser multipart aggiornato: [riscontri e gate](REVISIONE_ALPHA.md). I check storici restano riferiti ai rispettivi artefatti.
+ALPHA-REVIEW-01 è successivo alla preparazione sotto: correzione backup e dipendenze aggiornate richiedono un nuovo candidato e nuove verifiche T-02–T-07. Non promuovere `alpha-prep-20261102-01` come comprensivo delle correzioni. Prima della distribuzione Android risolvere Pillow nativo e qualificare il parser multipart aggiornato: [riscontri e gate](archivio/REVISIONE_ALPHA.md). I check storici restano riferiti ai rispettivi artefatti.
 
 ## Preparazione prima alpha — 2 novembre 2026
 

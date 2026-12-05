@@ -2,7 +2,7 @@
 
 ## Perimetro dell'alpha — 18 novembre 2026
 
-Decisioni PERIMETRO-01 ([requisiti](REQUISITI_E_TODO.md), [analisi](analisi-alternative-2026-11-18.md)), che aggiornano l'ordine dei lavori sotto:
+Decisioni PERIMETRO-01 ([requisiti](REQUISITI_E_TODO.md), [analisi](archivio/analisi-alternative-2026-11-18.md)), che aggiornano l'ordine dei lavori sotto:
 
 - Provider: per l'alpha si qualifica soltanto **WebDAV**. Google Drive, Dropbox e OneDrive sono sperimentali: nessun nuovo sviluppo, registrazione OAuth o collaudo con account reali in programma.
 - Android resta nell'alpha come **app completa**; i gate rimangono quelli dei punti 1–2.
@@ -82,7 +82,7 @@ Consegna Windows corrente per questa revisione: `windows-alpha-review-20261102-0
 
 ## Esito revisione pre-alpha — 2 novembre 2026
 
-Prima di promuovere la preparazione precedente, risolvere il gate Pillow Android e l'audit nativo descritto in [REVISIONE_ALPHA.md](REVISIONE_ALPHA.md), poi generare un nuovo candidato con correzione backup e dipendenze aggiornate. Non riusare l'installer precedente come equivalente ai sorgenti: l'allineamento verificato prima della revisione è ora storico. Restano firma e gate operativi della checklist pilot.
+Prima di promuovere la preparazione precedente, risolvere il gate Pillow Android e l'audit nativo descritto in [REVISIONE_ALPHA.md](archivio/REVISIONE_ALPHA.md), poi generare un nuovo candidato con correzione backup e dipendenze aggiornate. Non riusare l'installer precedente come equivalente ai sorgenti: l'allineamento verificato prima della revisione è ora storico. Restano firma e gate operativi della checklist pilot.
 
 Pillow: entrambe le ABI Fedora ricevute e verificate su Windows; pin 13.0.0, gate, provenienza e test strumentale integrati. [Procedura](ANDROID_PILLOW.md), [esiti correnti di APK e runtime](VERIFICA.md). Completare telefono ARM64, flussi operativi e audit delle altre dipendenze native Chaquopy; non qualificare l'intero stack dal solo aggiornamento Pillow.
 

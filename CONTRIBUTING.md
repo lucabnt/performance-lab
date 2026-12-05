@@ -18,7 +18,7 @@ Non allegare a issue o pull request dati reali di atleti (anche minorenni), file
 
 ## Ambiente di sviluppo
 
-La [guida di avvio e collaudo](docs/TESTARE_IL_PROGETTO.md) descrive dipendenze Python/Node, avvio della GUI e dati dimostrativi. Usa sempre cartelle dati nuove e dedicate alle prove.
+La [guida per chi sviluppa](docs/TESTARE_IL_PROGETTO.md) descrive ambiente, avvio, dati dimostrativi e verifiche; le prove manuali sono in [Collaudo dell’interfaccia](docs/COLLAUDO_GUI.md). Usa sempre cartelle dati nuove e dedicate alle prove.
 
 Prima di aprire una pull request, dalla radice:
 
@@ -34,6 +34,24 @@ npm --prefix frontend run format
 ```
 
 Non mescolare riformattazioni estese e modifiche di comportamento nello stesso commit.
+
+## Dove modificare cosa
+
+| Per cambiare… | Guarda in |
+|---|---|
+| Pagine e componenti dell'interfaccia | `frontend/src/` (avvio e navigazione in `main.tsx`, testi inglesi in `i18n.ts`) |
+| Tema, finestre, tabelle, campi dei tempi | `@cycling-suite/ui` nella repository `cycling-suite-common`, poi nuova versione in `frontend/vendor/` |
+| Rotte dell'API | `backend/cycling_test/api.py` (composizione) e i moduli `*_api.py` per area |
+| Calcoli dei test | `analysis.py`, `methods.py`, `lactate_levels.py`, `anaerobic.py`, `maturation.py`, `training_zones.py` |
+| Archivio, revisioni e storico | `store.py`, `history.py`, `workspaces.py` |
+| Importazione CSV e FIT | `csv_import.py`, `csv_headers.py`, `fit.py` e gli altri `*_import.py` |
+| Report PDF e Markdown | `reports.py`, `archive_report.py`, `archive_pdf.py` |
+| Sincronizzazione e backup | `sync*.py`, `transports.py`, `cloud.py`, `backup_*.py` |
+| App Android | `android/` |
+| Script di sviluppo, demo e build | `scripts/` |
+| Test | `tests/` (Python) e `frontend/tests/` (modelli dell'interfaccia) |
+
+I file del backend stanno in `backend/cycling_test/`.
 
 ## Regole del progetto
 

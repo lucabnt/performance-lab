@@ -1,8 +1,8 @@
 # Firma dell’APK Android per alpha e pilot
 
-Il candidato contiene un **APK release non firmato**. Per scelta dell’utente non è stata creata alcuna chiave: questo file non si installa finché non viene firmato. Non sostituire la firma release con quella debug per avviare un pilot operativo.
+Ogni candidato contiene un **APK release non firmato**, che non si installa finché il titolare non lo firma. La chiave del titolare esiste dal 20 novembre 2026 (certificato SHA-256 `a04c6d2d…406d`) ed è stata usata per la 0.10.0-alpha.1 e per la 0.11.0: **ogni aggiornamento va firmato con la stessa chiave**, altrimenti Android rifiuta l’installazione sopra la versione precedente. Non sostituire la firma release con quella debug per un uso operativo.
 
-Per il candidato alpha.1 completare prima la bonifica delle wheel native e degli asset APK indicata nella [guida alla distribuzione](DISTRIBUZIONE.md), poi ricompilare e verificare il nuovo input.
+La sezione 1 serve solo se la chiave non esiste ancora (per esempio in un fork); per una nuova versione partire dalla sezione 2.
 
 La chiave identifica il titolare degli aggiornamenti. Conservarne una copia di recupero distinta dal PC e custodire la password separatamente. Non inserirla nella repository, negli allegati o nei log. Scegliere il canale futuro (APK diretto/Google Play) prima della prima distribuzione: con Play App Signing distinguere chiave di caricamento e chiave di firma applicativa. Fonti: [firma Android](https://developer.android.com/studio/publish/app-signing), [apksigner](https://developer.android.com/tools/apksigner), [zipalign](https://developer.android.com/tools/zipalign).
 

@@ -1,6 +1,6 @@
 # Installare Fuorigiri sul Pixel 9 per un test
 
-27 ottobre 2026. APK debug locale di Fuorigiri 0.10.0, compilato con le modifiche correnti e firma debug già esistente. Nessuna chiave release creata. Ultima destinazione: `dist/android-tests/Fuorigiri-0.10.0-pixel9-test-20261027-02/Fuorigiri-0.10.0-android-test.apk`, con la stessa firma dei test precedenti, grafico dei test in apertura quando disponibile, KPI unificati con soglia relativa in W/kg, pagine riordinate, editor zone visibile, stato sync persistente e correzioni di avvio. Questa è una prova personale, distinta dal pilot operativo con firma del titolare descritto in [FIRMA_ANDROID.md](FIRMA_ANDROID.md). Per il servizio Koofr ora disponibile vedere [primo scambio WebDAV](WEBDAV_ANDROID_PRIMO_SCAMBIO.md).
+27 ottobre 2026. APK debug locale di Fuorigiri 0.10.0, compilato con le modifiche correnti e firma debug già esistente. Nessuna chiave release creata. Ultima destinazione: `dist/android-tests/Fuorigiri-0.10.0-pixel9-test-20261027-02/Fuorigiri-0.10.0-android-test.apk`, con la stessa firma dei test precedenti, grafico dei test in apertura quando disponibile, KPI unificati con soglia relativa in W/kg, pagine riordinate, editor zone visibile, stato sync persistente e correzioni di avvio. Questa è una prova personale, distinta dal pilot operativo con firma del titolare descritto in [FIRMA_ANDROID.md](../FIRMA_ANDROID.md). Per il servizio Koofr ora disponibile vedere [primo scambio WebDAV](../WEBDAV_ANDROID_PRIMO_SCAMBIO.md).
 
 ## Installazione
 
@@ -22,7 +22,7 @@ La modalità **Cartella locale del client cloud** è desktop: Android non espone
 I trasporti comuni già implementati sono:
 
 - **WebDAV:** stesso server/cartella HTTPS accessibile da entrambi i dispositivi, account e password applicazione. Nessun progetto Google Cloud, ma serve un servizio WebDAV effettivamente disponibile.
-- **Google Drive API:** registrazione OAuth Desktop e Android con package/certificato del file effettivamente installato. Vedere [primo collegamento Drive](GOOGLE_DRIVE_PRIMO_COLLEGAMENTO.md). Non basta incollare un link Drive.
+- **Google Drive API:** registrazione OAuth Desktop e Android con package/certificato del file effettivamente installato. Vedere [primo collegamento Drive](../GOOGLE_DRIVE_PRIMO_COLLEGAMENTO.md). Non basta incollare un link Drive.
 
 Quando il trasporto è disponibile, sul PC usa la società originale, crea un invito personale per il telefono (Admin dati se vuoi provare modifiche da entrambi), trasferisci invito e password separatamente, quindi sul Pixel scegli **Collega tramite invito**. Configura la stessa destinazione su entrambi. Prova Sincronizza ora, acquisizione dei dati, una modifica innocua e il ritorno sul PC; continua con offline, conflitti e revoche su una società QA. Non creare una seconda società omonima per collegarti e non usare il backup al posto dell'invito.
 

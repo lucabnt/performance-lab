@@ -18,7 +18,7 @@ Ambito: Fuorigiri Performance Lab 0.10.0 (questa repository). La suite (Ammiragl
 - **Accolto con variante:** il server opzionale resta fra gli sviluppi futuri da considerare, ma non è in sviluppo.
 - **Deciso diversamente dal suggerimento di §7:** Android resta un'**app completa**; l'autore giudica buono il livello raggiunto. Il costo della filiera nativa resta un rischio da monitorare.
 
-Registrazione in [REQUISITI_E_TODO.md](REQUISITI_E_TODO.md), [ARCHITETTURA_PROPOSTA.md](../ARCHITETTURA_PROPOSTA.md) e [PROSSIMI_PASSI.md](PROSSIMI_PASSI.md).
+Registrazione in [REQUISITI_E_TODO.md](../REQUISITI_E_TODO.md), [ARCHITETTURA_PROPOSTA.md](../../ARCHITETTURA_PROPOSTA.md) e [PROSSIMI_PASSI.md](../PROSSIMI_PASSI.md).
 
 ## 2. Il progetto ricostruito dal repository (Fase 0)
 

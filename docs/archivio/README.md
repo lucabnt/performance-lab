@@ -14,3 +14,7 @@ Questi documenti preservano analisi, decisioni e richieste originali. Contengono
 - [Analisi iniziale degli storici, zone e branding](STORICO_ZONE_E_BRANDING.md).
 - [Registro storico delle decisioni architetturali](DECISIONI.md).
 - [Confronto iniziale con altri prodotti](CONFRONTO_PRODOTTI.md).
+- [Revisione tecnica prima alpha del 2 novembre](REVISIONE_ALPHA.md).
+- [Analisi delle alternative e perimetro del 18 novembre](analisi-alternative-2026-11-18.md).
+- [Installazione dell'APK di test sul Pixel 9 del 27 ottobre](INSTALLARE_ANDROID_PER_TEST.md).
+- [Guida di test delle versioni 0.3–0.7](GUIDA_TEST_VERSIONI_0.3-0.7.md).

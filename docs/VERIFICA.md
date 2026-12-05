@@ -673,7 +673,7 @@ Confezionato candidato Android separato **`dist/candidates/Fuorigiri-0.10.0-andr
 
 ## 2 novembre 2026 — revisione pre-alpha ALPHA-REVIEW-01
 
-- [Resoconto completo, fonti e limiti](REVISIONE_ALPHA.md). Conservate le otto modifiche documentali preesistenti. Riprodotti due errori ZIP prima della correzione; dopo: 265 test Python passati, 1 skip, 2 warning in 111,68 s. Successiva estensione ai membri database: 4 regressioni mirate passate. Nessuna formula modificata.
+- [Resoconto completo, fonti e limiti](archivio/REVISIONE_ALPHA.md). Conservate le otto modifiche documentali preesistenti. Riprodotti due errori ZIP prima della correzione; dopo: 265 test Python passati, 1 skip, 2 warning in 111,68 s. Successiva estensione ai membri database: 4 regressioni mirate passate. Nessuna formula modificata.
 - 37 test frontend passati, build Vite 6.4.5 riuscita, 19 asset identici al candidato. Audit npm: zero avvisi. PyPI dopo aggiornamento di certifi/Pillow/pypdf/setuptools: nessun avviso nelle distribuzioni pubbliche risolte; pacchetti locali e vecchio metadato ciclo-test esclusi dalla qualifica pubblica. pip check, controlli versioni/core/UI e diff riusciti; smoke dai sorgenti in `.local/qa-alpha-review-20261102-smoke` riuscito.
 - APK esistente: audit separato delle 40 dipendenze risolte nell'inventario release, con Pillow 11.0.0 e python-multipart 0.0.20 segnalati; sei pacchetti chaquopy-* non risolti su PyPI. Multipart aggiornato soltanto nei requisiti Android; Pillow richiede wheel corrette. Nessuna nuova build EXE/APK, GUI completa, telefono, Windows pulito o provider reale. Il candidato precedente non contiene queste correzioni.
 

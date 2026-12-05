@@ -1,67 +1,72 @@
 # Documentazione di Fuorigiri Performance Lab
 
-Indice aggiornato al **18 novembre 2026**, sorgenti **0.10.0**. Le guide descrivono i sorgenti attuali; i pacchetti già compilati possono essere precedenti. Per le prove effettive consultare il registro verifiche.
+Le guide descrivono i sorgenti attuali (versione 0.11.0). Un pacchetto già compilato può essere più vecchio: lo stato delle prove è nel [registro delle verifiche](VERIFICA.md).
 
-## Prima alpha
+## Usare l'app
 
-Per installazione, scelta degli allegati, licenze e limiti operativi consultare la [guida alla pre-release](DISTRIBUZIONE.md) e il [registro verifiche](VERIFICA.md).
+| Documento | Contenuto |
+|---|---|
+| [Usare Fuorigiri](USARE_FUORIGIRI.md) | **Da qui si parte.** Installazione, dove stanno i dati, primi passi, backup, lavoro in più persone, problemi comuni. |
+| [Società, backup e accessi](SOCIETA_BACKUP_E_ACCESSI.md) | Creare una società, inviti e ruoli, file di recupero del fondatore, tre modi di ripristinare. |
+| [Backup protetto da password](BACKUP_CIFRATO.md) | Il formato `.fgbak`: uso, garanzie e limiti. |
+| [Configurare la sincronizzazione](CONFIGURARE_LA_SINCRONIZZAZIONE.md) | WebDAV e cartella condivisa; Google Drive, Dropbox e OneDrive sperimentali. |
+| [Primo scambio WebDAV fra Windows e Android](WEBDAV_ANDROID_PRIMO_SCAMBIO.md) | Passo per passo con Koofr, fusi orari, scollegare una società dal dispositivo. |
+| [Primo collegamento Google Drive](GOOGLE_DRIVE_PRIMO_COLLEGAMENTO.md) | Servizio sperimentale: progetto OAuth e prove su una società di test. |
+| [Importazione CSV](IMPORT_CSV.md) | Tracciati, intestazioni italiane o inglesi, modelli vuoti, correzione dello storico. |
+| [Protocolli e campi facoltativi](PROTOCOLLI_E_CAMPI_CUSTOM.md) | Creare e versionare protocolli, campi personalizzati. |
+| [Zone nei test e nel profilo](ZONE_TEST_E_PROFILO.md) | Schemi della società, riferimenti dell'atleta, zone personalizzate. |
+| [Android](ANDROID.md) | Cosa fa l'app Android e cosa resta da collaudare. |
 
-Perimetro e posizionamento: [analisi delle alternative del 18 novembre 2026](analisi-alternative-2026-11-18.md) e decisioni PERIMETRO-01 in [requisiti](REQUISITI_E_TODO.md).
+## Metodi scientifici
 
-## Uso, avvio e distribuzione
+Ogni specifica indica fonti, formule, dominio di validità e limiti. Una stima non diventa mai una misura, e protocolli diversi non diventano confrontabili da soli.
 
-- [Zone FC/watt dei test e del profilo](ZONE_TEST_E_PROFILO.md): import senza FIT, ultime zone disponibili, adozione di una revisione e zone personalizzate.
+- [Metodi dell'incrementale](METODI_INCREMENTALE.md)
+- [Sprint e Wingate](TEST_ANAEROBICI.md)
+- [Crescita e maturazione](MATURAZIONE.md)
 
-- [Primo scambio WebDAV Windows/Android](WEBDAV_ANDROID_PRIMO_SCAMBIO.md): Koofr, invito personale, orari, lingua e scollegamento recuperabile della società.
+## Sviluppare
 
-- [Installare Android per un test sul Pixel 9](INSTALLARE_ANDROID_PER_TEST.md): APK debug installabile, primo avvio e limiti Drive senza GCP.
+| Documento | Contenuto |
+|---|---|
+| [Guida per chi sviluppa](TESTARE_IL_PROGETTO.md) | Ambiente, avvio dai sorgenti, dati di prova, verifiche automatiche, pacchetto Windows. |
+| [Collaudo dell'interfaccia](COLLAUDO_GUI.md) | Prove manuali per sezione dell'app. |
+| [Dati sintetici](DATI_SINTETICI.md) | Composizione del corpus dimostrativo e risultati attesi. |
+| [Come contribuire](../CONTRIBUTING.md) | Segnalazioni, regole del progetto, dove modificare cosa. |
+| [Architettura](../ARCHITETTURA_PROPOSTA.md) | Decisioni su backend, interfaccia, dati e distribuzione (documento con sezioni datate). |
+| [Sync v2 e backup v3](SYNC_V2_E_BACKUP.md) | Formato di scambio e di backup, compatibilità, separazione delle società. |
+| [Spazio dello scambio remoto](SYNC_SPAZIO_REMOTO.md) | Perché cresce la cartella remota e cosa pubblica ogni dispositivo. |
+| [Dimensioni e scalabilità](SYNC_DIMENSIONI_E_SCALABILITA.md) | Misure dell'archivio e limiti dello scambio. |
+| [Componenti condivisi della suite](SUITE_CONDIVISA.md) · [Runtime comune](CORE_CONDIVISO.md) | Librerie in comune con Ammiraglia e come si aggiornano. |
+| [Pratiche Android della suite](ANDROID_PRATICHE_SUITE.md) | Navigazione, elenchi e moduli condivisi fra le app. |
+| [Galleria](screenshots/README.md) | Schermate del README e come rifarle con dati sintetici. |
 
-- [Importazione CSV e modelli vuoti](IMPORT_CSV.md): cinque profili, comprese le appartenenze storiche e future.
-- [Primo collegamento Google Drive](GOOGLE_DRIVE_PRIMO_COLLEGAMENTO.md): provider sperimentale; progetto OAuth, cartella, collegamento dei dispositivi e prove su una società QA.
+## Build e rilascio
 
-- [Collaudo candidato pilot](COLLAUDO_PILOT.md): operazioni, risultati attesi, check di completamento e verbale Windows/Android.
-- [Firma Android](FIRMA_ANDROID.md): creazione/custodia chiave a cura del titolare e firma/verifica della copia release.
+- [Distribuzione](DISTRIBUZIONE.md): allegati della release, licenze, decisioni sui candidati.
+- [Collaudo del candidato pilot](COLLAUDO_PILOT.md): prove di accettazione Windows e Android.
+- [Firma Android](FIRMA_ANDROID.md): chiave del titolare, firma e verifica dell'APK.
+- [Microsoft Defender](WINDOWS_DEFENDER.md): blocchi dell'eseguibile, diagnosi e criteri di chiusura.
+- [Wheel Android su Fedora](ANDROID_WHEEL_FEDORA.md), [Pillow Android](ANDROID_PILLOW.md), [Librerie native e pagine da 16 KB](ANDROID_NATIVE_16KB.md): compilazione delle dipendenze native.
 
-- [Testare il progetto e l’interfaccia](TESTARE_IL_PROGETTO.md): ambiente di sviluppo, desktop/browser, demo, reset e checklist.
-- [Dati sintetici](DATI_SINTETICI.md): composizione del corpus, scenari e risultati attesi.
-- [Galleria dell’interfaccia](screenshots/README.md): viste del README e procedura per mantenerle aggiornate con dati sintetici.
-- [Società, backup e accessi](SOCIETA_BACKUP_E_ACCESSI.md): creazione, inviti, ruoli e ripristino.
-- [Sync v2, backup v3 e separazione società](SYNC_V2_E_BACKUP.md): attivazione, compatibilità, flussi GUI/CLI e limiti.
-- [Spazio dello scambio remoto](SYNC_SPAZIO_REMOTO.md): cause della crescita, diagnosi in sola lettura e pagine delta della v2 (SYNC-SPAZIO-01, fasi 0–1 nei sorgenti; consolidamento e compressione proposti).
-- [Backup protetto da password](BACKUP_CIFRATO.md): formato `.fgbak`, uso, garanzie e limiti.
-- [Configurare la sincronizzazione](CONFIGURARE_LA_SINCRONIZZAZIONE.md): WebDAV e cartelle supportati; Drive, Dropbox e OneDrive sperimentali, con prerequisiti OAuth.
-- [Distribuzione](DISTRIBUZIONE.md): bundle Windows, dipendenze incluse, installer e prerequisiti Fedora/Android.
-- [EXE rimosso da Defender](WINDOWS_DEFENDER.md): diagnosi WIN-AV-01, candidato bloccato e criteri di chiusura.
+## Registri del progetto
 
-## Protocolli e metodi
+Servono a chi mantiene il progetto. Sono ordinati per data, con le voci più recenti in alto, e le sezioni nuove prevalgono su quelle vecchie.
 
-- [Protocolli e campi personalizzati](PROTOCOLLI_E_CAMPI_CUSTOM.md).
-- [Metodi dell’incrementale](METODI_INCREMENTALE.md).
-- [Sprint e Wingate](TEST_ANAEROBICI.md).
-- [Crescita e maturazione](MATURAZIONE.md).
+- [Requisiti e to-do](REQUISITI_E_TODO.md): richieste, identificativi e stato.
+- [Prossimi passi](PROSSIMI_PASSI.md): priorità attuali.
+- [Verifiche](VERIFICA.md): prove eseguite e loro limiti.
+- [Revisione tecnica](REVISIONE_TECNICA.md): rilievi del 14 novembre 2026 e avanzamento del piano.
+- [Changelog](../CHANGELOG.md).
+- [Istruzioni per gli assistenti di programmazione](../AGENTS.md).
 
-Le specifiche conservano fonte, versione e limiti: una stima non diventa una misura osservata e protocolli differenti non diventano automaticamente confrontabili.
+## Archivio
 
-## Sviluppo e stato del prodotto
-
-- [Revisione tecnica e piano di intervento](REVISIONE_TECNICA.md): rilievi del 14 novembre 2026 su architettura, correttezza, sicurezza e strumenti; piano approvato, interventi non ancora eseguiti.
-- [Revisione prima alpha](REVISIONE_ALPHA.md): correzioni del 2 novembre 2026, audit dipendenze e gate Android ancora aperti.
-- [Pillow Android](ANDROID_PILLOW.md): disponibilità, kit sorgenti e prima compilazione Fedora; ricetta sperimentale e gate runtime distinti.
-- [Dipendenze native Android e pagine 16 KB](ANDROID_NATIVE_16KB.md): auditor completo delle `.imy`, contratto ABI, sorgenti e ricette Fedora per pydantic-core, FreeType, libpng e OpenBLAS/LAPACK.
-
-- [Requisiti e to-do](REQUISITI_E_TODO.md): registro con ID e tracciabilità; gli aggiornamenti più recenti prevalgono sulle sezioni storiche.
-- [Prossimi passi](PROSSIMI_PASSI.md): priorità attuali, dipendenze e criteri di completamento.
-- [Verifiche](VERIFICA.md): prove eseguite e limiti, in ordine cronologico inverso.
-- [Architettura generale](../ARCHITETTURA_PROPOSTA.md): decisioni di backend, UI, dati e distribuzione; documento evolutivo con sezioni datate.
-- [Dimensioni e scalabilità della sincronizzazione](SYNC_DIMENSIONI_E_SCALABILITA.md).
-- [Pratiche Android riutilizzabili nella suite](ANDROID_PRATICHE_SUITE.md): componenti comuni, navigazione/persistenza, elenchi/moduli e gate.
-- [Android](ANDROID.md): architettura e gate di build/dispositivo ancora aperti.
-- [Wheel Android su Fedora Kinoite](ANDROID_WHEEL_FEDORA.md): procedura consolidata Toolbox, dipendenze native, hook, checksum e trasferimento Windows.
-- [Suite condivisa con Ammiraglia](SUITE_CONDIVISA.md).
-- [Changelog](../CHANGELOG.md) e [istruzioni della repository](../AGENTS.md).
+Analisi, commenti originali, revisioni e guide di versioni passate sono in [archivio](archivio/README.md). Spiegano perché sono state prese certe decisioni, ma non descrivono lo stato attuale.
 
 ## Come mantenere la documentazione
 
-Le istruzioni operative appartengono alla guida del relativo tema; formule e limiti alla specifica del metodo; stato e accettazione al registro requisiti; risultati al registro verifiche. La roadmap riassume il lavoro residuo senza duplicare la cronologia. I documenti correnti hanno nomi indipendenti dalla release che li ha introdotti.
-
-Analisi iniziali, commenti originali, revisioni e piani superati sono conservati in [archivio](archivio/README.md). Mantengono le motivazioni e gli ID storici, senza prescrivere lo stato corrente. Non cancellare le fonti originali né presentare una build predisposta come collaudata.
+- Ogni argomento ha una sola guida; le altre la collegano.
+- Le istruzioni d'uso vanno nella guida del tema, formule e limiti nella specifica del metodo, lo stato nei registri.
+- La cronologia va nel changelog, non in testa alle guide.
+- Quando una guida descrive cose superate, aggiornala o spostala in archivio con i collegamenti corretti.

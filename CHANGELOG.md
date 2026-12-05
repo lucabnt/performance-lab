@@ -1,5 +1,14 @@
 # Changelog
 
+## 5 dicembre 2026 — documentazione riorganizzata per chi legge (solo documentazione)
+
+- README riscritto: cos'è, stato reale (sorgenti 0.11.0, ultima pre-release 0.10.0-alpha.1), da dove partire; corretto il candidato della pre-release e ridotta la galleria.
+- Nuova [guida all'uso](docs/USARE_FUORIGIRI.md): installazione, cartella dati, primi passi, backup, collaborazione, problemi comuni.
+- [Guida per chi sviluppa](docs/TESTARE_IL_PROGETTO.md) riscritta: ambiente, avvio, dati di prova, verifiche, pacchetto Windows, problemi comuni. Le prove manuali sono passate nel nuovo [collaudo dell'interfaccia](docs/COLLAUDO_GUI.md), ordinato per sezione, con i file d'esempio realmente presenti.
+- Indice della documentazione organizzato per lettore; mappa «dove modificare cosa» in CONTRIBUTING; stato della chiave in [Firma Android](docs/FIRMA_ANDROID.md).
+- Spostati in archivio la revisione prima alpha, l'analisi delle alternative, l'installazione di test sul Pixel 9 e le sezioni 0.3–0.7 della guida di test; collegamenti aggiornati.
+- Nessuna modifica al codice.
+
 ## 29 novembre 2026 — galleria 0.11, prove Android e build di controllo
 
 - Galleria: rinnovate le schermate di Archivio e scambio, import CSV, Intervals.icu ed esportazione report; nuove schermate per schemi delle zone, riferimenti nel profilo, import dei riferimenti e correzione dello storico. [Provenienza](docs/screenshots/README.md).
@@ -146,7 +155,7 @@
 
 ## 18 novembre 2026 — analisi delle alternative e perimetro (PERIMETRO-01, solo documentazione)
 
-- Nuova [analisi delle alternative](docs/analisi-alternative-2026-11-18.md): confronto con GoldenCheetah, Intervals.icu, TrainingPeaks/WKO5, INSCYD, OpenAthlete, Teamworks AMS e altri; verdetto «continuare riducendo il perimetro generico».
+- Nuova [analisi delle alternative](docs/archivio/analisi-alternative-2026-11-18.md): confronto con GoldenCheetah, Intervals.icu, TrainingPeaks/WKO5, INSCYD, OpenAthlete, Teamworks AMS e altri; verdetto «continuare riducendo il perimetro generico».
 - Decisioni dell'utente registrate in requisiti, architettura, piano, guide e AGENTS.md: WebDAV e cartella trasporti supportati, Google Drive/Dropbox/OneDrive sperimentali e fuori dai gate alpha; app allenamenti sospesa (resta il pulsante Intervals.icu); server opzionale solo futuro; Android confermato come app completa.
 - Nessuna modifica al codice o all'interfaccia: i tre provider non hanno ancora un'etichetta «sperimentale» nella UI. Nessun nuovo EXE/APK.
 
@@ -357,7 +366,7 @@ Prodotte nuove build Windows e Android 0.10.0 con UI-ORDINE-02 e MAT-AVVISI-01/g
 
 - Ripristino: ZIP cifrati o con compressione non supportata rifiutati prima della lettura; regressioni legacy/v3/API, senza archivi parziali.
 - Aggiornati Vite, certifi, Pillow Windows, pypdf e setuptools per gli avvisi di sicurezza; lock e minimi allineati. Android: python-multipart 0.0.32 nei requisiti, Pillow nativo ancora da aggiornare e qualificare.
-- [Revisione e limiti](docs/REVISIONE_ALPHA.md): nessun nuovo EXE/APK o rilascio. Il candidato precedente richiede un successore; versione prodotto invariata.
+- [Revisione e limiti](docs/archivio/REVISIONE_ALPHA.md): nessun nuovo EXE/APK o rilascio. Il candidato precedente richiede un successore; versione prodotto invariata.
 
 ## 2 novembre 2026 — allineamento pacchetti per la prima alpha
 

@@ -2,7 +2,7 @@
 
 Verifica del **2 novembre 2026**, requisito **ALPHA-REVIEW-01**, prodotto **0.10.0**. Esito: correzioni nei sorgenti e nell'ambiente Windows; **il candidato `alpha-prep-20261102-01` richiede un successore e la risoluzione dei punti Android sotto**. Artefatti precedenti conservati.
 
-**Successore Windows prodotto:** `windows-alpha-review-20261102-01`, nuove build bundle/installer, regressioni e smoke riusciti; [riscontri](VERIFICA.md). Non è una pubblicazione o prova Windows pulito. Android rimane separato: candidato Pillow esistente e kit sorgenti native 16 KB ancora da eseguire su Fedora, senza nuove wheel/APK di quest'ultima fase.
+**Successore Windows prodotto:** `windows-alpha-review-20261102-01`, nuove build bundle/installer, regressioni e smoke riusciti; [riscontri](../VERIFICA.md). Non è una pubblicazione o prova Windows pulito. Android rimane separato: candidato Pillow esistente e kit sorgenti native 16 KB ancora da eseguire su Fedora, senza nuove wheel/APK di quest'ultima fase.
 
 ## Problemi e correzioni
 
@@ -19,11 +19,11 @@ Vite riguarda il server di sviluppo esposto in rete; Fuorigiri distribuisce asse
 
 ## Punto aperto Android
 
-**Seguito native 16 KB:** auditor completo di tutte le `.imy` conferma sei moduli non qualificati su 222 ELF (il precedente conteggio 106 non includeva la stdlib). Sorgenti candidati e builder Fedora preparati in [ANDROID_NATIVE_16KB.md](ANDROID_NATIVE_16KB.md); libpng 1.6.59 scelta anche per la correzione CVE-2026-46675 dichiarata upstream. Non è una nuova build nativa riuscita, né un audit di sicurezza completo; adozione, APK e runtime attendono i binari.
+**Seguito native 16 KB:** auditor completo di tutte le `.imy` conferma sei moduli non qualificati su 222 ELF (il precedente conteggio 106 non includeva la stdlib). Sorgenti candidati e builder Fedora preparati in [ANDROID_NATIVE_16KB.md](../ANDROID_NATIVE_16KB.md); libpng 1.6.59 scelta anche per la correzione CVE-2026-46675 dichiarata upstream. Non è una nuova build nativa riuscita, né un audit di sicurezza completo; adozione, APK e runtime attendono i binari.
 
-**Aggiornamento dopo il builder Fedora:** ricevute Pillow 13.0.0 ARM64/x86_64, verificate localmente integrità, RECORD, architetture, DT_NEEDED e LOAD 16 KB; pin/gate/provenienza e avvisi nativi integrati. [Registro build e runtime corrente](VERIFICA.md). Le nuove librerie statiche Pillow non sostituiscono chaquopy-freetype 2.9.1 e libpng 1.6.34 ancora richieste separatamente da Matplotlib: l'audit nativo globale rimane un gate. Le descrizioni sotto del vecchio candidato restano storiche.
+**Aggiornamento dopo il builder Fedora:** ricevute Pillow 13.0.0 ARM64/x86_64, verificate localmente integrità, RECORD, architetture, DT_NEEDED e LOAD 16 KB; pin/gate/provenienza e avvisi nativi integrati. [Registro build e runtime corrente](../VERIFICA.md). Le nuove librerie statiche Pillow non sostituiscono chaquopy-freetype 2.9.1 e libpng 1.6.34 ancora richieste separatamente da Matplotlib: l'audit nativo globale rimane un gate. Le descrizioni sotto del vecchio candidato restano storiche.
 
-**Aggiornamento operativo del 2 novembre:** completata l'interrogazione degli indici e preparato un kit sorgenti Pillow 13.0.0/libjpeg-turbo 3.2.0/FreeType 2.14.3, con builder Fedora sperimentale. L'utente eseguirà i comandi sulla Toolbox; nessuna nuova wheel o APK prodotto. [Comandi, provenienza e gate](ANDROID_PILLOW.md). I pin e i digest dell'app restano invariati in attesa delle prove.
+**Aggiornamento operativo del 2 novembre:** completata l'interrogazione degli indici e preparato un kit sorgenti Pillow 13.0.0/libjpeg-turbo 3.2.0/FreeType 2.14.3, con builder Fedora sperimentale. L'utente eseguirà i comandi sulla Toolbox; nessuna nuova wheel o APK prodotto. [Comandi, provenienza e gate](../ANDROID_PILLOW.md). I pin e i digest dell'app restano invariati in attesa delle prove.
 
 L'inventario CONTENTS.json del candidato contiene **Pillow 11.0.0** per debug e release, con avvisi di sicurezza. L'[indice Chaquopy consultato](https://chaquo.com/pypi-13.1/pillow/) offre ancora 11.0.0 per Python 3.13; non è stata trovata una wheel 13.0.0 nelle due ABI richieste. Non inserire un pin irrisolvibile né usare wheel Windows/Linux come sostituto.
 
@@ -44,6 +44,6 @@ I sei pacchetti chaquopy-* dell'inventario non sono verificabili mediante PyPI: 
 
 1. Risolvere Pillow e completare l'audit nativo Android; verificare multipart nella nuova build e nel runtime mobile.
 2. Generare un nuovo candidato Windows/Android con dipendenze corrette, inventario, checksum e smoke. I vecchi EXE/APK non vengono aggiornati dal checkout.
-3. Completare i gate pertinenti di [COLLAUDO_PILOT.md](COLLAUDO_PILOT.md): firma Android del titolare, installazione/aggiornamento Windows pulito e telefono ARM64, backup/ripristino e flussi operativi; provider/due account reali se inclusi nell'alpha.
+3. Completare i gate pertinenti di [COLLAUDO_PILOT.md](../COLLAUDO_PILOT.md): firma Android del titolare, installazione/aggiornamento Windows pulito e telefono ARM64, backup/ripristino e flussi operativi; provider/due account reali se inclusi nell'alpha.
 
 Nessuna pubblicazione, firma, nuova build EXE/APK, prova su telefono o qualifica provider reale effettuata. Modifiche documentali preesistenti conservate.

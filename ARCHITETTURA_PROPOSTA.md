@@ -2,7 +2,7 @@
 
 ## 18 novembre 2026 — perimetro: trasporti, suite, server e Android (PERIMETRO-01)
 
-Decisioni dell'utente dopo l'[analisi delle alternative](docs/analisi-alternative-2026-11-18.md). Trasporti supportati: WebDAV e cartella di scambio; gli adapter Google Drive, Dropbox e OneDrive (§19) restano nel codice come **sperimentali**, senza nuovi sviluppi né collaudi richiesti per l'alpha. Dal 19 novembre la UI lo dichiara nel selettore del trasporto e con un avviso nel pannello del provider. L'app Allenamenti di §15 è **sospesa**: Fuorigiri si limita al collegamento a Intervals.icu e non prevede scambi con piattaforme di allenamento. Il server di §10.4 resta un'ipotesi futura, non in sviluppo. Android resta un'app completa e autonoma (§10.4, [ANDROID.md](docs/ANDROID.md)), non un visualizzatore.
+Decisioni dell'utente dopo l'[analisi delle alternative](docs/archivio/analisi-alternative-2026-11-18.md). Trasporti supportati: WebDAV e cartella di scambio; gli adapter Google Drive, Dropbox e OneDrive (§19) restano nel codice come **sperimentali**, senza nuovi sviluppi né collaudi richiesti per l'alpha. Dal 19 novembre la UI lo dichiara nel selettore del trasporto e con un avviso nel pannello del provider. L'app Allenamenti di §15 è **sospesa**: Fuorigiri si limita al collegamento a Intervals.icu e non prevede scambi con piattaforme di allenamento. Il server di §10.4 resta un'ipotesi futura, non in sviluppo. Android resta un'app completa e autonoma (§10.4, [ANDROID.md](docs/ANDROID.md)), non un visualizzatore.
 
 ## 9 novembre 2026 — elenchi del profilo e qualità maturativa
 

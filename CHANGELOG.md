@@ -1,5 +1,9 @@
 # Changelog
 
+## 5 dicembre 2026 — candidato locale rc-20261205-01 (0.11.0)
+
+- Nuove build Windows e Android 0.11.0 dal commit `73efdce`: stesso codice di `rc-20261129-01`, più documentazione riorganizzata e componenti comuni UI 0.2.10/core 0.2.1. Consegna in `dist/candidates/Fuorigiri-0.11.0-rc-20261205-01/`, non firmata e non pubblicata. [Prove](docs/VERIFICA.md).
+
 ## 5 dicembre 2026 — componenti comuni UI 0.2.10 e core 0.2.1
 
 - Adottate `@cycling-suite/ui` 0.2.10 e `cycling-suite-core` 0.2.1. Cambiano solo README e NOTICE inclusi nei pacchetti (il NOTICE del core conteneva il testo della UI): nessuna modifica di codice o di comportamento.

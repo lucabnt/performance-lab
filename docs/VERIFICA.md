@@ -1,5 +1,14 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 5 dicembre 2026 — candidato locale rc-20261205-01 (0.11.0, Windows + Android)
+
+- **Origine:** commit `73efdce`, working tree pulito: codice dell'applicazione identico a `rc-20261129-01`, più documentazione riorganizzata e componenti comuni UI 0.2.10 e core 0.2.1 (cambiano solo README e NOTICE dei pacchetti). `npm ci` e build frontend nuove, `verify_versions.py` coerente su 0.11.0.
+- **Prima della build:** `scripts/verify.py` completo, tutti gli 11 passi riusciti (stato con UI 0.2.10 e core 0.2.1). Versioni Android (RT-16): `py -3.12 scripts/test_android_versions.py --venv .local/android-versions-312-20261205`, **385 passati, 2 saltati**.
+- **Windows** (`.local/candidate-windows-20261205-01`): bundle con bootloader locale registrato, launcher SHA-256 `92efc4c0…d96e`; Defender su bundle e installer **senza minacce**; smoke con PATH di sistema: «Fuorigiri Performance Lab 0.11.0: import, logo e backend HTTP verificati»; installer Inno Setup in 198 s.
+- **Android** (`.local/candidate-android-20261205-01`, Gradle offline in 467 s): zipalign e firma debug verificati, release non firmato; audit native 222 ELF con **4 non allineati a 16 KB** (già noti); scanner dei percorsi predefinito pulito, `--strict` solo percorsi upstream Chaquopy già noti. Emulatore Pixel_9 API 35 x86_64: aggiornamento sopra l'installazione con dati conservati, strumentale **OK (2 test)**, avvio dal launcher senza FATAL/ANR, società sintetica riaperta sull'elenco Atleti.
+- **Confezionamento** → `dist/candidates/Fuorigiri-0.11.0-rc-20261205-01/`: 25 checksum riverificati, ZIP integri, portabile identico al bundle, frontend identico in bundle e APK, moduli cryptography riparati presenti. SHA-256: installer `585be55a…f71a`, portabile `e8be41db…ac32`, APK release non firmato `572d26b0…5349`, APK debug `72bbca6c…2231`, sorgenti `33b9d0e1…7a47`.
+- **Non eseguiti:** firma release con la chiave del titolare, installazione e riapertura Windows con Defender attivo (WIN-AV-01), PC pulito, telefono ARM64, pagine 16 KB, provider cloud reali. Nessuna pubblicazione né tag.
+
 ## 29 novembre 2026 — APK 0.11.0 firmato e cartella di release da rc-20261129-01
 
 - **Firma:** release rigenerato e firmato dal titolare in Android Studio con il keystore esistente (sorgenti `95d7900`, codice identico a `b2b4836`). `apksigner`: schema v2, un firmatario, `CN=Luca Bontempi, C=IT`, certificato SHA-256 `a04c6d2d…406d` (lo stesso della 0.10.0-alpha.1). `versionCode` 1100, `versionName` 0.11.0. Zipalign `-P 16` e scansione percorsi superati. **104.252.828 byte**, SHA-256 `8b73eb17d46b56bef554dda09a27ab34ae0a6197bb6e406ac2ebd64ba703a384`.

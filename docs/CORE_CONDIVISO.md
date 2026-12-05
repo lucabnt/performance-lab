@@ -1,5 +1,9 @@
 # Runtime comune
 
+## Core 0.2.1 — 5 dicembre 2026
+
+Corretto il `NOTICE.md` incluso nella wheel (conteneva il testo della UI). Nessuna modifica di codice: le note sotto sulla 0.2.0 restano valide.
+
 ## Core 0.2.0 — 19 novembre 2026
 
 Oltre a portachiavi, trasporti, lock e finestra Qt, il core fornisce: `crypto` (firme, involucro inviti/recupero), `files` (scrittura atomica), `csv_safety`, `branding.ATTRIBUTION`, `jobs` (registro dei job di sync) ed `exchange` (versioni dei controlli firmati, lettura incrementale, pubblicazione immutabile). I moduli Fuorigiri omonimi restano adattatori: messaggi, parametri scrypt (`SEAL_KDF`, `LEGACY_KDF`), nome del file `sync-job.json`, revoche monotone, congelamento degli eventi accettati, pagine v2, `apply_candidates` e il backup `.fgbak` restano del prodotto. Confini e vettori byte per byte nella documentazione del common (`docs/CORE_PYTHON.md`).

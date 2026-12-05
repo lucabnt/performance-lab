@@ -34,7 +34,7 @@ Su Windows i metadati locali di PySide6/Shiboken 6.12.0 indicano LGPL-3.0-only, 
 
 ## Libreria UI della suite
 
-`@cycling-suite/ui` 0.2.9: codice GPL-3.0-or-later estratto dalla repository autonoma cycling-suite-common. Artefatto versionato, sorgenti TypeScript e script di build, licenza e NOTICE inclusi in frontend/vendor; commit/tag e checksum in suite-ui-provenance.json. React rimane una peer dependency fornita da Fuorigiri. Il logo societario è identico all’originale e mantiene le condizioni del marchio sopra indicate.
+`@cycling-suite/ui` 0.2.10 e `cycling-suite-core` 0.2.1 (wheel in `vendor/`, provenienza in `vendor/suite-core-provenance.json`): codice GPL-3.0-or-later estratto dalla repository autonoma cycling-suite-common. Artefatto versionato, sorgenti TypeScript e script di build, licenza e NOTICE inclusi in frontend/vendor; commit/tag e checksum in suite-ui-provenance.json. React rimane una peer dependency fornita da Fuorigiri. Il logo societario è identico all’originale e mantiene le condizioni del marchio sopra indicate.
 
 ## Pillow Android 13.0.0 e librerie statiche
 

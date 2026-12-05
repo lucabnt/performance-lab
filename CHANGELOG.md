@@ -1,5 +1,9 @@
 # Changelog
 
+## 5 dicembre 2026 — componenti comuni UI 0.2.10 e core 0.2.1
+
+- Adottate `@cycling-suite/ui` 0.2.10 e `cycling-suite-core` 0.2.1. Cambiano solo README e NOTICE inclusi nei pacchetti (il NOTICE del core conteneva il testo della UI): nessuna modifica di codice o di comportamento.
+
 ## 5 dicembre 2026 — documentazione riorganizzata per chi legge (solo documentazione)
 
 - README riscritto: cos'è, stato reale (sorgenti 0.11.0, ultima pre-release 0.10.0-alpha.1), da dove partire; corretto il candidato della pre-release e ridotta la galleria.

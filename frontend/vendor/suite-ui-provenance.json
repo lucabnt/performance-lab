@@ -1,11 +1,11 @@
 {
   "package": "@cycling-suite/ui",
-  "version": "0.2.9",
-  "artifact": "cycling-suite-ui-0.2.9.tgz",
-  "sha256": "b2d93ec844cbf4a399dca37d9bfc6e8a7990320d565886be2d0a262c304b72f4",
-  "source_digest": "62c6c5af6a8d5e8562d37f5d9dd2597590fdd7c3fd61ee417e19fb82af972c5d",
+  "version": "0.2.10",
+  "artifact": "cycling-suite-ui-0.2.10.tgz",
+  "sha256": "15696ea555a5ae87c4f37969bc122a56af3023690a0eae4eedee15bc855f2902",
+  "source_digest": "6b3bdf70f1dde94a53abf66416e0d8a86e48c281100103727aeca43ee982c4ba",
   "source_repository": "cycling-suite-common",
-  "source_revision": "6128e93db368ba22e10bfd4dadac4c32fc0c4650",
+  "source_revision": "3eba13438419f31f4b5fc185ff42251fa52e5c3f",
   "source_dirty": true,
   "license": "GPL-3.0-or-later",
   "contains_sources": true

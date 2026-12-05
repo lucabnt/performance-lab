@@ -12,7 +12,7 @@
     "format:check": "prettier --check ."
   },
   "dependencies": {
-    "@cycling-suite/ui": "file:vendor/cycling-suite-ui-0.2.9.tgz",
+    "@cycling-suite/ui": "file:vendor/cycling-suite-ui-0.2.10.tgz",
     "lucide-react": "^0.468.0",
     "plotly.js-dist-min": "^3.0.0",
     "react": "^19.0.0",

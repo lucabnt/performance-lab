@@ -1,5 +1,13 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 6 dicembre 2026 — APK 0.11.0 firmato e cartella di release da rc-20261205-01
+
+- **Firma:** release generato e firmato dal titolare in Android Studio con il keystore esistente (sorgenti `430843d`, codice identico a `73efdce`). `apksigner`: schema v2, un firmatario, `CN=Luca Bontempi, C=IT`, certificato SHA-256 `a04c6d2d…406d` (lo stesso della 0.10.0-alpha.1). `versionCode` 1100, `versionName` 0.11.0. Zipalign `-P 16` e scansione percorsi superati. **104.261.940 byte**, SHA-256 `ba5dc4b4095c771e029dbb5e6f61711044e755a74f04e059f2fcdd4e45e5d4b0`.
+- **Confronto con il candidato:** stesse 261 voci del release non firmato di `rc-20261205-01`; nelle quattro `.imy` di Chaquopy stessi file e stessi contenuti, differiscono solo le intestazioni dei `.pyc`, più `assets/chaquopy/build.json`.
+- **Cartella di release** `dist/release/Fuorigiri-0.11.0-rc-20261205-01/` (non pubblicata, nessun tag): installer, portabile, sorgenti e wheel native da `rc-20261205-01` dopo il ricontrollo dei suoi checksum, APK firmato, `SHA256SUMS.txt` sui cinque allegati (riverificato) e `RELEASE_NOTES.md`. Output originale di Android Studio in `.local/android-studio-release-20261205-01`.
+- `scripts/release.py`, lanciato per errore con `--help` il 5 dicembre, aveva scritto in `dist/release/` uno ZIP sorgenti dal working tree non pulito, `SHA256SUMS.txt` e `release.json`, sovrascrivendo le versioni precedenti di questi due file; spostati in `.local/release-py-accidentale-20261205/`. Lo script non gestisce argomenti.
+- Non provato: installazione del release firmato sopra la 0.10.0-alpha.1 su emulatore o telefono.
+
 ## 5 dicembre 2026 — candidato locale rc-20261205-01 (0.11.0, Windows + Android)
 
 - **Origine:** commit `73efdce`, working tree pulito: codice dell'applicazione identico a `rc-20261129-01`, più documentazione riorganizzata e componenti comuni UI 0.2.10 e core 0.2.1 (cambiano solo README e NOTICE dei pacchetti). `npm ci` e build frontend nuove, `verify_versions.py` coerente su 0.11.0.

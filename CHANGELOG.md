@@ -1,5 +1,9 @@
 # Changelog
 
+## 6 dicembre 2026 — APK 0.11.0 firmato e cartella di release
+
+- APK release firmato dal titolare con la chiave della 0.10.0-alpha.1 e cartella di release `dist/release/Fuorigiri-0.11.0-rc-20261205-01/` con cinque allegati, checksum e note. Non pubblicata, nessun tag. [Prove](docs/VERIFICA.md).
+
 ## 5 dicembre 2026 — candidato locale rc-20261205-01 (0.11.0)
 
 - Nuove build Windows e Android 0.11.0 dal commit `73efdce`: stesso codice di `rc-20261129-01`, più documentazione riorganizzata e componenti comuni UI 0.2.10/core 0.2.1. Consegna in `dist/candidates/Fuorigiri-0.11.0-rc-20261205-01/`, non firmata e non pubblicata. [Prove](docs/VERIFICA.md).

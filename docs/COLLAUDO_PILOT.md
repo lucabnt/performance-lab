@@ -5,7 +5,7 @@
 Consegna locale `dist/candidates/Fuorigiri-0.11.0-rc-20261205-01/` dal commit `73efdce` con working tree pulito. Stesso codice dell'applicazione di `rc-20261129-01` (0.11.0), più documentazione riorganizzata e componenti comuni UI 0.2.10 e core 0.2.1 (solo README e NOTICE). Sostituisce `rc-20261129-01` come base della release 0.11.0.
 
 - **Windows:** launcher nuovo (SHA-256 `92efc4c0…d96e`): installazione, avvio e riapertura con Defender attivo vanno provati su questa build, poi W-01…W-07.
-- **Android:** debug verificato su emulatore x86_64 (2 test strumentali, avvio con dati conservati). `android-release-unsigned.apk` va firmato dal titolare con la chiave già usata ([FIRMA_ANDROID.md](FIRMA_ANDROID.md)); ARM64 non provato su dispositivo reale; 4 librerie non conformi a 16 KB.
+- **Android:** debug verificato su emulatore x86_64 (2 test strumentali, avvio con dati conservati). Release firmato dal titolare con la stessa chiave (SHA-256 `ba5dc4b4…d4b0`, [FIRMA_ANDROID.md](FIRMA_ANDROID.md)), identico al candidato salvo le intestazioni `.pyc`, in `dist/release/Fuorigiri-0.11.0-rc-20261205-01/`; installazione del firmato non riprovata; ARM64 non provato su dispositivo reale; 4 librerie non conformi a 16 KB.
 - Smoke, scansioni Defender, contenuti e 25 checksum verificati; [prove e digest](VERIFICA.md).
 
 ## Candidato precedente — rc-20261121-04, Windows + Android, 21 novembre 2026

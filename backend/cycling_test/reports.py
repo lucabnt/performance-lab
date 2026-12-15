@@ -156,6 +156,10 @@ def report(test, athlete, protocol, format, language='it', organization=None):
         from .custom_report import render
 
         return render(test, athlete, protocol, format, language)
+    if test.get('test_type') == 'efforts':
+        from .efforts_report import render
+
+        return render(test, athlete, protocol, format, language, organization)
     from .anaerobic import is_anaerobic
 
     if is_anaerobic(test):
@@ -556,7 +560,7 @@ def export_csv(store, organization_id):
                     'weight_reason': result.get('weight_reason'),
                 }
             )
-        if t.get('test_type') == 'custom':
+        if t.get('test_type') in ('custom', 'efforts'):
             versions.append({'test_id': t['id'], 'protocol_version_id': protocol['id'], 'version': protocol['version']})
             continue
         from .anaerobic import is_anaerobic, csv_row

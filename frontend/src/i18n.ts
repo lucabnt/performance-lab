@@ -1404,3 +1404,50 @@ Object.assign(translations, {
   'Nessuna impostazione avanzata per questa società: lo scambio con chiave condivisa riguarda solo gli archivi precedenti senza identità firmate.':
     'No advanced settings for this club: exchange with a shared key only concerns previous archives without signed identities.'
 });
+// TEST-PROVE-01: messages of the effort test engine.
+Object.assign(translations, {
+  'Riferimenti stimati con il calcolo dichiarato nel protocollo: sono stime provvisorie, non misure.':
+    'References estimated with the calculation declared in the protocol: they are provisional estimates, not measurements.',
+  'Le potenze medie delle prove differiscono di oltre il 5 %: verificare esecuzione e finestre.':
+    'Mean powers of the efforts differ by more than 5 %: check execution and windows.',
+  'Valori dichiarati: medie inserite manualmente, finestre non verificabili sul tracciato.':
+    'Declared values: averages entered by hand, windows cannot be checked on a trace.',
+  'Con un tracciato le medie sono calcolate da Fuorigiri: non inserirle a mano.':
+    'With a trace, averages are calculated by Fuorigiri: do not enter them by hand.',
+  'Caricare un tracciato oppure inserire i risultati delle prove.': 'Load a trace or enter the effort results.',
+  'Inserire almeno un risultato.': 'Enter at least one result.',
+  'Tracciato senza campioni sufficienti.': 'Trace without enough samples.',
+  'Il protocollo deve contenere almeno una prova.': 'The protocol must contain at least one effort.',
+  'Un risultato può essere calcolato una sola volta.': 'A result can be calculated only once.',
+  'Prove ripetute nel calcolo.': 'Efforts repeated in the calculation.',
+  '«Una sola prova» richiede esattamente una prova.': '“A single effort” requires exactly one effort.',
+  'Selezionare un protocollo aerobico a prove.': 'Select an aerobic effort protocol.',
+  'Non cambiare atleta o protocollo durante una revisione.': 'Do not change athlete or protocol in a revision.'
+});
+const effortMessages: [RegExp, (m: RegExpExecArray) => string][] = [
+  [
+    /^Prova (\d+): copertura potenza ([\d.]+) % sotto il 95 %, esclusa dal calcolo\.$/,
+    m => `Effort ${m[1]}: power coverage ${m[2]} % below 95 %, excluded from the calculation.`
+  ],
+  [
+    /^Prova (\d+): copertura FC ([\d.]+) % sotto il 95 %, esclusa dal calcolo\.$/,
+    m => `Effort ${m[1]}: HR coverage ${m[2]} % below 95 %, excluded from the calculation.`
+  ],
+  [
+    /^(FTP|Soglia|FTHR) non calcolata: mancano valori validi per le prove ([\d, ]+)\.$/,
+    m => `${m[1] === 'Soglia' ? 'Threshold' : m[1]} not calculated: no valid values for efforts ${m[2]}.`
+  ],
+  [
+    /^Zone (FC|watt) non calcolate: lo schema (del protocollo|della società) usa il riferimento (FTP|Watt Soglia|FTHR|.+), che questo protocollo non calcola\.$/,
+    m =>
+      `${m[1] === 'FC' ? 'HR' : 'Power'} zones not calculated: the ${m[2] === 'del protocollo' ? 'protocol' : 'society'} scheme uses ${m[3] === 'Watt Soglia' ? 'threshold power' : m[3]}, which this protocol does not calculate.`
+  ]
+];
+export function trEffort(text: string) {
+  if (language !== 'en') return text;
+  for (const [re, f] of effortMessages) {
+    const m = re.exec(text);
+    if (m) return f(m);
+  }
+  return trBackend(text);
+}

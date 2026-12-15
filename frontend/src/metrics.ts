@@ -48,6 +48,8 @@ const labels: Record<string, [string, string]> = {
   dichiarato: ['Dichiarata', 'Declared'],
   stimata_da_map: ['Stimata dalla MAP', 'Estimated from MAP'],
   stimata_da_pstep: ['Stimata dalla potenza finale (Pstep)', 'Estimated from final step power (Pstep)'],
+  stimata_protocollo: ['Stimata dal calcolo del protocollo a prove', 'Estimated by the effort protocol calculation'],
+  effort: ['Prova', 'Effort'],
   warmup: ['Riscaldamento', 'Warm-up'],
   increment: ['Incremento', 'Increment'],
   recovery: ['Recupero', 'Recovery'],

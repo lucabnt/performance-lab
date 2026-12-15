@@ -77,7 +77,10 @@ def for_test(test, organization=None):
     result = []
     for channel in CHANNELS:
         policy = scheme_body(society[channel])
-        if channel in saved and (period.get('builtin') or traced or same_scheme(saved[channel]['scheme'], policy)):
+        protocol_zones = test.get('analysis', {}).get('zone_source') == 'protocol'
+        if channel in saved and (
+            period.get('builtin') or traced or protocol_zones or same_scheme(saved[channel]['scheme'], policy)
+        ):
             value = saved[channel]
             value['definition_source'] = 'saved_test'
         elif channel in saved:

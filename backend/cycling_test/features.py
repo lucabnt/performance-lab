@@ -54,6 +54,8 @@ def install_features(app, store, require, download, preview):
             raise ValueError('Protocollo esterno alla società.')
         from .anaerobic import is_anaerobic
 
+        if protocol.get('test_type') == 'efforts':
+            raise ValueError('Usare la registrazione dei test a prove.')
         if is_anaerobic(protocol) or protocol.get('test_type') == 'custom':
             raise ValueError('Usare la registrazione test anaerobici.')
         if any(r.get('status', 'active') != 'active' for r in (athlete, protocol)):
@@ -134,6 +136,8 @@ def install_features(app, store, require, download, preview):
         old = require(id, 'test')
         from .anaerobic import is_anaerobic
 
+        if old.get('test_type') == 'efforts':
+            raise ValueError('Usare la revisione dei test a prove.')
         if is_anaerobic(old) or old.get('test_type') == 'custom':
             raise ValueError('Usare la revisione specifica per test anaerobici.')
         if old.get('historical'):
@@ -178,6 +182,8 @@ def install_features(app, store, require, download, preview):
         old = require(id, 'test')
         from .anaerobic import is_anaerobic
 
+        if old.get('test_type') == 'efforts':
+            raise ValueError('Usare la revisione dei test a prove.')
         if is_anaerobic(old) or old.get('test_type') == 'custom':
             raise ValueError('Usare la revisione specifica per test anaerobici.')
         if not old.get('historical'):

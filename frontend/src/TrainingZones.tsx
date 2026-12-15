@@ -7,7 +7,15 @@ import {metricLabel, numberText} from './metrics';
 type Row = Record<string, any>;
 const copy = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 
-export function ZoneBounds({zones, profile = false}: {zones: Row[]; profile?: boolean}) {
+export function ZoneBounds({
+  zones,
+  profile = false,
+  estimated = []
+}: {
+  zones: Row[];
+  profile?: boolean;
+  estimated?: string[];
+}) {
   const en = language === 'en';
   return (
     <>
@@ -18,7 +26,14 @@ export function ZoneBounds({zones, profile = false}: {zones: Row[]; profile?: bo
             {z.scheme.name} · v{z.scheme.version}
           </h3>
           <p>
-            {metricLabel(z.scheme.reference)}: {numberText(z.reference_value)} {z.scheme.channel === 'hr' ? 'bpm' : 'W'}
+            {estimated.includes(z.scheme.reference)
+              ? ({
+                  ftp_w: en ? 'FTP estimated by the protocol' : 'FTP stimata dal protocollo',
+                  threshold_w: en ? 'Threshold estimated by the protocol' : 'Soglia stimata dal protocollo',
+                  fthr_bpm: en ? 'FTHR estimated by the protocol' : 'FTHR stimata dal protocollo'
+                }[z.scheme.reference as string] ?? metricLabel(z.scheme.reference))
+              : metricLabel(z.scheme.reference)}
+            : {numberText(z.reference_value)} {z.scheme.channel === 'hr' ? 'bpm' : 'W'}
             {profile && z.reference?.origin === 'riferimento' && (
               <>
                 {' '}
@@ -110,7 +125,7 @@ export function TestZones({test, api, run}: {test: Row; api: any; run: any}) {
                 : 'Intervalli mancanti ricavati per la visualizzazione dai riferimenti salvati; il test archiviato non è stato riscritto.'}
             </p>
           )}
-          <ZoneBounds zones={zones} />
+          <ZoneBounds zones={zones} estimated={test.analysis?.estimated_keys || []} />
         </>
       ) : (
         <p role="status">{en ? 'Loading zones…' : 'Caricamento zone…'}</p>

@@ -375,6 +375,9 @@ def create_app(root=None, token=None, frontend=None):
     from .anaerobic import install_api as install_anaerobic_api
 
     install_anaerobic_api(app, store)
+    from .efforts import install_api as install_efforts_api
+
+    install_efforts_api(app, store)
     from .sync_service import install_sync_api
 
     install_sync_api(app, store)

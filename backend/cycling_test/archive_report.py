@@ -337,7 +337,13 @@ def render(data, format='pdf'):
                     compact,
                     [7 * cm, 2.1 * cm, 2.1 * cm, 2.1 * cm, 4.4 * cm],
                 )
-            chart_metric = 'peak_wkg' if protocol.get('test_type') else 'map_wkg'
+            chart_metric = (
+                'ftp_wkg'
+                if protocol.get('test_type') == 'efforts'
+                else 'peak_wkg'
+                if protocol.get('test_type')
+                else 'map_wkg'
+            )
             if len(groups) > 1 and any(g['metrics'][chart_metric]['n'] for g in groups):
                 image(plot(groups, 'aggregate', section['title'], chart_metric), f'aggregate-{len(assets)}.png')
     athlete_chapter = 3 if data['sections'] else 2
@@ -359,7 +365,7 @@ def render(data, format='pdf'):
         )
         if not tests:
             text('Nessun test nell’ambito selezionato.')
-        for chart_metric in ('map_wkg', 'peak_wkg', 'mean_wkg'):
+        for chart_metric in ('map_wkg', 'ftp_wkg', 'peak_wkg', 'mean_wkg'):
             if sum(t['analysis'].get(chart_metric) is not None for t in tests) >= 2:
                 image(
                     plot(
@@ -393,6 +399,24 @@ def render(data, format='pdf'):
                 ]
                 for t in tests
                 if not t.get('test_type')
+            ],
+            [2.4 * cm, 5.3 * cm, 2.5 * cm, 2.5 * cm, 2.5 * cm, 2.5 * cm],
+        )
+        effort_tests = [t for t in tests if t.get('test_type') == 'efforts']
+        if effort_tests:
+            text('Test aerobici a prove - riepilogo', 'Subsection')
+        grid(
+            ['Data', 'Protocollo', 'FTP W', 'FTP W/kg', 'FTHR bpm', 'FC max'],
+            [
+                [
+                    t['date'],
+                    protocols[t['protocol_id']]['family'] + ' / ' + protocols[t['protocol_id']]['version'],
+                    t['analysis'].get('ftp_w'),
+                    t['analysis'].get('ftp_wkg'),
+                    t['analysis'].get('fthr_bpm'),
+                    t['analysis'].get('fc_max_test_bpm'),
+                ]
+                for t in effort_tests
             ],
             [2.4 * cm, 5.3 * cm, 2.5 * cm, 2.5 * cm, 2.5 * cm, 2.5 * cm],
         )

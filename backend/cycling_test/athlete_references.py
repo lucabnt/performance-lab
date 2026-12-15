@@ -161,6 +161,7 @@ def test_candidates(tests):
         refs = references(t)
         interrupted = str((t.get('historical_fields') or {}).get('segnale_fc_interrotto', '')).strip() == 'si'
         source = (t.get('analysis') or {}).get('threshold_source') or ''
+        estimated = set((t.get('analysis') or {}).get('estimated_keys') or [])
         for key, value in refs.items():
             if value is None:
                 continue
@@ -172,7 +173,9 @@ def test_candidates(tests):
                     'origin': 'test',
                     'test_id': t['id'],
                     'test_revision': t.get('revision'),
-                    'status': 'provvisorio' if key == 'threshold_w' and source.startswith('stimata') else 'dichiarato',
+                    'status': 'provvisorio'
+                    if key in estimated or (key == 'threshold_w' and source.startswith('stimata'))
+                    else 'dichiarato',
                     'signal_reliable': not interrupted,
                 }
             )

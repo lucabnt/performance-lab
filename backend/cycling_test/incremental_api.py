@@ -101,7 +101,7 @@ def install(app, store, require, download):
         protocol = require(data.protocol_id, "protocol")
         if protocol.get("organization_id") and protocol["organization_id"] != athlete["organization_id"]:
             raise ValueError("Protocollo esterno alla società.")
-        if protocol.get('test_type') in ('custom', 'sprint', 'wingate15', 'wingate30'):
+        if protocol.get('test_type') in ('custom', 'efforts', 'sprint', 'wingate15', 'wingate30'):
             raise ValueError('Usare il modulo della famiglia di test selezionata.')
         if not protocol['definition']['segments']:
             raise ValueError(

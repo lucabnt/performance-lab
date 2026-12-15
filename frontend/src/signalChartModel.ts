@@ -126,6 +126,31 @@ export function buildSignalChart(
       line: {width: 0},
       layer: 'below'
     });
+  // TEST-PROVE-01: analysed windows of an effort test, numbered in order.
+  (settings.effort_windows || []).forEach((r: SignalRow, i: number) => {
+    layout.shapes.push({
+      type: 'rect',
+      xref: 'x',
+      yref: 'paper',
+      x0: r.start_s / 60,
+      x1: r.end_s / 60,
+      y0: 0,
+      y1: 1,
+      fillcolor: 'rgba(36,135,119,.16)',
+      line: {width: 0},
+      layer: 'below'
+    });
+    (layout.annotations ||= []).push({
+      x: r.start_s / 60,
+      y: 1,
+      xref: 'x',
+      yref: 'paper',
+      text: String(i + 1),
+      showarrow: false,
+      xanchor: 'left',
+      yanchor: 'top'
+    });
+  });
   for (const r of settings.excluded_intervals || [])
     layout.shapes.push({
       type: 'rect',

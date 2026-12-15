@@ -24,6 +24,7 @@ Ogni specifica indica fonti, formule, dominio di validità e limiti. Una stima n
 - [Metodi dell'incrementale](METODI_INCREMENTALE.md)
 - [Sprint e Wingate](TEST_ANAEROBICI.md)
 - [Crescita e maturazione](MATURAZIONE.md)
+- [Test aerobici a prove (2 × 8 minuti)](PROPOSTA_TEST_2X8.md): proposta e criteri; fase 1 implementata nei sorgenti, uso in [Protocolli](PROTOCOLLI_E_CAMPI_CUSTOM.md#test-aerobici-a-prove-test-prove-01)
 
 ## Sviluppare
 

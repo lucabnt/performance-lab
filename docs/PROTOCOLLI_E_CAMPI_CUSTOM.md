@@ -8,6 +8,22 @@
 
 Per gli anaerobici: riepilogo di durata/carico/finestre, scelta della sessione FIT, trattamento esplicito dei duplicati, click sul grafico per impostare l’inizio, zoom sullo sforzo e intervalli esclusi con motivo. La durata deriva dal protocollo. Inserimenti manuali e calcoli da file restano distinti; revisione con motivo e controllo della concorrenza. La nuova prova richiede atleta/protocollo attivi; una correzione può conservare i riferimenti archiviati del record originale.
 
+## Test aerobici a prove (TEST-PROVE-01)
+
+Famiglia **Aerobico a prove** per test da campo o su rullo fatti di prove di durata fissa, per esempio 2 × 8 minuti, 20 o 30 minuti. In **Protocolli → Crea protocollo** si definiscono:
+
+- **Fasi**, come gli step dell'incrementale: riscaldamento, prova, recupero, defaticamento, con durata in secondi. I watt sono facoltativi (vuoti per una prova massimale). Per una prova si può analizzare solo la parte finale, per esempio gli ultimi 1200 s di una prova di 30 minuti.
+- **Calcolo dei riferimenti**, fino a tre righe (FTP, soglia, FTHR). Per ognuna si scelgono le prove usate, come combinarle (media, valore più alto, una sola prova), il coefficiente (0,5–1,2) e l'arrotondamento (all'intero con 0,5 per eccesso, ai 5 inferiori, nessuno). FTP e soglia usano la potenza media, la FTHR la FC media: le combinazioni incoerenti sono rifiutate. L'editor scrive la regola in una frase e la prova con valori d'esempio modificabili; un campo facoltativo indica la fonte del metodo.
+- **Zone del protocollo**, facoltative: senza, si usa lo schema predefinito della società alla data del test.
+
+Il codice non contiene metodi specifici: un 2 × 8 «0,90 × media delle due potenze» e la variante «0,90 × prova migliore» sono due configurazioni, quindi due versioni o protocolli distinti che storici e confronti non uniscono.
+
+Nel test si inseriscono a mano potenza media, FC media ed eventualmente FC massima di ogni prova, oppure si carica un FIT/CSV. Con il tracciato la **durata delle finestre viene sempre dal protocollo**; Fuorigiri propone l'inizio di ogni prova (un inizio di lap con media entro 5 W dalla migliore, altrimenti la finestra con la potenza media più alta) e l'operatore lo conferma o lo sposta sul grafico. Le medie sono calcolate da Fuorigiri, non riprese dal software del rullo; una prova con copertura sotto il 95 % su un canale resta fuori dal calcolo di quel canale. La FC massima è la più alta mantenuta per 5 s dentro le prove, mai la FC media.
+
+FTP, soglia e FTHR calcolate sono **stime provvisorie** del metodo del protocollo: nei riferimenti dell'atleta compaiono con stato «provvisorio». Non c'è MAP. Le zone salvate con il test usano lo schema del protocollo o della società; quelle del protocollo non vengono sostituite da un periodo della società applicato al passato.
+
+Limiti della prima versione: tempo in zona solo sull'intera sessione (non per prova); nessuna importazione CSV dei test a prove; l'export CSV aerobico non li include (restano nell'export esteso dell'archivio); i client 0.10 e 0.11 precedenti non conoscono questa famiglia.
+
 ## Codice del protocollo
 
 Il campo **Codice** è visibile e modificabile per Incrementale aerobico (anche import ERG), Sprint breve, Wingate 15/30 s e Personalizzato. Alla creazione propone rispettivamente `incremental`, `sprint`, `wingate15`, `wingate30` o `custom`; sostituirlo con la sigla operativa, per esempio `ANA-15-070`. Nelle nuove versioni viene proposto il codice salvato. Per incrementali e personalizzati la revisione conserva lo stesso codice, come già richiesto dal contratto di versionamento.

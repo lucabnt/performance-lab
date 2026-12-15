@@ -110,6 +110,10 @@ def comparison_key(test):
 
     if is_anaerobic(test):
         return signature(test)
+    if test.get('test_type') == 'efforts':
+        from .efforts import signature as efforts_signature
+
+        return efforts_signature(test)
     a = test.get('analysis', {})
     if test.get('test_type') == 'custom':
         return 'custom:' + encoded(

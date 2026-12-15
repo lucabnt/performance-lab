@@ -61,6 +61,17 @@ def metric_applicable(record, metric):
         )
     if record.get('test_type') == 'custom':
         return metric in ('weight_kg', 'height_cm')
+    if record.get('test_type') == 'efforts':
+        return metric in (
+            'weight_kg',
+            'height_cm',
+            'fc_max_test_bpm',
+            'ftp_w',
+            'ftp_wkg',
+            'threshold_w',
+            'threshold_wkg',
+            'fthr_bpm',
+        )
     from .anaerobic import is_anaerobic
 
     return metric in ('weight_kg', 'height_cm', 'fc_max_test_bpm', 'work_kj') or is_anaerobic(record) == (

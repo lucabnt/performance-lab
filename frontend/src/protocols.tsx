@@ -1,13 +1,18 @@
-import {tr, trBackend} from './i18n';
+import {tr, trBackend, language} from './i18n';
 import {FormActions} from '@cycling-suite/ui';
 import {useState} from 'react';
 import {ProtocolEditor} from './features';
 import {anaerobicTypes} from './anaerobic';
 import {FieldSchemaEditor, FieldValues, CustomValuesDisplay} from './customFields';
 import {TraceImporter} from './analysis';
+import {EffortProtocol} from './efforts';
 type Row = Record<string, any>;
 export const protocolType = (p: Row) =>
-  tr(p.test_type === 'custom' ? 'Personalizzato' : anaerobicTypes[p.test_type] || 'Incrementale');
+  p.test_type === 'efforts'
+    ? language === 'en'
+      ? 'Aerobic efforts'
+      : 'Aerobico a prove'
+    : tr(p.test_type === 'custom' ? 'Personalizzato' : anaerobicTypes[p.test_type] || 'Incrementale');
 export function ProtocolDesigner({
   org,
   original,
@@ -29,6 +34,11 @@ export function ProtocolDesigner({
         {tr('Famiglia di test')}
         <select disabled={!!original} value={kind} onChange={e => setKind(e.target.value)}>
           <option value="incremental">{tr('Incrementale aerobico')}</option>
+          <option value="efforts">
+            {language === 'en'
+              ? 'Aerobic test with efforts (e.g. 2 × 8 minutes) · calculation defined here'
+              : 'Aerobico a prove (per esempio 2 × 8 minuti) · calcolo definito qui'}
+          </option>
           {Object.entries(anaerobicTypes).map(([k, v]) => (
             <option key={k} value={k}>
               {tr(String(v))}
@@ -39,6 +49,8 @@ export function ProtocolDesigner({
       </label>
       {kind === 'incremental' ? (
         <ProtocolEditor key={kind} original={original} {...{org, api, run, done}} />
+      ) : kind === 'efforts' ? (
+        <EffortProtocol key={kind} original={original} {...{org, api, run, done}} />
       ) : (
         <SpecialProtocol key={kind} kind={kind} original={original} {...{org, api, run, done}} />
       )}
@@ -265,13 +277,19 @@ export function NewTestChoice({
           {p && (
             <p>
               {protocolType(p)}
-              {p.test_type === 'custom'
-                ? ' · ' + tr('osservazioni e campi definiti dall’operatore, senza formule automatiche.')
-                : p.anaerobic_spec
-                  ? ' · ' + tr('durata') + ' ' + p.anaerobic_spec.duration_s + ' s.'
-                  : !p.definition.segments.length
-                    ? ' · ' + tr('solo scheda, inserimento manuale.')
-                    : ''}
+              {p.test_type === 'efforts'
+                ? ' · ' +
+                  p.efforts_spec.efforts.length +
+                  (language === 'en'
+                    ? ' efforts, manual averages or FIT trace.'
+                    : ' prove, medie a mano o tracciato FIT.')
+                : p.test_type === 'custom'
+                  ? ' · ' + tr('osservazioni e campi definiti dall’operatore, senza formule automatiche.')
+                  : p.anaerobic_spec
+                    ? ' · ' + tr('durata') + ' ' + p.anaerobic_spec.duration_s + ' s.'
+                    : !p.definition.segments.length
+                      ? ' · ' + tr('solo scheda, inserimento manuale.')
+                      : ''}
             </p>
           )}
           <div className="actions">

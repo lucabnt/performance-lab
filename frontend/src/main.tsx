@@ -42,6 +42,7 @@ import {DataTable, Field, RecordCards, CollapsibleFilters, FormActions, LoadingS
 import {ProtocolDesigner, NewTestChoice, CustomTestEditor, protocolType} from './protocols';
 import {TestExtensions, CustomValuesDisplay} from './customFields';
 import {AnaerobicEditor, AnaerobicResults, anaerobicTypes, anaerobicMetrics} from './anaerobic';
+import {EffortTestEditor, EffortResults, describeCalculation} from './efforts';
 import './mobile';
 import {metricLabel} from './metrics';
 import {tr, language, setLanguage, trBackend} from './i18n';
@@ -373,6 +374,7 @@ function App() {
       (p.status || 'active') === 'active' &&
       !anaerobicTypes[p.test_type] &&
       p.test_type !== 'custom' &&
+      p.test_type !== 'efforts' &&
       (!p.organization_id || p.organization_id === org)
   );
   const catalogProtocols = state.protocol.filter(
@@ -484,6 +486,7 @@ function App() {
     setTestProtocol(p);
     setEntryMode(mode);
     if (p.test_type === 'custom') open('custom-test');
+    else if (p.test_type === 'efforts') open('efforts-test');
     else if (anaerobicTypes[p.test_type]) open('anaerobic-test');
     else {
       startIncremental(p.id);
@@ -681,7 +684,7 @@ function App() {
   const editingRecord =
     modal === 'measurement'
       ? editMeasurement
-      : editTest && ['test', 'historical-test', 'anaerobic-test', 'custom-test'].includes(modal)
+      : editTest && ['test', 'historical-test', 'anaerobic-test', 'custom-test', 'efforts-test'].includes(modal)
         ? editTest
         : undefined;
   const restoreRecord = (record: Row) =>
@@ -1529,6 +1532,7 @@ function App() {
                     <select value={protocolKind} onChange={e => setProtocolKind(e.target.value)}>
                       <option value="">{tr('Tutte')}</option>
                       <option value="incremental">{tr('Incrementale aerobico')}</option>
+                      <option value="efforts">{language === 'en' ? 'Aerobic efforts' : 'Aerobico a prove'}</option>
                       {Object.entries(anaerobicTypes).map(([k, v]) => (
                         <option key={k} value={k}>
                           {tr(String(v))}
@@ -1566,15 +1570,21 @@ function App() {
                     </p>
                     {!p.definition.points.length ? (
                       <p className="hint">
-                        {p.test_type === 'custom'
-                          ? tr('Protocollo personalizzato: campi dichiarati, nessuna formula automatica.')
-                          : anaerobicTypes[p.test_type]
-                            ? tr('Prova all-out di') +
-                              ' ' +
-                              p.anaerobic_spec.duration_s +
-                              ' s. ' +
-                              tr('Carico e finestre nella definizione.')
-                            : tr('Protocollo d’archivio senza step. Utilizzabile con risultati manuali.')}
+                        {p.test_type === 'efforts'
+                          ? p.efforts_spec.calculations.length
+                            ? p.efforts_spec.calculations.map(describeCalculation).join(' · ')
+                            : language === 'en'
+                              ? 'Efforts without a reference calculation.'
+                              : 'Prove senza calcolo dei riferimenti.'
+                          : p.test_type === 'custom'
+                            ? tr('Protocollo personalizzato: campi dichiarati, nessuna formula automatica.')
+                            : anaerobicTypes[p.test_type]
+                              ? tr('Prova all-out di') +
+                                ' ' +
+                                p.anaerobic_spec.duration_s +
+                                ' s. ' +
+                                tr('Carico e finestre nella definizione.')
+                              : tr('Protocollo d’archivio senza step. Utilizzabile con risultati manuali.')}
                       </p>
                     ) : (
                       <Plot
@@ -1593,7 +1603,12 @@ function App() {
                       />
                     )}
                     <div className="protocol-meta">
-                      {p.anaerobic_spec ? (
+                      {p.efforts_spec ? (
+                        <span>
+                          {p.efforts_spec.efforts.length} {language === 'en' ? 'efforts' : 'prove'} ·{' '}
+                          {n(p.definition.duration_s / 60)} {tr('min previsti')}
+                        </span>
+                      ) : p.anaerobic_spec ? (
                         <span>
                           {n(p.anaerobic_spec.duration_s)} {tr('s · durata dello sforzo')}
                         </span>
@@ -1891,14 +1906,18 @@ function App() {
                 ? tr('Aggiungi atleti')
                 : modal === 'membership'
                   ? tr('Aggiungi a un gruppo')
-                  : editTest && ['test', 'historical-test', 'anaerobic-test', 'custom-test'].includes(modal)
+                  : editTest &&
+                      ['test', 'historical-test', 'anaerobic-test', 'custom-test', 'efforts-test'].includes(modal)
                     ? tr('Correggi test')
                     : tr('Modifica archivio')
           }
           editor={modal !== 'test-choice' && modal !== 'societies'}
           onClose={() => {
             setModal('');
-            if (editTest && ['test', 'historical-test', 'anaerobic-test', 'custom-test'].includes(modal))
+            if (
+              editTest &&
+              ['test', 'historical-test', 'anaerobic-test', 'custom-test', 'efforts-test'].includes(modal)
+            )
               setActiveTest(editTest);
           }}
         >
@@ -1963,6 +1982,19 @@ function App() {
           )}
           {modal === 'custom-test' && testProtocol && (
             <CustomTestEditor
+              original={editTest || undefined}
+              {...{org, state, api, run, Plot, selected}}
+              protocol={testProtocol}
+              mode={entryMode}
+              done={async (r: Row) => {
+                setModal('');
+                setActiveTest(r);
+                await refresh();
+              }}
+            />
+          )}
+          {modal === 'efforts-test' && testProtocol && (
+            <EffortTestEditor
               original={editTest || undefined}
               {...{org, state, api, run, Plot, selected}}
               protocol={testProtocol}
@@ -2590,6 +2622,9 @@ function App() {
                 if (t.test_type === 'custom') {
                   setActiveTest(null);
                   open('custom-test');
+                } else if (t.test_type === 'efforts') {
+                  setActiveTest(null);
+                  open('efforts-test');
                 } else if (anaerobicTypes[t.test_type]) {
                   setActiveTest(null);
                   open('anaerobic-test');
@@ -2611,6 +2646,11 @@ function App() {
           )}
           {activeTest.test_type === 'custom' ? (
             <p>{trBackend(activeTest.analysis.method)}</p>
+          ) : activeTest.test_type === 'efforts' ? (
+            <>
+              <EffortResults analysis={activeTest.analysis} />
+              <TestZones test={activeTest} api={api} run={run} />
+            </>
           ) : anaerobicTypes[activeTest.test_type] ? (
             <AnaerobicResults analysis={activeTest.analysis} Plot={Plot} />
           ) : (
@@ -2678,9 +2718,11 @@ function App() {
             keys={
               activeTest.test_type === 'custom'
                 ? ['protocol', 'FC', 'Wkg']
-                : anaerobicTypes[activeTest.test_type]
-                  ? ['anaerobic', 'FC', 'Wkg', 'protocol']
-                  : ['MAP', 'FTHR', 'FC', 'FTP', 'RPE', 'mmol', 'HRR', 'Wkg', 'quality', 'VO2', 'Dmax']
+                : activeTest.test_type === 'efforts'
+                  ? ['FTP', 'FTHR', 'FC', 'Wkg', 'protocol']
+                  : anaerobicTypes[activeTest.test_type]
+                    ? ['anaerobic', 'FC', 'Wkg', 'protocol']
+                    : ['MAP', 'FTHR', 'FC', 'FTP', 'RPE', 'mmol', 'HRR', 'Wkg', 'quality', 'VO2', 'Dmax']
             }
           />
         </Dialog>
@@ -2816,9 +2858,11 @@ function TestList({
                     value:
                       t.test_type === 'custom'
                         ? tr('Osservazioni personalizzate')
-                        : anaerobicTypes[t.test_type]
-                          ? tr('Picco') + ' ' + n(t.analysis.peak_w, ' W')
-                          : 'MAP ' + n(t.analysis.map_w, ' W')
+                        : t.test_type === 'efforts'
+                          ? 'FTP ' + n(t.analysis.ftp_w, ' W')
+                          : anaerobicTypes[t.test_type]
+                            ? tr('Picco') + ' ' + n(t.analysis.peak_w, ' W')
+                            : 'MAP ' + n(t.analysis.map_w, ' W')
                   }
                 ]
               };
@@ -2866,9 +2910,11 @@ function TestList({
                     <td>
                       {t.test_type === 'custom'
                         ? tr('Osservazioni personalizzate')
-                        : anaerobicTypes[t.test_type]
-                          ? tr('Picco') + ' ' + n(t.analysis.peak_w, ' W')
-                          : 'MAP ' + n(t.analysis.map_w, ' W')}
+                        : t.test_type === 'efforts'
+                          ? 'FTP ' + n(t.analysis.ftp_w, ' W')
+                          : anaerobicTypes[t.test_type]
+                            ? tr('Picco') + ' ' + n(t.analysis.peak_w, ' W')
+                            : 'MAP ' + n(t.analysis.map_w, ' W')}
                     </td>
                     <td>
                       <button onClick={() => open(t.id)}>

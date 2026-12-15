@@ -1,5 +1,11 @@
 # Changelog
 
+## 14 dicembre 2026 — test aerobici a prove (TEST-PROVE-01, sorgenti)
+
+- Nuova famiglia **Aerobico a prove** ([proposta](docs/PROPOSTA_TEST_2X8.md), [guida](docs/PROTOCOLLI_E_CAMPI_CUSTOM.md#test-aerobici-a-prove-test-prove-01)): fasi di durata fissa come gli step, calcolo di FTP, soglia e FTHR composto nell'editor del protocollo (prove, media o valore più alto, coefficiente, arrotondamento) con frase descrittiva ed esempio calcolato, zone facoltative del protocollo. Primo caso il 2 × 8 minuti (TEST-2X8-01).
+- Test da medie inserite a mano o da FIT/CSV: Fuorigiri propone l'inizio delle prove (lap o potenza migliore), la durata viene dal protocollo, l'operatore conferma o sposta le finestre sul grafico. Copertura minima 95 % per prova e canale. Risultati salvati come stime provvisorie con snapshot del protocollo; zone e tempo in zona, storici, report del test (Markdown e PDF) e riepilogo nel report d'archivio.
+- Nessun tipo di record nuovo; i client precedenti non conoscono la famiglia. Non ancora inclusi: import CSV dei test a prove, export CSV aerobico, tempo in zona per prova, prova su Android.
+
 ## 6 dicembre 2026 — APK 0.11.0 firmato e cartella di release
 
 - APK release firmato dal titolare con la chiave della 0.10.0-alpha.1 e cartella di release `dist/release/Fuorigiri-0.11.0-rc-20261205-01/` con cinque allegati, checksum e note. Non pubblicata, nessun tag. [Prove](docs/VERIFICA.md).

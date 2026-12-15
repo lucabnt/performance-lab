@@ -71,6 +71,20 @@ def rows(test):
     source = a['protocol_snapshot']['spec'].get('method_source')
     if source:
         summary.append(('Fonte del metodo', source))
+    origins = a.get('zone_sources') or {}
+    if origins:
+        summary.append(
+            (
+                'Zone',
+                '; '.join(
+                    ('FC' if c == 'hr' else 'potenza')
+                    + ': schema '
+                    + ('del protocollo' if origins[c] == 'protocol' else 'della società')
+                    for c in ('hr', 'power')
+                    if c in origins
+                ),
+            )
+        )
     zones = []
     for scheme in a.get('zones', []):
         label = (

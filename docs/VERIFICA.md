@@ -1,5 +1,11 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 15 dicembre 2026 — test a prove: FTHR da FC massima e zone per canale (sorgenti)
+
+- **Test automatici:** nuovo test in `tests/test_efforts.py` (6 in tutto): frase «FTHR = 0,9 × valore più alto della FC massima delle prove 1 e 2», manuale 186/190 bpm → FTHR 171, senza FC massima nessuna FTHR, tracciato CSV → FTHR 155 (0,9 × 172), FTP con FC massima rifiutata, zone FC del protocollo e watt della società (`zone_source = mixed`, avviso sul Watt Soglia), lettura delle zone dal test e report MD/PDF. Suite Python completa: 392 superati, 1 saltato. `ruff` F/E9 e `npm run build` superati.
+- **GUI** sull'archivio `.local/qa-prove-20261214-01`: la versione 1 del 2 × 8 si apre con zone del protocollo su entrambi i canali; nuova versione 2 dall'editor con FTHR da FC massima, valore più alto, coefficiente 0,9 (frase ed esempio 180 → 162 bpm) e zone watt della società (editor delle zone solo per la FC, nota sul Watt Soglia). Test manuale con la versione 2: FTP 221, FTHR 171, zone FC del protocollo, zone watt della società senza riferimento con avviso; PDF con la riga «Zone: FC schema del protocollo; potenza schema della società» (testo estratto).
+- Non provato: interfaccia in inglese di queste scelte, Android, sync/backup.
+
 ## 14–15 dicembre 2026 — test aerobici a prove (TEST-PROVE-01, sorgenti)
 
 - **Test automatici:** `tests/test_efforts.py` (5 test) con i vettori della proposta calcolati a mano: medie manuali, W/kg, limiti delle zone, prova mancante, «valore più alto», calcolo FTP da FC rifiutato, versioni non unite nei confronti, revisione, report MD/PDF, storico, rotta dei test manuali rifiutata, tracciato CSV con finestre proposte, finestra spostata di 60 s, 30 s senza potenza (copertura 93,75 %, nessuna FTP), lap che dividono le prove, zone watt della società su Watt Soglia non calcolate dalla FTP. Superati, insieme a `test_anaerobic`, `test_archive_report_layout`, `test_custom_protocols`, `test_features`, `test_fuorigiri`, `test_saved_reports`, `test_training_zones`, `test_zone_policy` (80 test). Suite Python completa: 391 superati, 1 saltato. `ruff` F/E9, `npm run build` e `test:signals` superati.

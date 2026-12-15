@@ -22,11 +22,13 @@ from .custom_fields import FieldDefinition, protocol_metadata, attach
 
 TEST_TYPE = 'efforts'
 ENGINE = 'efforts-1'
-RESULTS = {'ftp_w': 'power', 'threshold_w': 'power', 'fthr_bpm': 'hr'}
+RESULTS = {'ftp_w': ('power',), 'threshold_w': ('power',), 'fthr_bpm': ('hr', 'hr_max')}
 RESULT_NAMES = {'ftp_w': 'FTP', 'threshold_w': 'Soglia', 'fthr_bpm': 'FTHR'}
 REFERENCE_NAMES = {**RESULT_NAMES, 'threshold_w': 'Watt Soglia'}
-QUANTITY_NAMES = {'power': 'potenza media', 'hr': 'FC media'}
-UNITS = {'power': 'W', 'hr': 'bpm'}
+QUANTITY_NAMES = {'power': 'potenza media', 'hr': 'FC media', 'hr_max': 'FC massima'}
+QUANTITY_FIELDS = {'power': 'power_w', 'hr': 'hr_bpm', 'hr_max': 'hr_max_bpm'}
+UNITS = {'power': 'W', 'hr': 'bpm', 'hr_max': 'bpm'}
+CHANNELS = ('hr', 'power')
 COVERAGE_MIN = 0.95
 MAX_GAP_S = 5.0
 SPREAD_WARNING = 0.05
@@ -52,7 +54,7 @@ class Phase(Model):
 
 class Calculation(Model):
     result: Literal['ftp_w', 'threshold_w', 'fthr_bpm']
-    quantity: Literal['power', 'hr']
+    quantity: Literal['power', 'hr', 'hr_max']
     efforts: list[int] = Field(min_length=1, max_length=20)
     combine: Literal['mean', 'max', 'single'] = 'mean'
     coefficient: float = Field(default=1, ge=0.5, le=1.2)
@@ -60,10 +62,10 @@ class Calculation(Model):
 
     @model_validator(mode='after')
     def coherent(self):
-        if RESULTS[self.result] != self.quantity:
+        if self.quantity not in RESULTS[self.result]:
+            allowed = ' o la '.join(QUANTITY_NAMES[q] for q in RESULTS[self.result])
             raise ValueError(
-                f'{RESULT_NAMES[self.result]} richiede la {QUANTITY_NAMES[RESULTS[self.result]]}, non la '
-                f'{QUANTITY_NAMES[self.quantity]}.'
+                f'{RESULT_NAMES[self.result]} richiede la {allowed}, non la {QUANTITY_NAMES[self.quantity]}.'
             )
         if len(set(self.efforts)) != len(self.efforts):
             raise ValueError('Prove ripetute nel calcolo.')
@@ -159,9 +161,15 @@ def round_value(value, rounding):
 
 def compute(calculation, efforts):
     """Apply one declared calculation; any missing chosen effort leaves the result absent."""
-    field = 'power_w' if calculation['quantity'] == 'power' else 'hr_bpm'
+    field = QUANTITY_FIELDS[calculation['quantity']]
     chosen = [efforts[n - 1] for n in calculation['efforts']]
     values = [e.get(field) for e in chosen]
+    if calculation['quantity'] == 'hr_max':
+        # The maximum of a trace needs the same HR coverage as the mean.
+        values = [
+            None if e.get('hr_coverage') is not None and e['hr_coverage'] < COVERAGE_MIN else v
+            for e, v in zip(chosen, values)
+        ]
     missing = [e['number'] for e, v in zip(chosen, values) if v is None]
     entry = {
         'result': calculation['result'],
@@ -329,12 +337,26 @@ def manual_efforts(spec, rows):
 
 
 def zone_schemes(spec, organization, on):
-    if spec.get('zone_schemes'):
-        return deepcopy(spec['zone_schemes']), 'protocol'
+    """Per channel: the protocol scheme when the protocol defines one, otherwise the society scheme.
+
+    Protocol schemes apply only to the tests of that protocol: they never change
+    the society schemes or the zones of the athlete profile.
+    """
     from .zone_policy import effective, scheme_body
 
-    _, schemes = effective(organization, on)
-    return [scheme_body(schemes['hr']), scheme_body(schemes['power'])], 'society'
+    own = {s['channel']: s for s in spec.get('zone_schemes') or []}
+    society = None
+    out, origins = [], {}
+    for channel in CHANNELS:
+        if channel in own:
+            out.append(deepcopy(own[channel]))
+            origins[channel] = 'protocol'
+        else:
+            if society is None:
+                _, society = effective(organization, on)
+            out.append(scheme_body(society[channel]))
+            origins[channel] = 'society'
+    return out, origins
 
 
 def analyze(spec, efforts, settings, samples, organization, on, source):
@@ -393,11 +415,12 @@ def analyze(spec, efforts, settings, samples, organization, on, source):
                 )
     if source == 'manual':
         a['warnings'].append('Valori dichiarati: medie inserite manualmente, finestre non verificabili sul tracciato.')
-    schemes, origin = zone_schemes(spec, organization, on)
+    schemes, origins = zone_schemes(spec, organization, on)
     start = samples[0]['t'] if samples else 0
     stop = samples[-1]['t'] if samples else 0
     a['zones'] = [calculate(deepcopy(s), a.get(s['reference']), samples, start, stop) for s in schemes]
-    a['zone_source'] = origin
+    a['zone_sources'] = origins
+    a['zone_source'] = origins['hr'] if origins['hr'] == origins['power'] else 'mixed'
     calculated = {r['result'] for r in references}
     for s in schemes:
         # FTP and threshold power are different references: never swap one for the other.
@@ -405,7 +428,7 @@ def analyze(spec, efforts, settings, samples, organization, on, source):
             name = REFERENCE_NAMES.get(s['reference'], s['reference'])
             a['warnings'].append(
                 f"Zone {'FC' if s['channel'] == 'hr' else 'watt'} non calcolate: lo schema "
-                f"{'del protocollo' if origin == 'protocol' else 'della società'} usa il riferimento "
+                f"{'del protocollo' if origins[s['channel']] == 'protocol' else 'della società'} usa il riferimento "
                 f'{name}, che questo protocollo non calcola.'
             )
     return a

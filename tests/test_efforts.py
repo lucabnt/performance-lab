@@ -128,6 +128,7 @@ def test_protocol_choices_versions_and_other_routes(lab):
     first = protocol()
     for bad in (
         {**FTP, 'quantity': 'hr'},
+        {**FTP, 'quantity': 'hr_max'},
         {**FTP, 'efforts': [1, 3]},
         {**FTP, 'combine': 'single'},
     ):
@@ -264,3 +265,48 @@ def test_laps_suggest_starts_but_never_durations():
     assert [(e['start_s'], e['source']) for e in proposal['efforts']] == [(300, 'lap'), (1380, 'lap')]
     efforts = measure(samples, spec, [300, 1380])
     assert [(e['end_s'] - e['start_s'], e['power_w']) for e in efforts] == [(480, 250), (480, 240)]
+
+
+FTHR_MAX = {
+    'result': 'fthr_bpm',
+    'quantity': 'hr_max',
+    'efforts': [1, 2],
+    'combine': 'max',
+    'coefficient': 0.9,
+    'rounding': 'int',
+}
+
+
+def test_fthr_from_maximum_hr_and_zones_chosen_per_channel(lab):
+    c, post, org, athlete, protocol = lab
+    assert describe(FTHR_MAX) == (
+        'FTHR = 0,9 × valore più alto della FC massima delle prove 1 e 2, arrotondata all’intero'
+    )
+    # HR zones from the protocol, power zones from the society scheme.
+    p = protocol(calculations=(FTP, FTHR_MAX), zone_schemes=[SCHEMES[1]])
+    rows = [{'power_w': 250, 'hr_bpm': 172, 'hr_max_bpm': 186}, {'power_w': 240, 'hr_bpm': 176, 'hr_max_bpm': 190}]
+    a = manual(post, athlete, p, rows)['analysis']
+    assert (a['ftp_w'], a['fthr_bpm']) == (221, 171)
+    assert a['zone_sources'] == {'hr': 'protocol', 'power': 'society'} and a['zone_source'] == 'mixed'
+    hr = next(z for z in a['zones'] if z['scheme']['channel'] == 'hr')
+    assert hr['scheme']['name'] == 'Sei zone hr' and hr['zones']
+    assert any(w.startswith('Zone watt non calcolate: lo schema della società') for w in a['warnings'])
+    without = manual(post, athlete, p, [{'power_w': 250, 'hr_bpm': 172}, {'power_w': 240, 'hr_bpm': 176}])
+    assert without['analysis']['fthr_bpm'] is None
+    trace = c.post('/api/v1/traces', files={'file': ('prova.csv', trace_csv(), 'text/csv')}).json()['hash']
+    traced = post(
+        'efforts/tests',
+        {
+            'athlete_id': athlete['id'],
+            'protocol_id': p['id'],
+            'date': '2026-12-12',
+            'trace_hash': trace,
+            'settings': {'windows': [300, 1380]},
+        },
+    )
+    assert traced['analysis']['fthr_bpm'] == 155  # 0.9 × 172
+    read = c.get(f"/api/v1/tests/{traced['id']}/zones").json()['zones']
+    hr = next(z for z in read if z['scheme']['channel'] == 'hr')
+    assert hr['definition_source'] == 'saved_test' and hr['scheme']['name'] == 'Sei zone hr'
+    for fmt in ('md', 'pdf'):
+        assert c.get(f"/api/v1/tests/{traced['id']}/report/{fmt}").status_code == 200

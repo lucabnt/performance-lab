@@ -1,5 +1,10 @@
 # Changelog
 
+## 15 dicembre 2026 — test a prove: FTHR da FC massima e zone per canale (sorgenti)
+
+- Nel calcolo dei riferimenti la FTHR si può ricavare anche dalla **FC massima delle prove** (mantenuta 5 s con il tracciato, dichiarata a mano), con coefficiente, combinazione e arrotondamento come gli altri calcoli.
+- Nel protocollo le zone si scelgono **per canale**: schema della società o zone del protocollo, valide solo per i test di quel protocollo. Il test registra la scelta (`zone_sources`); dettaglio, report e avvisi indicano lo schema usato per ogni canale.
+
 ## 14 dicembre 2026 — test aerobici a prove (TEST-PROVE-01, sorgenti)
 
 - Nuova famiglia **Aerobico a prove** ([proposta](docs/PROPOSTA_TEST_2X8.md), [guida](docs/PROTOCOLLI_E_CAMPI_CUSTOM.md#test-aerobici-a-prove-test-prove-01)): fasi di durata fissa come gli step, calcolo di FTP, soglia e FTHR composto nell'editor del protocollo (prove, media o valore più alto, coefficiente, arrotondamento) con frase descrittiva ed esempio calcolato, zone facoltative del protocollo. Primo caso il 2 × 8 minuti (TEST-2X8-01).

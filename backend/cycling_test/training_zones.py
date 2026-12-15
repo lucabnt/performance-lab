@@ -77,7 +77,9 @@ def for_test(test, organization=None):
     result = []
     for channel in CHANNELS:
         policy = scheme_body(society[channel])
-        protocol_zones = test.get('analysis', {}).get('zone_source') == 'protocol'
+        analysis = test.get('analysis', {})
+        sources = analysis.get('zone_sources') or {}
+        protocol_zones = sources.get(channel, analysis.get('zone_source')) == 'protocol'
         if channel in saved and (
             period.get('builtin') or traced or protocol_zones or same_scheme(saved[channel]['scheme'], policy)
         ):

@@ -12,16 +12,19 @@ type Row = Record<string, any>;
 
 /** TEST-PROVE-01: aerobic tests made of fixed-duration efforts, with the calculation declared in the protocol. */
 const L = (it: string, en: string) => (language === 'en' ? en : it);
-const RESULTS: Record<string, {quantity: string; name: [string, string]}> = {
-  ftp_w: {quantity: 'power', name: ['FTP', 'FTP']},
-  threshold_w: {quantity: 'power', name: ['Soglia', 'Threshold']},
-  fthr_bpm: {quantity: 'hr', name: ['FTHR', 'FTHR']}
+const RESULTS: Record<string, {quantities: string[]; name: [string, string]}> = {
+  ftp_w: {quantities: ['power'], name: ['FTP', 'FTP']},
+  threshold_w: {quantities: ['power'], name: ['Soglia', 'Threshold']},
+  fthr_bpm: {quantities: ['hr', 'hr_max'], name: ['FTHR', 'FTHR']}
 };
 const QUANTITY: Record<string, [string, string]> = {
   power: ['potenza media', 'mean power'],
-  hr: ['FC media', 'mean HR']
+  hr: ['FC media', 'mean HR'],
+  hr_max: ['FC massima', 'maximum HR']
 };
-const UNIT: Record<string, string> = {power: 'W', hr: 'bpm'};
+const FIELD: Record<string, string> = {power: 'power_w', hr: 'hr_bpm', hr_max: 'hr_max_bpm'};
+const UNIT: Record<string, string> = {power: 'W', hr: 'bpm', hr_max: 'bpm'};
+const CHANNELS = ['hr', 'power'] as const;
 const pick = (pair: [string, string]) => pair[language === 'en' ? 1 : 0];
 const decimal = (v: number) => new Intl.NumberFormat(language, {maximumFractionDigits: 4}).format(v);
 
@@ -49,7 +52,7 @@ export function describeCalculation(c: Row) {
 }
 
 export function calculate(c: Row, efforts: Row[]) {
-  const field = c.quantity === 'power' ? 'power_w' : 'hr_bpm';
+  const field = FIELD[c.quantity];
   const values = c.efforts.map((n: number) => efforts[n - 1]?.[field]);
   if (values.some((v: any) => v == null || v === '' || !Number.isFinite(Number(v)))) return null;
   const numbers = values.map(Number);
@@ -103,27 +106,35 @@ export function EffortProtocol({
   );
   const count = effortCount(phases);
   const [calculations, setCalculations] = useState<Row[]>(spec?.calculations || [blankCalculation(2)]);
-  const [ownZones, setOwnZones] = useState(!!spec?.zone_schemes?.length);
   const [zones, setZones] = useState<Row[]>(spec?.zone_schemes || []);
+  const [zoneChoice, setZoneChoice] = useState<Record<string, string>>(
+    Object.fromEntries(
+      CHANNELS.map(c => [c, (spec?.zone_schemes || []).some((s: Row) => s.channel === c) ? 'protocol' : 'society'])
+    )
+  );
+  const ownZones = zones.filter(z => zoneChoice[z.channel] === 'protocol');
   const [example, setExample] = useState<Row[]>([]);
   const edit = (k: string, v: any) => setDraft(d => ({...d, [k]: v}));
   const editPhase = (i: number, k: string, v: any) => setPhases(s => s.map((r, j) => (j === i ? {...r, [k]: v} : r)));
   const editCalc = (i: number, patch: Row) => setCalculations(s => s.map((r, j) => (j === i ? {...r, ...patch} : r)));
-  const sample = Array.from({length: count}, (_, i) => ({power_w: 200, hr_bpm: 160, ...example[i]}));
+  const sample = Array.from({length: count}, (_, i) => ({power_w: 200, hr_bpm: 160, hr_max_bpm: 180, ...example[i]}));
   const incoherent = calculations.some(c => !c.efforts.length || c.efforts.some((n: number) => n > count));
-  const loadZones = (on: boolean) => {
-    setOwnZones(on);
-    if (on && !zones.length)
+  const chooseZones = (channel: string, choice: string) => {
+    setZoneChoice(z => ({...z, [channel]: choice}));
+    if (choice === 'protocol' && !zones.some(z => z.channel === channel))
       run(async () => {
         const presets: Row[] = await api(`zones/presets?organization_id=${encodeURIComponent(org)}`);
-        setZones(
-          presets.map(s => ({
-            ...s,
-            name: (draft.name || L('Protocollo', 'Protocol')) + ' · ' + (s.channel === 'hr' ? 'FC' : 'W'),
+        const preset = presets.find(s => s.channel === channel);
+        if (!preset) return;
+        setZones(z => [
+          ...z.filter(x => x.channel !== channel),
+          {
+            ...preset,
+            name: (draft.name || L('Protocollo', 'Protocol')) + ' · ' + (channel === 'hr' ? 'FC' : 'W'),
             reference:
-              s.channel === 'hr' ? 'fthr_bpm' : calculations.some(c => c.result === 'ftp_w') ? 'ftp_w' : s.reference
-          }))
-        );
+              channel === 'hr' ? 'fthr_bpm' : calculations.some(c => c.result === 'ftp_w') ? 'ftp_w' : preset.reference
+          }
+        ]);
       });
   };
   return (
@@ -150,7 +161,7 @@ export function EffortProtocol({
                   : Number(p.analysis_last_s)
             })),
             calculations: calculations.map(c => ({...c, coefficient: Number(c.coefficient)})),
-            zone_schemes: ownZones ? zones : [],
+            zone_schemes: ownZones,
             custom_fields: draft.custom_fields,
             custom_values: draft.custom_values
           });
@@ -272,11 +283,25 @@ export function EffortProtocol({
               {L('Risultato', 'Result')}
               <select
                 value={c.result}
-                onChange={e => editCalc(i, {result: e.target.value, quantity: RESULTS[e.target.value].quantity})}
+                onChange={e => editCalc(i, {result: e.target.value, quantity: RESULTS[e.target.value].quantities[0]})}
               >
                 {Object.entries(RESULTS).map(([k, r]) => (
                   <option key={k} value={k} disabled={calculations.some((x, j) => j !== i && x.result === k)}>
-                    {pick(r.name)} · {L('da', 'from')} {pick(QUANTITY[r.quantity])}
+                    {pick(r.name)}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              {L('Calcolata dalla', 'Calculated from')}
+              <select
+                value={c.quantity}
+                disabled={RESULTS[c.result].quantities.length < 2}
+                onChange={e => editCalc(i, {quantity: e.target.value})}
+              >
+                {RESULTS[c.result].quantities.map(q => (
+                  <option key={q} value={q}>
+                    {pick(QUANTITY[q])}
                   </option>
                 ))}
               </select>
@@ -354,7 +379,10 @@ export function EffortProtocol({
           type="button"
           onClick={() => {
             const free = Object.keys(RESULTS).find(k => !calculations.some(c => c.result === k)) || 'ftp_w';
-            setCalculations(s => [...s, {...blankCalculation(count), result: free, quantity: RESULTS[free].quantity}]);
+            setCalculations(s => [
+              ...s,
+              {...blankCalculation(count), result: free, quantity: RESULTS[free].quantities[0]}
+            ]);
           }}
         >
           {L('Aggiungi calcolo', 'Add calculation')}
@@ -366,9 +394,10 @@ export function EffortProtocol({
           <div className="form-grid">
             {sample.map((s, i) => (
               <div key={i} className="form-grid">
-                {(['power_w', 'hr_bpm'] as const).map(k => (
+                {(['power_w', 'hr_bpm', 'hr_max_bpm'] as const).map(k => (
                   <label key={k}>
-                    {L('Prova', 'Effort')} {i + 1} · {k === 'power_w' ? 'W' : 'bpm'}
+                    {L('Prova', 'Effort')} {i + 1} ·{' '}
+                    {k === 'power_w' ? 'W' : k === 'hr_bpm' ? L('FC media', 'mean HR') : L('FC massima', 'maximum HR')}
                     <input
                       type="number"
                       value={s[k] ?? ''}
@@ -409,14 +438,25 @@ export function EffortProtocol({
         {L('Istruzioni per chi esegue il test', 'Instructions for the operator')}
         <textarea value={draft.description} onChange={e => edit('description', e.target.value)} />
       </label>
-      <label className="choice">
-        <input type="checkbox" checked={ownZones} onChange={e => loadZones(e.target.checked)} />
+      <h3>{L('Zone dei test', 'Test zones')}</h3>
+      <p className="hint">
         {L(
-          'Zone proprie del protocollo (altrimenti lo schema predefinito della società)',
-          'Protocol zones (otherwise the society default scheme)'
+          'Per ogni canale scegli quali zone calcolare nei test di questo protocollo. Le zone del protocollo valgono solo per questi test: non cambiano lo schema della società né le zone del profilo atleta.',
+          'For each channel choose which zones the tests of this protocol calculate. Protocol zones apply only to these tests: they change neither the society scheme nor the athlete profile zones.'
         )}
-      </label>
-      {!ownZones &&
+      </p>
+      <div className="form-grid">
+        {CHANNELS.map(channel => (
+          <label key={channel}>
+            {channel === 'hr' ? L('Zone FC', 'HR zones') : L('Zone watt', 'Power zones')}
+            <select value={zoneChoice[channel]} onChange={e => chooseZones(channel, e.target.value)}>
+              <option value="society">{L('Schema della società', 'Society scheme')}</option>
+              <option value="protocol">{L('Zone del protocollo', 'Protocol zones')}</option>
+            </select>
+          </label>
+        ))}
+      </div>
+      {zoneChoice.power === 'society' &&
         calculations.some(c => c.result === 'ftp_w') &&
         !calculations.some(c => c.result === 'threshold_w') && (
           <p className="hint">
@@ -426,8 +466,12 @@ export function EffortProtocol({
             )}
           </p>
         )}
-      {ownZones && !!zones.length && (
-        <ZoneEditor value={zones} onChange={setZones} title={L('Zone del protocollo', 'Protocol zones')} />
+      {!!ownZones.length && (
+        <ZoneEditor
+          value={ownZones}
+          onChange={(next: Row[]) => setZones(z => [...z.filter(x => zoneChoice[x.channel] !== 'protocol'), ...next])}
+          title={L('Zone del protocollo', 'Protocol zones')}
+        />
       )}
       <FieldSchemaEditor
         fields={draft.custom_fields}

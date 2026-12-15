@@ -1,6 +1,6 @@
 # Proposta: test aerobici a prove, primo caso il 2 × 8 minuti (TEST-PROVE-01, da TEST-2X8-01)
 
-14 dicembre 2026. **Fase 1 implementata nei sorgenti il 14 dicembre 2026** (motore `efforts-1`, editor del protocollo, inserimento manuale e da FIT, calcolo e zone). Guida d'uso in [Protocolli](PROTOCOLLI_E_CAMPI_CUSTOM.md#test-aerobici-a-prove-test-prove-01); prove e limiti in [VERIFICA](VERIFICA.md). Restano aperti: tempo in zona per prova, report del test sul dispositivo Android, schermate della galleria e le decisioni 3–6 e 8 qui sotto, che riguardano la configurazione del protocollo della società e non il codice.
+14 dicembre 2026. **Fase 1 implementata nei sorgenti il 14 dicembre 2026** (motore `efforts-1`, editor del protocollo, inserimento manuale e da FIT, calcolo e zone). Guida d'uso in [Protocolli](PROTOCOLLI_E_CAMPI_CUSTOM.md#test-aerobici-a-prove-test-prove-01); prove e limiti in [VERIFICA](VERIFICA.md). Il 15 dicembre 2026 aggiunte FTHR dalla FC massima e scelta delle zone per canale (decisioni 5 e 9). Restano aperti: tempo in zona per prova, report del test sul dispositivo Android, schermate della galleria e le decisioni 3, 4, 6 e 8 qui sotto, che riguardano la configurazione del protocollo della società e non il codice.
 
 ## Problema
 
@@ -55,7 +55,7 @@ Una riga per ogni valore da calcolare, composta da scelte guidate e non da formu
 | Campo | Scelte |
 |---|---|
 | Risultato | FTP, soglia, FTHR (i riferimenti già usati dalle zone) |
-| Grandezza | potenza media, FC media |
+| Grandezza | potenza media; per la FTHR FC media o FC massima delle prove |
 | Prove | caselle Prova 1, Prova 2, … |
 | Come combinarle | media, valore più alto, una sola prova |
 | Coefficiente | numero, per esempio 0,90 |
@@ -67,11 +67,11 @@ Sotto le righe:
 - un **esempio calcolato** con valori di prova modificabili, per controllare la regola prima di salvarla;
 - un campo **fonte del metodo** (per esempio «foglio della società» o un riferimento bibliografico), facoltativo ma mostrato accanto ai risultati.
 
-Una FTP richiede la potenza, una FTHR la FC: le combinazioni incoerenti vengono rifiutate. Il W/kg si calcola sempre dalla FTP e dalla massa del giorno.
+Una FTP richiede la potenza, una FTHR la FC media o la FC massima delle prove (dal 15 dicembre 2026): le combinazioni incoerenti vengono rifiutate. Con il tracciato la FC massima è la più alta mantenuta per 5 s nella prova e richiede la stessa copertura FC del 95 %. Il W/kg si calcola sempre dalla FTP e dalla massa del giorno.
 
 ### 3. Zone
 
-Facoltative: si sceglie uno schema della libreria della società o se ne crea uno con l'editor delle zone già esistente. Senza scelta vale lo schema predefinito della società.
+Per ogni canale (FC e watt) si sceglie **schema della società** o **zone del protocollo**; le zone del protocollo partono dagli schemi della società e si modificano con l'editor delle zone già esistente. Valgono solo per i test di quel protocollo: non cambiano lo schema della società né le zone del profilo atleta (dal 15 dicembre 2026; prima la scelta era unica per entrambi i canali).
 
 ### Versioni
 
@@ -190,7 +190,8 @@ Inoltre: revisioni e permessi come gli altri test, nessun ricalcolo dei test sal
 2. ~~**Metodo**~~ — *deciso il 14 dicembre 2026:* fasi e calcolo si definiscono in Fuorigiri nell'editor del protocollo; nessun metodo specifico nel codice. Metodo, recupero e riscaldamento del 2 × 8 li sceglie la società creando il protocollo.
 3. **Valori dell'esempio calcolato** nell'editor: quelli del 2 × 8 della società (proposta) oppure valori neutri.
 4. **Chi fa il test:** per Esordienti e Allievi la guida della società prevede altre stime di soglia. Decidere se il 2 × 8 è riservato ad altre categorie o affiancato, e quale valore prevale nelle zone automatiche (oggi vale il più recente).
-5. **Zone:** le sei fasce sopra come schema del protocollo (proposta) oppure schema predefinito della società.
+5. ~~**Zone**~~ — *decisa il 15 dicembre 2026:* zone scelte nel protocollo canale per canale; per il 2 × 8 la società userà quelle del protocollo, valide solo per questi test.
+9. ~~**Coefficiente e FTHR**~~ — *decisi il 15 dicembre 2026:* coefficiente definito nel protocollo per ogni calcolo (per il 2 × 8 sarà 0,9); FTHR facoltativa, calcolabile anche dalla FC massima delle prove.
 6. **Copertura minima** per prova: 95 % come nell'incrementale (proposta).
 7. ~~**Medie di riferimento**~~ — *decisa il 14 dicembre 2026:* medie calcolate da Fuorigiri sulle finestre confermate, anche se differiscono di pochi watt dal software del rullo.
 8. **Altri test** da descrivere subito come protocolli della famiglia (per esempio il test di 30 minuti per la FTHR), con il metodo della guida.

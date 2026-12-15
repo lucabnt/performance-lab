@@ -20,6 +20,8 @@ Il codice non contiene metodi specifici: un 2 × 8 «0,90 × media delle due pot
 
 Nel test si inseriscono a mano potenza media, FC media ed eventualmente FC massima di ogni prova, oppure si carica un FIT/CSV. Con il tracciato la **durata delle finestre viene sempre dal protocollo**; Fuorigiri propone l'inizio di ogni prova (un inizio di lap con media entro 5 W dalla migliore, altrimenti la finestra con la potenza media più alta) e l'operatore lo conferma o lo sposta sul grafico. Le medie sono calcolate da Fuorigiri, non riprese dal software del rullo; una prova con copertura sotto il 95 % su un canale resta fuori dal calcolo di quel canale. La FC massima è la più alta mantenuta per 5 s dentro le prove, mai la FC media; usata in un calcolo richiede la stessa copertura FC del 95 %.
 
+**Prima di creare protocolli a prove, aggiornare tutti i dispositivi della società.** Le versioni 0.10 e 0.11 alpha ricevono questi test e li mostrano senza errori, ma come incrementali con FTP e FTHR «dichiarate»; non riescono a correggerli, mentre da «Nuovo test» permettono di registrare sul protocollo a prove un test incrementale manuale con MAP, che non è un test a prove.
+
 FTP, soglia e FTHR calcolate sono **stime provvisorie** del metodo del protocollo: nei riferimenti dell'atleta compaiono con stato «provvisorio». Non c'è MAP. Le zone salvate con il test usano lo schema del protocollo o della società; quelle del protocollo non vengono sostituite da un periodo della società applicato al passato.
 
 Limiti della prima versione: tempo in zona solo sull'intera sessione (non per prova); nessuna importazione CSV dei test a prove; l'export CSV aerobico non li include (restano nell'export esteso dell'archivio); i client 0.10 e 0.11 precedenti non conoscono questa famiglia.

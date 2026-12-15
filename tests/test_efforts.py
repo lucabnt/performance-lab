@@ -310,3 +310,157 @@ def test_fthr_from_maximum_hr_and_zones_chosen_per_channel(lab):
     assert hr['definition_source'] == 'saved_test' and hr['scheme']['name'] == 'Sei zone hr'
     for fmt in ('md', 'pdf'):
         assert c.get(f"/api/v1/tests/{traced['id']}/report/{fmt}").status_code == 200
+
+
+def managed_club(root):
+    """Managed workspace with an efforts protocol, a manual and a traced test (current client)."""
+    from cycling_test.store import Store
+    from cycling_test.workspaces import Workspaces
+
+    manager = Workspaces(root, Store(root))
+    entry = manager.create('Club sintetico', 'Fondatore')
+    c = TestClient(create_app(root, token='t'))
+    c.headers.update({'X-Fuorigiri-Token': 't', 'X-Fuorigiri-Workspace': entry['id']})
+
+    def post(path, data, method='POST'):
+        r = c.request(method, '/api/v1/' + path, json=data)
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    org = entry['organization_id']
+    athlete = post('athletes', {'organization_id': org, 'name': 'Demo', 'surname': 'Atleta'})
+    p = post(
+        'efforts/protocols',
+        {
+            'organization_id': org,
+            'name': '2 × 8 minuti',
+            'code': '2X8',
+            'version': '1',
+            'phases': PHASES,
+            'calculations': [FTP, FTHR_MAX],
+            'zone_schemes': [SCHEMES[1]],
+        },
+    )
+    manual_test = post(
+        'efforts/tests',
+        {
+            'athlete_id': athlete['id'],
+            'protocol_id': p['id'],
+            'date': '2026-12-12',
+            'settings': {'weight_kg': 65, 'weight_source': 'misurato'},
+            'manual': [{'power_w': 250, 'hr_max_bpm': 186}, {'power_w': 240, 'hr_max_bpm': 190}],
+        },
+    )
+    trace = c.post('/api/v1/traces', files={'file': ('prova.csv', trace_csv(), 'text/csv')}).json()['hash']
+    traced = post(
+        'efforts/tests',
+        {
+            'athlete_id': athlete['id'],
+            'protocol_id': p['id'],
+            'date': '2026-12-13',
+            'trace_hash': trace,
+            'settings': {'weight_kg': 65, 'windows': [300, 1380]},
+        },
+    )
+    return manager, entry, c, post, [p['id'], manual_test['id'], traced['id']]
+
+
+def same_records(a, b, ids):
+    for id in ids:
+        assert a.history(id) == b.history(id), id
+        for h in a.get(id).get('objects', []):
+            assert a.read_object(h) == b.read_object(h)
+
+
+def test_effort_tests_survive_backup_restore_and_encrypted_backup(tmp_path, monkeypatch):
+    from cycling_test import backup_crypto
+    from cycling_test.store import Store
+    from cycling_test.workspaces import Workspaces
+
+    monkeypatch.setattr(backup_crypto, 'SCRYPT_N', 2**14)
+    monkeypatch.setattr(backup_crypto.encrypt_file, '__kwdefaults__', {'n': 2**14})
+    manager, entry, c, post, ids = managed_club(tmp_path / 'source')
+    source = manager.get(entry['id'])
+    plain = c.get('/api/v1/backup/scalable')
+    sealed = c.post('/api/v1/backup/scalable/encrypted', json={'password': 'synthetic-pass-123'})
+    assert plain.status_code == 200 and sealed.status_code == 200
+    for name, content, extra in (
+        ('backup.zip', plain.content, {}),
+        ('backup.fgbak', sealed.content, {'backup_password': 'synthetic-pass-123'}),
+    ):
+        root = tmp_path / ('target-' + name)
+        target = TestClient(create_app(root, 't'), headers={'X-Fuorigiri-Token': 't'})
+        preview = target.post('/api/v1/workspaces/restore/preview', files={'file': (name, content)}, data=extra)
+        assert preview.status_code == 200, preview.text
+        restored = target.post(
+            '/api/v1/workspaces/restore',
+            data={'backup_hash': preview.json()['backup_hash'], 'mode': 'independent', 'operator': 'Nuovo'},
+        )
+        assert restored.status_code == 200, restored.text
+        copy = Workspaces(root, Store(root)).get(restored.json()['id'])
+        same_records(source, copy, ids)
+        target.headers['X-Fuorigiri-Workspace'] = restored.json()['id']
+        test = target.get('/api/v1/state').json()['test']
+        assert sorted((t['analysis']['ftp_w'], t['analysis']['fthr_bpm']) for t in test) == [(221, 155), (221, 171)]
+        for id in ids[1:]:
+            assert target.get(f'/api/v1/tests/{id}/zones').json()['zones'][0]['definition_source'] == 'saved_test'
+            assert target.get(f'/api/v1/tests/{id}/report/pdf').status_code == 200
+        # A restored copy keeps working: a correction creates a new revision there.
+        revised = target.put(
+            f'/api/v1/efforts/tests/{ids[1]}',
+            json={
+                'athlete_id': copy.get(ids[1])['athlete_id'],
+                'protocol_id': ids[0],
+                'date': '2026-12-12',
+                'manual': [{'power_w': 260, 'hr_max_bpm': 186}, {'power_w': 240, 'hr_max_bpm': 190}],
+                'revision': copy.get(ids[1])['revision'],
+                'reason': 'Correzione dopo ripristino',
+            },
+        )
+        assert revised.status_code == 200 and revised.json()['analysis']['ftp_w'] == 225, revised.text
+
+
+def test_effort_tests_sync_both_ways_between_current_clients(tmp_path):
+    from cycling_test.store import Store
+    from cycling_test.sync import exchange
+    from cycling_test.workspaces import Workspaces, invitation, join
+
+    manager, entry, c, post, ids = managed_club(tmp_path / 'founder')
+    founder = manager.get(entry['id'])
+    folder = tmp_path / 'cloud'
+    folder.mkdir()
+    other = Workspaces(tmp_path / 'admin', Store(tmp_path / 'admin'))
+    joined = join(other, invitation(founder, 'Collaboratore', 'admin', 'synthetic-invite-123'), 'synthetic-invite-123')
+    exchange(founder, folder, founder.identity['sync_key'])
+    admin = other.get(joined['id'])
+    exchange(admin, folder, admin.identity['sync_key'])
+    same_records(founder, admin, ids)
+    a = TestClient(create_app(other.root, token='t'))
+    a.headers.update({'X-Fuorigiri-Token': 't', 'X-Fuorigiri-Workspace': joined['id']})
+    assert a.get(f'/api/v1/tests/{ids[2]}/report/pdf').status_code == 200
+    proposal = a.post(
+        '/api/v1/efforts/suggest', json={'protocol_id': ids[0], 'trace_hash': admin.get(ids[2])['trace_hash']}
+    )
+    assert [e['start_s'] for e in proposal.json()['efforts']] == [300, 1380]
+    # The collaborator moves a window of the traced test; the founder receives the revision.
+    old = admin.get(ids[2])
+    revised = a.put(
+        f'/api/v1/efforts/tests/{ids[2]}',
+        json={
+            'athlete_id': old['athlete_id'],
+            'protocol_id': ids[0],
+            'date': old['date'],
+            'trace_hash': old['trace_hash'],
+            'settings': {'weight_kg': 65, 'windows': [360, 1380]},
+            'revision': old['revision'],
+            'reason': 'Finestra spostata',
+        },
+    )
+    assert revised.status_code == 200, revised.text
+    exchange(admin, folder, admin.identity['sync_key'])
+    exchange(founder, folder, founder.identity['sync_key'])
+    same_records(founder, admin, ids)
+    received = founder.get(ids[2])
+    assert received['reason'] == 'Finestra spostata' and received['settings']['windows'] == [360, 1380]
+    assert received['analysis']['efforts'][0]['power_w'] == pytest.approx((420 * 250 + 60 * 100) / 480)
+    assert c.get(f'/api/v1/tests/{ids[2]}/report/pdf').status_code == 200

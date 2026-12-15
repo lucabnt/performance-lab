@@ -1,5 +1,16 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 15 dicembre 2026 — test a prove: backup, sync e client già distribuiti (sorgenti)
+
+- **Backup e ripristino** (`tests/test_efforts.py`, 8 superati): archivio con protocollo a prove, test manuale e test da tracciato. Backup v3 in chiaro e `.fgbak` ripristinati come archivi indipendenti con revisioni e oggetti identici; zone, report PDF e una nuova correzione funzionano.
+- **Sync fra due client attuali** (cartella di scambio): fondatore e amministratore hanno gli stessi record; l'amministratore sposta una finestra del test da tracciato e il fondatore riceve la revisione con medie ricalcolate.
+- **Client 0.11.0-alpha.1 (`73efdce`) e 0.10.0-alpha.1 (`fc63893`)** come amministratori invitati: sorgenti delle due versioni in worktree temporanei, interfaccia compilata dai pacchetti portabili, dati sintetici.
+  - Ricevono protocollo e test; stato, zone, report del test e dell'archivio, storico e profilo rispondono senza errori.
+  - Non possono correggerli: il backend vecchio rifiuta le impostazioni con campi sconosciuti (`windows`, `effort_windows`). Nella 0.11 il salvataggio resta disattivato, nella 0.10 compare un errore tecnico grezzo. Rifiutati anche l'aggiornamento da CSV e un test incrementale sul protocollo («Protocollo senza step»). Solo una richiesta costruita a mano, senza quei campi, passerebbe e azzererebbe FTP/FTHR in una nuova revisione.
+  - Mostrano il test come incrementale, con «MAP —» e FTP/FTHR «dichiarate».
+  - **Rischio residuo:** «Nuovo test» propone il protocollo a prove come incrementale e permette di salvarci risultati manuali con MAP (provato nella 0.11; nella 0.10 stesso codice). Nella versione attuale il test resta un test storico con MAP, separato dai test a prove negli storici. Indicazione nella guida: aggiornare tutti i dispositivi prima di creare protocolli a prove.
+- Non provato: Android, WebDAV, client vecchio come fondatore, telefono reale.
+
 ## 15 dicembre 2026 — test a prove: FTHR da FC massima e zone per canale (sorgenti)
 
 - **Test automatici:** nuovo test in `tests/test_efforts.py` (6 in tutto): frase «FTHR = 0,9 × valore più alto della FC massima delle prove 1 e 2», manuale 186/190 bpm → FTHR 171, senza FC massima nessuna FTHR, tracciato CSV → FTHR 155 (0,9 × 172), FTP con FC massima rifiutata, zone FC del protocollo e watt della società (`zone_source = mixed`, avviso sul Watt Soglia), lettura delle zone dal test e report MD/PDF. Suite Python completa: 392 superati, 1 saltato. `ruff` F/E9 e `npm run build` superati.

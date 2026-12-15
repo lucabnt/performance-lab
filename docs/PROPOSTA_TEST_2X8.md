@@ -1,6 +1,6 @@
 # Proposta: test aerobici a prove, primo caso il 2 × 8 minuti (TEST-PROVE-01, da TEST-2X8-01)
 
-14 dicembre 2026. **Fase 1 implementata nei sorgenti il 14 dicembre 2026** (motore `efforts-1`, editor del protocollo, inserimento manuale e da FIT, calcolo e zone). Guida d'uso in [Protocolli](PROTOCOLLI_E_CAMPI_CUSTOM.md#test-aerobici-a-prove-test-prove-01); prove e limiti in [VERIFICA](VERIFICA.md). Il 15 dicembre 2026 aggiunte FTHR dalla FC massima e scelta delle zone per canale (decisioni 5 e 9). Restano aperti: tempo in zona per prova, report del test sul dispositivo Android, schermate della galleria e le decisioni 3, 4, 6 e 8 qui sotto, che riguardano la configurazione del protocollo della società e non il codice.
+14 dicembre 2026. **Fase 1 implementata nei sorgenti il 14 dicembre 2026** (motore `efforts-1`, editor del protocollo, inserimento manuale e da FIT, calcolo e zone). Guida d'uso in [Protocolli](PROTOCOLLI_E_CAMPI_CUSTOM.md#test-aerobici-a-prove-test-prove-01); prove e limiti in [VERIFICA](VERIFICA.md). Il 15 dicembre 2026 aggiunte FTHR dalla FC massima e scelta delle zone per canale (decisioni 5 e 9). Lo stesso giorno verificati backup, sync e client 0.10/0.11 alpha: aggiornare tutti i dispositivi prima di creare protocolli a prove. Restano aperti: tempo in zona per prova, report del test sul dispositivo Android, schermate della galleria e le decisioni 3, 4, 6 e 8 qui sotto, che riguardano la configurazione del protocollo della società e non il codice.
 
 ## Problema
 

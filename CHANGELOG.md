@@ -4,6 +4,7 @@
 
 - Nel calcolo dei riferimenti la FTHR si può ricavare anche dalla **FC massima delle prove** (mantenuta 5 s con il tracciato, dichiarata a mano), con coefficiente, combinazione e arrotondamento come gli altri calcoli.
 - Nel protocollo le zone si scelgono **per canale**: schema della società o zone del protocollo, valide solo per i test di quel protocollo. Il test registra la scelta (`zone_sources`); dettaglio, report e avvisi indicano lo schema usato per ogni canale.
+- Prove di backup/ripristino (anche protetto da password) e sync nei due sensi per i test a prove; verificato il comportamento dei client 0.10/0.11 alpha che li ricevono. La guida chiede di aggiornare tutti i dispositivi prima di creare protocolli a prove.
 
 ## 14 dicembre 2026 — test aerobici a prove (TEST-PROVE-01, sorgenti)
 

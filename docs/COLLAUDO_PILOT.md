@@ -1,6 +1,15 @@
 # Collaudo del candidato pilot — Windows e Android
 
-## Candidato corrente — rc-20261219-02, 0.12.0, Windows + Android, 19 dicembre 2026
+## Candidato corrente — rc-20261219-03, 0.12.0, Windows + Android, 19 dicembre 2026
+
+Consegna locale `dist/candidates/Fuorigiri-0.12.0-rc-20261219-03/`, dal commit `94b83b6` più le modifiche non registrate (albero `64fae028`). Sostituisce `rc-20261219-02` e il suo APK firmato. Aggiunge la potenza di soglia unica (SOGLIA-UNICA-01), la cadenza massima e il tempo in zona per fase nei test a prove. **Aggiornare tutti i dispositivi della società prima di creare protocolli a prove** ([guida](PROTOCOLLI_E_CAMPI_CUSTOM.md#test-aerobici-a-prove-test-prove-01)).
+
+- **Windows:** launcher nuovo (SHA-256 `0c3bdbf0…0752`): installazione, avvio e riapertura con Defender attivo, poi W-01…W-07. Provare un protocollo a prove con un FIT reale.
+- **Potenza di soglia:** controllare elenco atleti, zone watt automatiche del profilo (possono cambiare se l'ultima FTP è più recente), storici con metodi diversi e il salvataggio dopo il cambio «Dichiarata come».
+- **Android:** debug verificato su emulatore x86_64 (2 test strumentali, aggiornamento con dati conservati, elenco atleti con la nuova voce). Release firmato dal titolare con la stessa chiave (SHA-256 `34d52c7b…6c99`, [FIRMA_ANDROID.md](FIRMA_ANDROID.md)), in `dist/release/Fuorigiri-0.12.0-rc-20261219-03/`: installarlo sopra la 0.11.0-alpha.1; telefono e test a prove su Android ancora da provare; 4 librerie non conformi a 16 KB.
+- Smoke, scansioni Defender, contenuti e 25 checksum verificati; [prove e digest](VERIFICA.md).
+
+## Candidato precedente — rc-20261219-02, 0.12.0, Windows + Android, 19 dicembre 2026
 
 Consegna locale `dist/candidates/Fuorigiri-0.12.0-rc-20261219-02/` dal commit `94b83b6`. Sostituisce `rc-20261219-01` (conservato, da non collaudare) con le correzioni di sicurezza: le cartelle delle società accettano solo percorsi completi. Novità rispetto alla 0.11.0-alpha.1: test aerobici a prove (TEST-PROVE-01) e loro importazione CSV (IMPORT-PROVE-01). **Aggiornare tutti i dispositivi della società prima di creare protocolli a prove** ([guida](PROTOCOLLI_E_CAMPI_CUSTOM.md#test-aerobici-a-prove-test-prove-01)).
 

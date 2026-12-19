@@ -1,5 +1,13 @@
 # Changelog
 
+## 19 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261219-03
+
+- APK release firmato dal titolare con la chiave delle alpha precedenti e cartella di release `dist/release/Fuorigiri-0.12.0-rc-20261219-03/` con cinque allegati, checksum e note. Sostituisce quella da `rc-20261219-02`, conservata. Non pubblicata, nessun tag. [Prove](docs/VERIFICA.md).
+
+## 19 dicembre 2026 — candidato locale rc-20261219-03 (0.12.0)
+
+- Sostituisce `rc-20261219-02` e aggiunge la potenza di soglia unica (SOGLIA-UNICA-01), la cadenza massima e il tempo in zona per fase nei test a prove. Build Windows e Android dal commit `94b83b6` più le modifiche non ancora registrate in un commit, incluse nello ZIP dei sorgenti. Consegna in `dist/candidates/Fuorigiri-0.12.0-rc-20261219-03/`, non firmata e non pubblicata. [Prove](docs/VERIFICA.md).
+
 ## 19 dicembre 2026 — potenza di soglia unica per FTP e Watt Soglia (SOGLIA-UNICA-01, sorgenti)
 
 - FTP e Watt Soglia compaiono come un'unica grandezza, **Potenza di soglia**, con il metodo accanto: dichiarata, dichiarata come FTP, coefficiente × MAP o calcolo del protocollo a prove. Vale per dettaglio del test, elenchi, profilo, storici, importazione e report.

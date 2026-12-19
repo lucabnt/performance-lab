@@ -1,5 +1,23 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 19 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261219-03
+
+- **Firma:** release generato e firmato dal titolare in Android Studio. `apksigner`: schema v2, `CN=Luca Bontempi, C=IT`, certificato SHA-256 `a04c6d2d…406d` (lo stesso delle alpha precedenti). `versionCode` 1200, `versionName` 0.12.0. Zipalign `-P 16` e scansione percorsi superati. **104.328.248 byte**, SHA-256 `34d52c7b1e1c01769e59f4b18984728c778bd6539b92b7aea001944f60d56c99`.
+- **Confronto con il candidato:** stesse 261 voci del release non firmato di `rc-20261219-03`; in ogni file, anche dentro le `.imy` di Chaquopy, contenuto identico salvo le intestazioni di 2076 `.pyc` e `assets/chaquopy/build.json`.
+- **Cartella di release** `dist/release/Fuorigiri-0.12.0-rc-20261219-03/` (non pubblicata, nessun tag): installer, portabile, sorgenti e wheel native dal candidato dopo il ricontrollo dei checksum, APK firmato, `SHA256SUMS.txt` sui cinque allegati (riverificato) e `RELEASE_NOTES.md`. Output originale di Android Studio in `.local/android-studio-release-20261219-03`.
+- Non provato: installazione e avvio dell'APK firmato, anche sopra la 0.11.0-alpha.1, su emulatore o telefono.
+
+## 19 dicembre 2026 — candidato locale rc-20261219-03 (0.12.0, Windows + Android)
+
+- **Origine:** commit `94b83b6` più le modifiche non registrate in un commit; albero Git del contenuto `64fae02871dd1378b36c57f0f0696619ecd94a4e`, identico prima delle verifiche e dopo le build (`candidate.json`: `working_tree_dirty` vero, `source_tree`). `npm ci` e frontend nuovi. Sostituisce `rc-20261219-02`.
+- **Revisione prima della build:** a parità di data l'elenco atleti sceglie la stessa soglia delle zone automatiche; `zones.csv` indica `ftp_w` quando le zone vengono dalla FTP; tre indicazioni superate corrette in AGENTS e ZONE_TEST_E_PROFILO. Casi aggiunti ai test.
+- **Sorgenti:** Python 429 superati, 1 saltato; Python 3.12 con le versioni Android 428 superati, 2 saltati; gli altri passi di `scripts/verify.py` riusciti.
+- **Windows** (`.local/candidate-windows-20261219-03`): launcher SHA-256 `0c3bdbf0…0752`; Defender su bundle e installer **senza minacce**; smoke «Fuorigiri Performance Lab 0.12.0: import, logo e backend HTTP verificati».
+- **Android** (`.local/candidate-android-20261219-03`): zipalign e firma debug verificati, release non firmato; 222 ELF con **4 non allineati a 16 KB** (già noti); scanner dei percorsi predefinito pulito, `--strict` solo percorsi upstream Chaquopy già noti.
+- **Emulatore** Pixel_9 API 35 x86_64: installato sopra `rc-20261219-02` (stesso versionCode, dati conservati), hash uguale a quello compilato, strumentale **OK (2 test)**, elenco Atleti entro 21 s con potenza di soglia, metodo e data; nessun FATAL/ANR.
+- **Confezionamento** → `dist/candidates/Fuorigiri-0.12.0-rc-20261219-03/`: 25 checksum riverificati. SHA-256: installer `32e3ffed…187d`, portabile `08b0c102…9836`, APK release non firmato `62022ae5…5037`, APK debug `b8370f2e…0d6e`, sorgenti `029bacb5…518d`.
+- **Non eseguiti:** nuova prova della GUI desktop dopo le due correzioni (coperte dai test), test a prove nell'app Android, firma release, installazione e riapertura Windows con Defender attivo (WIN-AV-01), PC pulito, telefono ARM64, pagine 16 KB, provider cloud reali. Galleria delle schermate non aggiornata. Nessuna pubblicazione né tag.
+
 ## 19 dicembre 2026 — potenza di soglia unica (SOGLIA-UNICA-01, sorgenti)
 
 - **Suite:** Python 429 superati, 1 saltato (quattro gruppi in parallelo); modelli frontend 47 superati (dopo la modifica dell'elenco atleti, che non tocca il backend); build, formati, linter, versioni, core e UI comuni riusciti.

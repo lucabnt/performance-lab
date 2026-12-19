@@ -1,5 +1,13 @@
 # Changelog
 
+## 19 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261219-04
+
+- APK release firmato dal titolare con la chiave delle alpha precedenti e cartella di release `dist/release/Fuorigiri-0.12.0-rc-20261219-04/` con cinque allegati, checksum e note. Sostituisce quella da `rc-20261219-03`, conservata. Non pubblicata, nessun tag. [Prove](docs/VERIFICA.md).
+
+## 19 dicembre 2026 — candidato locale rc-20261219-04 (0.12.0)
+
+- Sostituisce `rc-20261219-03` e il suo APK firmato; aggiunge la progressione sulla potenza di soglia con il tratteggio fra metodi. Build Windows e Android nuove, verificate e confezionate; APK release da firmare. Nessuna pubblicazione né tag. [Prove](docs/VERIFICA.md).
+
 ## 19 dicembre 2026 — progressione sulla potenza di soglia (sorgenti)
 
 - **Progressione dell'atleta:** si apre sulla potenza di soglia, sulla MAP solo se nessun test ha una soglia. Un tratteggio grigio collega i test quando cambia metodo o protocollo; serie, colori e valori restano distinti.

@@ -1,5 +1,23 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 19 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261219-04
+
+- **Firma:** release generato e firmato dal titolare in Android Studio. `apksigner`: schema v2, `CN=Luca Bontempi, C=IT`, certificato SHA-256 `a04c6d2d…406d` (lo stesso delle alpha precedenti). `versionCode` 1200, `versionName` 0.12.0. Zipalign `-P 16` e scansione percorsi superati. **104.345.728 byte**, SHA-256 `330f20cd75ff49bb19775231d7dd186c3766030813274d0fce07b67dd2303d26`.
+- **Confronto con il candidato:** stesse 261 voci del release non firmato di `rc-20261219-04`; contenuto identico, anche dentro le `.imy` di Chaquopy, salvo le intestazioni di 2076 `.pyc` e `assets/chaquopy/build.json`.
+- **Installazione:** Pixel_9 API 35 x86_64 in sessione di sola lettura: 0.11.0-alpha.1 firmata installata e avviata, poi aggiornata con `install -r` a questo APK; avvio in 15 s fino alla schermata iniziale, nessun FATAL/ANR. Nessuna società creata: conservazione dei dati con il release non provata (provata con il debug).
+- **Cartella di release** `dist/release/Fuorigiri-0.12.0-rc-20261219-04/` (non pubblicata, nessun tag): installer, portabile, sorgenti e wheel native dal candidato dopo il ricontrollo dei checksum, APK firmato, `SHA256SUMS.txt` sui cinque allegati (riverificato) e `RELEASE_NOTES.md`. Output originale di Android Studio conservato in `.local/android-studio-release-20261219-04`.
+- Non provato: telefono ARM64, installazione e riapertura Windows con Defender attivo.
+
+## 19 dicembre 2026 — candidato locale rc-20261219-04 (0.12.0, Windows + Android)
+
+- **Origine:** commit `4e5bf62` più le modifiche non registrate in un commit; albero Git del contenuto `cb92dd52b75b473d4e528041c411c97ed0a2d2bf`, identico prima delle verifiche e dopo le build (`candidate.json`: `working_tree_dirty` vero, `source_tree`). `npm ci` e frontend nuovi. Sostituisce `rc-20261219-03`. Questa registrazione è successiva e non è nello ZIP dei sorgenti.
+- **Sorgenti:** Python 429 superati, 1 saltato; Python 3.12 con le versioni Android 428 superati, 2 saltati; gli altri passi di `scripts/verify.py` riusciti.
+- **Windows** (`.local/candidate-windows-20261219-04`): launcher SHA-256 `91039b35…c570`; Defender su bundle e installer **senza minacce**; smoke riuscito.
+- **Android** (`.local/candidate-android-20261219-04`): zipalign e firma debug verificati, release non firmato; 222 ELF con **4 non allineati a 16 KB** (già noti); scanner dei percorsi predefinito pulito, `--strict` solo percorsi upstream Chaquopy già noti.
+- **Emulatore** Pixel_9 API 35 x86_64: installato sopra `rc-20261219-03` (stesso versionCode, dati conservati), hash uguale a quello compilato, strumentale **OK (2 test)**, elenco Atleti entro 12 s, Progressione aperta sulla potenza di soglia con grafico disegnato; nessun FATAL/ANR. La casella «Metrica storico» esce dal bordo destro del riquadro (solo aspetto, non corretto).
+- **Confezionamento** → `dist/candidates/Fuorigiri-0.12.0-rc-20261219-04/`: 25 checksum riverificati. SHA-256: installer `96bb3fea…1105`, portabile `0d49eebc…ce84`, APK release non firmato `f3ec0841…69bc`, APK debug `1826d82c…96c4`, sorgenti `9738832d…bfae5`.
+- **Non eseguiti:** tratteggio fra metodi e test a prove su Android, interfaccia inglese, firma release, installazione e riapertura Windows con Defender attivo (WIN-AV-01), PC pulito, telefono ARM64, pagine 16 KB, provider cloud reali. Galleria delle schermate non aggiornata. Nessuna pubblicazione né tag.
+
 ## 19 dicembre 2026 — progressione sulla potenza di soglia (sorgenti)
 
 - Modelli frontend 49 superati, build riuscita. Backend non modificato, suite Python non ripetuta.

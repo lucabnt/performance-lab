@@ -1,6 +1,15 @@
 # Collaudo del candidato pilot — Windows e Android
 
-## Candidato corrente — rc-20261219-03, 0.12.0, Windows + Android, 19 dicembre 2026
+## Candidato corrente — rc-20261219-04, 0.12.0, Windows + Android, 19 dicembre 2026
+
+Consegna locale `dist/candidates/Fuorigiri-0.12.0-rc-20261219-04/`, dal commit `4e5bf62` più le modifiche non registrate (albero `cb92dd52`). Sostituisce `rc-20261219-03` e il suo APK firmato. Aggiunge la Progressione dell'atleta aperta sulla potenza di soglia, con un tratteggio fra metodi o protocolli diversi. **Aggiornare tutti i dispositivi della società prima di creare protocolli a prove** ([guida](PROTOCOLLI_E_CAMPI_CUSTOM.md#test-aerobici-a-prove-test-prove-01)).
+
+- **Windows:** launcher nuovo (SHA-256 `91039b35…c570`): installazione, avvio e riapertura con Defender attivo, poi W-01…W-07. Provare un protocollo a prove con un FIT reale.
+- **Potenza di soglia:** oltre ai controlli indicati per `rc-20261219-03`, aprire la Progressione di un atleta con metodi diversi e di uno con sola MAP.
+- **Android:** debug verificato su emulatore x86_64 (2 test strumentali, aggiornamento con dati conservati, elenco atleti, Progressione). Release firmato dal titolare con la stessa chiave (SHA-256 `330f20cd…3d26`, [FIRMA_ANDROID.md](FIRMA_ANDROID.md)), in `dist/release/Fuorigiri-0.12.0-rc-20261219-04/`: su emulatore si aggiorna sopra la 0.11.0-alpha.1 e si avvia, ma senza società; ripetere su un telefono con dati. Tratteggio, test a prove e telefono da provare; 4 librerie non conformi a 16 KB. Difetto estetico noto: su schermo stretto la casella «Metrica storico» esce dal bordo destro.
+- Smoke, scansioni Defender, contenuti e 25 checksum verificati; [prove e digest](VERIFICA.md).
+
+## Candidato precedente — rc-20261219-03, 0.12.0, Windows + Android, 19 dicembre 2026
 
 Consegna locale `dist/candidates/Fuorigiri-0.12.0-rc-20261219-03/`, dal commit `94b83b6` più le modifiche non registrate (albero `64fae028`). Sostituisce `rc-20261219-02` e il suo APK firmato. Aggiunge la potenza di soglia unica (SOGLIA-UNICA-01), la cadenza massima e il tempo in zona per fase nei test a prove. **Aggiornare tutti i dispositivi della società prima di creare protocolli a prove** ([guida](PROTOCOLLI_E_CAMPI_CUSTOM.md#test-aerobici-a-prove-test-prove-01)).
 

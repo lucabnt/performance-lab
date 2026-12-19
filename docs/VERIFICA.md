@@ -1,5 +1,16 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 19 dicembre 2026 — candidato locale rc-20261219-05 (0.12.0, Windows + Android)
+
+- **Origine:** commit `bfd4770` con working tree pulito, albero `11fbd07fceded41ff8541a51081cea17ea99eac6` identico prima delle verifiche e dopo le build. `npm ci` e frontend nuovi. Sostituisce `rc-20261219-04`. Una prima build da `5f4d205` è stata interrotta e scartata perché i sorgenti erano cambiati.
+- **Revisione:** elenco atleti e profilo scelgono la stessa soglia anche con più test nella stessa data; nessuna correzione necessaria.
+- **Sorgenti:** Python 429 superati, 1 saltato; Python 3.12 con le versioni Android 428 superati, 2 saltati; gli altri passi di `scripts/verify.py` riusciti.
+- **Windows** (`.local/candidate-windows-20261219-05`): launcher SHA-256 `d0c147ed…1545`; Defender su bundle e installer **senza minacce**; smoke riuscito.
+- **Android** (`.local/candidate-android-20261219-05`): zipalign e firma debug verificati, release non firmato; 222 ELF con **4 non allineati a 16 KB** (già noti); scanner dei percorsi predefinito pulito, `--strict` solo percorsi upstream Chaquopy già noti.
+- **Emulatore** Pixel_9 API 35 x86_64: installato sopra `rc-20261219-04` (stesso versionCode, dati conservati), hash uguale a quello compilato, strumentale **OK (2 test)**; elenco Atleti entro 10 s, scheda «Potenza di soglia» nel profilo, spazio sopra la tabella dei riferimenti, Storici e confronti aperto su soglia W/kg con quattro serie; nessun FATAL/ANR. Su schermo stretto alcune caselle a discesa (Progressione, Storici) escono dal bordo destro: solo aspetto, non corretto.
+- **Confezionamento** → `dist/candidates/Fuorigiri-0.12.0-rc-20261219-05/`: 25 checksum riverificati. SHA-256: installer `01155b7e…e262`, portabile `cecc22d8…d78d`, APK release non firmato `4f4ac501…394f`, APK debug `32e4315f…0fe9`, sorgenti `63a9e7ff…b6a0`.
+- **Non eseguiti:** tratteggio fra metodi e test a prove su Android, interfaccia inglese, termini nelle finestre di inserimento, firma release, installazione e riapertura Windows con Defender attivo (WIN-AV-01), PC pulito, telefono ARM64, pagine 16 KB, provider cloud reali. Galleria delle schermate non aggiornata. Nessuna pubblicazione né tag.
+
 ## 19 dicembre 2026 — soglia nel profilo e negli storici, termini delle pagine (sorgenti)
 
 - Modelli frontend 50 superati, build e formato riusciti. Backend non modificato, suite Python non ripetuta.

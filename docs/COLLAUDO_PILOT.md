@@ -1,6 +1,15 @@
 # Collaudo del candidato pilot — Windows e Android
 
-## Candidato corrente — rc-20261219-04, 0.12.0, Windows + Android, 19 dicembre 2026
+## Candidato corrente — rc-20261219-05, 0.12.0, Windows + Android, 19 dicembre 2026
+
+Consegna locale `dist/candidates/Fuorigiri-0.12.0-rc-20261219-05/`, dal commit `bfd4770` con working tree pulito. Sostituisce `rc-20261219-04` e il suo APK firmato. Aggiunge la potenza di soglia nella scheda del profilo, Storici e confronti aperto sulla soglia in W/kg, i termini rivisti in fondo alle pagine e lo spazio nei riferimenti per le zone. **Aggiornare tutti i dispositivi della società prima di creare protocolli a prove** ([guida](PROTOCOLLI_E_CAMPI_CUSTOM.md#test-aerobici-a-prove-test-prove-01)).
+
+- **Windows:** launcher nuovo (SHA-256 `d0c147ed…1545`): installazione, avvio e riapertura con Defender attivo, poi W-01…W-07. Provare un protocollo a prove con un FIT reale.
+- **Potenza di soglia:** oltre ai controlli indicati per `rc-20261219-03` e `rc-20261219-04`, aprire Storici e confronti con e senza soglie e leggere i termini nelle finestre di inserimento.
+- **Android:** debug verificato su emulatore x86_64 (2 test strumentali, aggiornamento con dati conservati, elenco, profilo, storici). Release **da firmare** con la chiave del titolare ([FIRMA_ANDROID.md](FIRMA_ANDROID.md)) e installare sopra la 0.11.0-alpha.1; tratteggio, test a prove e telefono da provare; 4 librerie non conformi a 16 KB. Difetto estetico noto: su schermo stretto alcune caselle a discesa (Progressione, Storici) escono dal bordo destro.
+- Smoke, scansioni Defender, contenuti e 25 checksum verificati; [prove e digest](VERIFICA.md).
+
+## Candidato precedente — rc-20261219-04, 0.12.0, Windows + Android, 19 dicembre 2026
 
 Consegna locale `dist/candidates/Fuorigiri-0.12.0-rc-20261219-04/`, dal commit `4e5bf62` più le modifiche non registrate (albero `cb92dd52`). Sostituisce `rc-20261219-03` e il suo APK firmato. Aggiunge la Progressione dell'atleta aperta sulla potenza di soglia, con un tratteggio fra metodi o protocolli diversi. **Aggiornare tutti i dispositivi della società prima di creare protocolli a prove** ([guida](PROTOCOLLI_E_CAMPI_CUSTOM.md#test-aerobici-a-prove-test-prove-01)).
 

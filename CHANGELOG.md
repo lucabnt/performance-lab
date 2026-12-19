@@ -1,5 +1,9 @@
 # Changelog
 
+## 19 dicembre 2026 — candidato locale rc-20261219-05 (0.12.0)
+
+- Sostituisce `rc-20261219-04` e il suo APK firmato; aggiunge la potenza di soglia nel profilo e negli storici, i termini rivisti e lo spazio nei riferimenti per le zone. Build Windows e Android nuove, verificate e confezionate; APK release da firmare. Nessuna pubblicazione né tag. [Prove](docs/VERIFICA.md).
+
 ## 19 dicembre 2026 — soglia nel profilo e negli storici, termini delle pagine (sorgenti)
 
 - **Profilo dell'atleta:** la scheda in alto «Ultima MAP» diventa «Potenza di soglia», la stessa dell'elenco atleti, con metodo e data. Senza soglia la scheda non compare.

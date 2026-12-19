@@ -902,6 +902,9 @@ Object.assign(translations, {
   'Stime tra prelievi che racchiudono il livello, senza estrapolazione. Le concentrazioni fisse non identificano automaticamente LT1, LT2, FTP o MLSS.':
     'Estimates between samples that bracket the level, without extrapolation. Fixed concentrations do not automatically identify LT1, LT2, FTP or MLSS.',
   'MAP storiche': 'Historical MAP',
+  'Cambio di metodo o protocollo': 'Change of method or protocol',
+  'Il tratteggio collega test con metodi o protocolli diversi: la differenza può dipendere dal metodo e non solo dall’atleta.':
+    'The dashed line links tests with different methods or protocols: the difference may depend on the method, not only on the athlete.',
   'Nessun valore disponibile per questa metrica. I risultati mancanti non valgono zero; W/kg con peso solo stimato sono esclusi.':
     'No values available for this metric. Missing results are not zero; W/kg with only estimated weight are excluded.',
   'Serie della progressione (': 'Progression series (',

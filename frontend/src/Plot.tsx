@@ -105,8 +105,10 @@ function Chart({
   callback.current = onPick;
   pointCallback.current = onPoint;
   const plotKey = JSON.stringify({data, layout}),
-    summary = useMemo(() => chartSummary(data), [plotKey]);
-  const table = chartTablePage(data, page),
+    // Connectors repeat points of the series: they are not data of their own.
+    readable = useMemo(() => data.filter(t => !t.meta?.connector), [plotKey]),
+    summary = useMemo(() => chartSummary(readable), [readable]);
+  const table = chartTablePage(readable, page),
     interacting = !android || mode !== 'scroll';
   useEffect(() => {
     setPage(0);

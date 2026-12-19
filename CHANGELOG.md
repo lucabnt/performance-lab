@@ -1,5 +1,10 @@
 # Changelog
 
+## 19 dicembre 2026 — progressione sulla potenza di soglia (sorgenti)
+
+- **Progressione dell'atleta:** si apre sulla potenza di soglia, sulla MAP solo se nessun test ha una soglia. Un tratteggio grigio collega i test quando cambia metodo o protocollo; serie, colori e valori restano distinti.
+- Non inclusa in `rc-20261219-03`.
+
 ## 19 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261219-03
 
 - APK release firmato dal titolare con la chiave delle alpha precedenti e cartella di release `dist/release/Fuorigiri-0.12.0-rc-20261219-03/` con cinque allegati, checksum e note. Sostituisce quella da `rc-20261219-02`, conservata. Non pubblicata, nessun tag. [Prove](docs/VERIFICA.md).

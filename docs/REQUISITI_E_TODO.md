@@ -6,6 +6,7 @@ Richiesta dell'utente, testo originale: «Ha senso che vengano mostrate FTP e wa
 
 - Sostituisce la regola «FTP e Watt Soglia mai equiparati, nemmeno per le zone» di TEST-PROVE-01. Nuova regola: stessa grandezza, metodi distinti; mai fusi nei confronti, ammessi entrambi come riferimento delle zone.
 - *19 dicembre 2026, richiesta dell'utente:* «In questa schermata, farei vedere il nuovo ftp/soglia piuttosto che map che non è comune a tutti i protocolli» (elenco atleti). Implementato: ultima potenza di soglia con metodo e data.
+- *19 dicembre 2026, richiesta dell'utente:* «Metterei potenza di soglia come predefinito in Progressione, è corretto? Ottimo il cambio di colore per standard diversi, ma vorrei comunque che il grafico li collegasse.» Implementato nel profilo: predefinita, con MAP se non c'è una soglia; tratteggio neutro fra metodi diversi, escluso da riepilogo e tabella dei valori.
 - Criteri: una sola voce con metodo in dettaglio, storici, profilo e report; serie separate per metodo; zone watt da entrambi i valori; un solo campo di inserimento; record, CSV e sync invariati. **Implementato nei sorgenti**, prove in [VERIFICA](VERIFICA.md).
 
 ## IMPORT-PROVE-01 — storico CSV dei test a prove, 19 dicembre 2026

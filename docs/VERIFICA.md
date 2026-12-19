@@ -1,5 +1,11 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 19 dicembre 2026 — progressione sulla potenza di soglia (sorgenti)
+
+- Modelli frontend 49 superati, build riuscita. Backend non modificato, suite Python non ripetuta.
+- GUI web con archivio sintetico: Progressione aperta sulla potenza di soglia; quattro serie con colori propri collegate dal tratteggio, assente da riepilogo e tabella dei valori.
+- Non provati: Android, interfaccia inglese. Non inclusa in `rc-20261219-03`.
+
 ## 19 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261219-03
 
 - **Firma:** release generato e firmato dal titolare in Android Studio. `apksigner`: schema v2, `CN=Luca Bontempi, C=IT`, certificato SHA-256 `a04c6d2d…406d` (lo stesso delle alpha precedenti). `versionCode` 1200, `versionName` 0.12.0. Zipalign `-P 16` e scansione percorsi superati. **104.328.248 byte**, SHA-256 `34d52c7b1e1c01769e59f4b18984728c778bd6539b92b7aea001944f60d56c99`.

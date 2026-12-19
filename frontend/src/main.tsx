@@ -20,6 +20,7 @@ import {withDeadline} from './startupDeadline';
 import {useSyncJob} from './useSyncJob';
 import {SyncJobStatus} from './SyncJobStatus';
 import {ReferenceSummary} from './ReferenceSummary';
+import {defaultProgression} from './athleteProgressionModel';
 import {ThresholdPowerField} from './ThresholdPowerField';
 import {latestThreshold, thresholdMetrics, thresholdSource, withThresholdPower} from './thresholdPowerModel';
 import {AthleteTrainingZones, TestZones} from './TrainingZones';
@@ -321,8 +322,8 @@ function App() {
   const sync = useSyncJob(api, workspace, () => {
     refresh(true).catch(e => setError(e.message));
   });
-  const [progressionMetric, setProgressionMetric] = useState('map_w');
-  useEffect(() => setProgressionMetric('map_w'), [selected, workspace]);
+  const [progressionMetric, setProgressionMetric] = useState('');
+  useEffect(() => setProgressionMetric(''), [selected, workspace]);
   const activate = async (entry: Row) => {
     writeSelection({workspace: entry.id, organization: entry.organization_id || ''});
     setWorkspace(entry.id);
@@ -1328,12 +1329,12 @@ function App() {
                   key={selected}
                   tests={athleteTests.map(withThresholdPower)}
                   protocols={state.protocol}
-                  metric={progressionMetric}
+                  metric={progressionMetric || defaultProgression(athleteTests)}
                   setMetric={setProgressionMetric}
                   metrics={[
+                    ...thresholdMetrics,
                     'map_w',
                     'map_wkg',
-                    ...thresholdMetrics,
                     'vo2peak_l_min',
                     'vo2peak_ml_kg_min',
                     ...anaerobicMetrics,

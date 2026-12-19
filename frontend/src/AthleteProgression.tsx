@@ -1,6 +1,6 @@
 import {tr} from './i18n';
 import {useEffect, useState} from 'react';
-import {progressionSeries} from './athleteProgressionModel';
+import {progressionSeries, seriesConnector} from './athleteProgressionModel';
 import {metricLabel as baseLabel} from './metrics';
 type Row = Record<string, any>;
 export function AthleteProgression({
@@ -25,6 +25,7 @@ export function AthleteProgression({
   const series = progressionSeries(tests, protocols, metric);
   const selected = selection ?? series.slice(0, metric.startsWith('threshold_power_') ? 4 : 1).map(s => s.id),
     shown = series.filter(s => selected.includes(s.id));
+  const connector = metric.startsWith('threshold_power_') ? seriesConnector(shown, metric) : null;
   // UI-VUOTI-01: without any test the progression has nothing to show.
   if (!tests.length) return null;
   return (
@@ -85,15 +86,32 @@ export function AthleteProgression({
           </details>
           {shown.length ? (
             <Plot
-              data={shown.map(s => ({
-                x: s.tests.map((t: Row) => t.date),
-                y: s.tests.map((t: Row) => t.analysis[metric]),
-                text: s.tests.map((t: Row) => t.id),
-                name: s.code + ' · ' + s.title,
-                type: 'scatter',
-                mode: 'lines+markers',
-                connectgaps: false
-              }))}
+              data={[
+                ...shown.map(s => ({
+                  x: s.tests.map((t: Row) => t.date),
+                  y: s.tests.map((t: Row) => t.analysis[metric]),
+                  text: s.tests.map((t: Row) => t.id),
+                  name: s.code + ' · ' + s.title,
+                  type: 'scatter',
+                  mode: 'lines+markers',
+                  connectgaps: false
+                })),
+                // Last, so the series keep their colours.
+                ...(connector
+                  ? [
+                      {
+                        ...connector,
+                        name: tr('Cambio di metodo o protocollo'),
+                        type: 'scatter',
+                        mode: 'lines',
+                        line: {color: '#8593a5', width: 1.5, dash: 'dash'},
+                        hoverinfo: 'skip',
+                        connectgaps: false,
+                        meta: {connector: true}
+                      }
+                    ]
+                  : [])
+              ]}
               layout={{
                 height: 360,
                 yaxis: {title: {text: label(metric)}},
@@ -104,6 +122,13 @@ export function AthleteProgression({
             />
           ) : (
             <p>{tr('Seleziona almeno una serie.')}</p>
+          )}
+          {connector && (
+            <p className="muted">
+              {tr(
+                'Il tratteggio collega test con metodi o protocolli diversi: la differenza può dipendere dal metodo e non solo dall’atleta.'
+              )}
+            </p>
           )}
           <div className="history-series-key">
             {shown.map(s => (

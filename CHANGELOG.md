@@ -1,5 +1,10 @@
 # Changelog
 
+## 19 dicembre 2026 — caselle a discesa su schermo stretto (sorgenti)
+
+- In Storici e confronti, nella Progressione e negli altri moduli le caselle a discesa restano dentro il riquadro anche sul telefono, con la freccia visibile. Prima si allargavano quanto la voce più lunga e venivano tagliate a destra. Aspetto su desktop invariato.
+- Non inclusa in `rc-20261219-05`.
+
 ## 19 dicembre 2026 — candidato locale rc-20261219-05 (0.12.0)
 
 - Sostituisce `rc-20261219-04` e il suo APK firmato; aggiunge la potenza di soglia nel profilo e negli storici, i termini rivisti e lo spazio nei riferimenti per le zone. Build Windows e Android nuove, verificate e confezionate; APK release da firmare. Nessuna pubblicazione né tag. [Prove](docs/VERIFICA.md).

@@ -146,6 +146,9 @@ footer span:last-child {
   justify-content: flex-end;
   margin-top: 24px;
 }
+.actions + .table-scroll {
+  margin-top: 24px;
+}
 .dialog .stats .stat {
   padding: 16px;
 }

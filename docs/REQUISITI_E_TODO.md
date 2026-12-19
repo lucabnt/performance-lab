@@ -1,5 +1,14 @@
 # Requisiti e to-do
 
+## IMPORT-PROVE-01 — storico CSV dei test a prove, 19 dicembre 2026
+
+Richiesta dell'utente, testo originale: «In parallelo al supporto di altri test ftp, tra cui 2x8, o 3-5-7, o 20 min e altri per esempio quelli in guida, fuorigiri dovrebbe supportare un import storico da questi file. Potrebbero essere cambiati nomi di campi e sono stati aggiunti file import per test ftp. Verifica se utilizzabili in modo utile e scalabile». Dopo la verifica: «Sì, procedi» sui primi due punti proposti. **Implementato nei sorgenti, non rilasciato.**
+
+- Correzioni: riga `ftp` non bloccante nel tracciato `protocolli`; test FTP rifiutati nel tracciato `test_aerobico`.
+- Import «Test a prove» con due file, anteprima e conferma uniche, correzione dello storico ed export con le stesse colonne. Protocollo definito prima in Fuorigiri; FTP ricalcolata e confrontata, FTHR dichiarata conservata con la sua origine. Guida in [IMPORT_CSV](IMPORT_CSV.md#test-a-prove--19-dicembre-2026-import-prove-01).
+- Aperto: potenza critica dalle prove (guida all'allenamento, cap. 8.8: 3, 7 e 12 minuti, modello lineare lavoro-tempo), da proporre a parte. Un 3-5-7 si importa, ma senza potenza critica.
+- Aperto: verifica a carico costante della guida, il cui esito dipende da RPE e deriva della FC, non rappresentata dalla famiglia a prove.
+
 ## TEST-2X8-01 / TEST-PROVE-01 — test aerobici a prove, primo caso il 2 × 8 minuti, 14 dicembre 2026
 
 Richiesta dell'utente, testo originale: «Questa tipologia di test può essere registrata oggi in Fuorigiri come protoocollo custom?», poi «Sì, prepara la proposta», poi «ho anche i fit, però non sarebbe un incrementale. Forse dobbiamo permettere in fuorigiri la definizione di test aerobici non incrementali, con la possibilità di caricare il fit». Poi «Sì, procedi» per la fase 1. **Fase 1 implementata nei sorgenti il 14 dicembre 2026; non rilasciata.**

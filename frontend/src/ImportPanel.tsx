@@ -10,11 +10,15 @@ const profiles: Record<string, string> = {
   antropometria: 'Antropometria',
   test_aerobico: 'Test aerobici',
   test_anaerobico: 'Test anaerobici',
+  test_prove: 'Test a prove (FTP, FTHR)',
   protocolli: 'Protocolli',
   riferimenti: 'Riferimenti dell’atleta (FC osservate, soglie)'
 };
 /** Profiles whose existing records can be corrected from an updated CSV (STORICO-CORR-01). */
-const updatable = ['atleti', 'test_aerobico', 'test_anaerobico', 'protocolli', 'riferimenti'];
+const updatable = ['atleti', 'test_aerobico', 'test_anaerobico', 'test_prove', 'protocolli', 'riferimenti'];
+/** Second file read together with the main one (IMPORT-PROVE-01). */
+const detailProfile: Record<string, string> = {test_prove: 'test_prove_dettaglio'};
+const fileNames: Record<string, string> = {test: 'Test', prove: 'Prove'};
 const families: Record<string, string> = {sprint: 'Sprint breve', wingate15: 'Wingate 15 s', wingate30: 'Wingate 30 s'};
 const cell = (key: string, label: string, render?: (row: Row) => any) => ({
   key,
@@ -107,6 +111,14 @@ function columns(profile: string) {
       cell('origin', 'Origine')
     ];
   const test = [cell('external_id', 'ID test'), ...athlete, cell('protocol_code', 'Protocollo')];
+  if (profile === 'test_prove')
+    return [
+      ...test,
+      cell('efforts', 'Prove · W', r => (r.analysis?.efforts || []).map((e: Row) => e.power_w ?? '—').join(' / ')),
+      cell('ftp_w', 'FTP · W', r => r.analysis?.ftp_w ?? '—'),
+      cell('threshold_w', 'Soglia · W', r => r.analysis?.threshold_w ?? '—'),
+      cell('fthr_bpm', 'FTHR · bpm', r => r.analysis?.fthr_bpm ?? '—')
+    ];
   if (profile === 'test_aerobico')
     return [
       ...test,
@@ -145,7 +157,25 @@ export function ImportPanel({
   const [result, setResult] = useState<Row | null>(null),
     [schemas, setSchemas] = useState<Row>({}),
     [mode, setMode] = useState<'create' | 'update'>('create'),
-    [reason, setReason] = useState('');
+    [reason, setReason] = useState(''),
+    [files, setFiles] = useState<{main?: File; detail?: File}>({});
+  const detail = detailProfile[profile];
+  /** Two-file profiles are previewed only when both files have been chosen. */
+  const choose = (next: {main?: File; detail?: File}) => {
+    setFiles(next);
+    setResult(null);
+    if (!next.main || (detail && !next.detail)) return;
+    run(async () => {
+      const form = new FormData();
+      form.append('file', next.main!);
+      if (detail) form.append('efforts_file', next.detail!);
+      form.append('organization_id', org);
+      form.append('profile', profile);
+      form.append('mode', mode);
+      setResult(await api('import/preview', form));
+    });
+  };
+  const fileColumn = detail ? [cell('file', 'File', r => tr(fileNames[r.file] || '—'))] : [];
   const canUpdate = updatable.includes(profile);
   const changes = (result?.updates || []).flatMap((u: Row) =>
     u.changes.map((ch: Row, index: number) => ({
@@ -165,7 +195,10 @@ export function ImportPanel({
     ...r,
     ...(r.analysis
       ? Object.fromEntries(
-          ['map_w', 'threshold_w', 'fc_max_test_bpm', 'duration_s', 'peak_w', 'mean_w'].map(k => [k, r.analysis[k]])
+          ['map_w', 'ftp_w', 'fthr_bpm', 'threshold_w', 'fc_max_test_bpm', 'duration_s', 'peak_w', 'mean_w'].map(k => [
+            k,
+            r.analysis[k]
+          ])
         )
       : {})
   }));
@@ -180,7 +213,7 @@ export function ImportPanel({
             onChange={e => {
               setProfile(e.target.value);
               setMode('create');
-              setResult(null);
+              choose({});
             }}
           >
             {choices.map(([key, label]) => (
@@ -202,6 +235,20 @@ export function ImportPanel({
         >
           {tr('Modello con intestazioni in inglese')}
         </button>
+        {detail && (
+          <>
+            <button onClick={() => run(() => download('import/template/' + detail, detail + '-modello.csv'))}>
+              {tr('Scarica modello CSV delle prove')}
+            </button>
+            <button
+              onClick={() =>
+                run(() => download('import/template/' + detail + '?language=en', detail + '-template.csv'))
+              }
+            >
+              {tr('Modello delle prove in inglese')}
+            </button>
+          </>
+        )}
         {profile === 'appartenenze' && (
           <button onClick={() => run(() => download('import/example/appartenenze', 'appartenenze-esempio.csv'))}>
             {tr('Scarica CSV di esempio')}
@@ -218,7 +265,7 @@ export function ImportPanel({
               checked={mode === 'create'}
               onChange={() => {
                 setMode('create');
-                setResult(null);
+                choose({});
               }}
             />
             {tr('Aggiungi solo i record nuovi')}
@@ -230,7 +277,7 @@ export function ImportPanel({
               checked={mode === 'update'}
               onChange={() => {
                 setMode('update');
-                setResult(null);
+                choose({});
               }}
             />
             {tr('Correggi lo storico: aggiorna i record esistenti')}
@@ -244,26 +291,40 @@ export function ImportPanel({
           )}
         </fieldset>
       )}
-      <input
-        key={profile + mode}
-        aria-label={tr('CSV da importare')}
-        disabled={readOnly}
-        type="file"
-        accept=".csv"
-        onChange={e => {
-          const file = e.target.files?.[0];
-          setResult(null);
-          if (file)
-            run(async () => {
-              const form = new FormData();
-              form.append('file', file);
-              form.append('organization_id', org);
-              form.append('profile', profile);
-              form.append('mode', mode);
-              setResult(await api('import/preview', form));
-            });
-        }}
-      />
+      {detail ? (
+        <div className="form-grid" key={profile + mode}>
+          <label>
+            {tr('File dei test (una riga per test)')}
+            <input
+              disabled={readOnly}
+              type="file"
+              accept=".csv"
+              onChange={e => choose({...files, main: e.target.files?.[0]})}
+            />
+          </label>
+          <label>
+            {tr('File delle prove (una riga per prova)')}
+            <input
+              disabled={readOnly}
+              type="file"
+              accept=".csv"
+              onChange={e => choose({...files, detail: e.target.files?.[0]})}
+            />
+          </label>
+        </div>
+      ) : (
+        <input
+          key={profile + mode}
+          aria-label={tr('CSV da importare')}
+          disabled={readOnly}
+          type="file"
+          accept=".csv"
+          onChange={e => choose({main: e.target.files?.[0]})}
+        />
+      )}
+      {detail && !!files.main !== !!files.detail && (
+        <p role="status">{tr('Scegli anche l’altro file: l’anteprima parte quando ci sono entrambi.')}</p>
+      )}
       <details>
         <summary>{tr('Istruzioni e formato CSV')}</summary>
         <p>{tr('Importa prima le anagrafiche. Per associare i dati agli atleti usa atleta_id, non il nome.')}</p>
@@ -303,6 +364,12 @@ export function ImportPanel({
         <p className="hint">
           {tr('Colonne obbligatorie:')} {schemas[profile]?.required.join(', ')}. {tr(schemas[profile]?.rule || '')}
         </p>
+        {detail && (
+          <p className="hint">
+            {tr('File delle prove, colonne obbligatorie:')} {schemas[detail]?.required.join(', ')}.{' '}
+            {tr(schemas[detail]?.rule || '')}
+          </p>
+        )}
         {profile === 'test_anaerobico' && (
           <p>
             {tr(
@@ -313,6 +380,11 @@ export function ImportPanel({
         <details>
           <summary>{tr('Colonne facoltative')}</summary>
           <p>{schemas[profile]?.optional.join(', ')}</p>
+          {detail && (
+            <p>
+              {tr('File delle prove:')} {schemas[detail]?.optional.join(', ')}
+            </p>
+          )}
         </details>
       </details>
       {result && (
@@ -330,7 +402,7 @@ export function ImportPanel({
           {!!result.notices?.length && (
             <DataTable
               rows={result.notices}
-              columns={[cell('row', 'Riga'), cell('message', 'Avviso', r => trBackend(r.message))]}
+              columns={[...fileColumn, cell('row', 'Riga'), cell('message', 'Avviso', r => trBackend(r.message))]}
             />
           )}
           {!!result.new_groups?.length && (
@@ -345,7 +417,7 @@ export function ImportPanel({
             </p>
           )}
           {result.errors.length > 0 ? (
-            <DataTable rows={result.errors} columns={[cell('row', 'Riga'), cell('error', 'Errore')]} />
+            <DataTable rows={result.errors} columns={[...fileColumn, cell('row', 'Riga'), cell('error', 'Errore')]} />
           ) : (
             <p role="status">{tr('Nessun errore rilevato.')}</p>
           )}
@@ -423,11 +495,12 @@ export function ImportPanel({
                   organization_id: org,
                   profile,
                   staged_hash: result.staged_hash,
+                  staged_efforts_hash: result.staged_efforts_hash ?? null,
                   plan_hash: result.plan_hash,
                   mode,
                   reason
                 });
-                setResult(null);
+                choose({});
                 await refresh();
               })
             }

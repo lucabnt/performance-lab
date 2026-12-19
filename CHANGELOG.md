@@ -1,5 +1,12 @@
 # Changelog
 
+## 19 dicembre 2026 — importazione CSV dei test a prove (IMPORT-PROVE-01, sorgenti)
+
+- Nuovo import **Test a prove (FTP, FTHR)** in Archivio e scambio → Importa e in Test e analisi: due file caricati insieme (una riga per test, una per prova), un'unica anteprima e conferma, anche in modalità «Correggi lo storico». Prove, durate e calcoli vengono dal protocollo a prove già definito, quindi vale per 2 × 8, 20 o 30 minuti, 3-5-7 e altri.
+- FTP e soglia sono calcolate dal protocollo e confrontate con `soglia_w`; la FTHR del file resta quella dichiarata, con la sua origine. Cadenza, segnale FC interrotto e note di ogni prova sono conservati, anche dopo una correzione dall'editor.
+- L'export dello storico comprende `test_prove.csv` e `test_prove_dettaglio.csv`, reimportabili.
+- Correzioni: una riga di tipo `ftp` (o `prove`) non blocca più l'import dei protocolli; i test FTP sono rifiutati nel tracciato aerobico, dove la FTP diventava Watt Soglia; un codice presente solo come protocollo storico aerobico non impedisce di creare il protocollo a prove.
+
 ## 19 dicembre 2026 — versione 0.12.0 (sorgenti)
 
 - Versione prodotto **0.12.0** (Android `versionCode` 1200), con i test aerobici a prove descritti sotto. Il numero cambia perché la 0.11.0-alpha.1, già pubblicata, non gestisce questi test: così si riconosce quali dispositivi vanno aggiornati.

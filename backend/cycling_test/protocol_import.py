@@ -14,6 +14,8 @@ from .csv_update import DEFAULT_REASON, diff
 
 COLUMNS = ['protocollo_id', 'tipo', 'ergometro', 'partenza_w', 'incremento_w', 'gradino_s', 'descrizione', 'note']
 TYPES = ('aerobico', 'anaerobico')
+# Tests made of efforts: phases and calculations are defined in Protocols, never by this file.
+EFFORT_TYPES = ('ftp', 'prove')
 
 
 def ramp_of(row):
@@ -66,8 +68,20 @@ def plan_protocols(store, org, raw, mode='create'):
             if code in seen:
                 raise ValueError('Codice protocollo ripetuto nel file.')
             seen.add(code)
+            if kind in EFFORT_TYPES:
+                defined = any(p.get('test_type') == 'efforts' and p.get('family') == code for p in protocols)
+                notices.append(
+                    {
+                        'row': i,
+                        'message': f'{code}: protocollo a prove già definito nella sezione Protocolli, da versionare lì.'
+                        if defined
+                        else f'{code}: protocollo a prove non importato; crearlo nella sezione Protocolli (Aerobico a prove), con le sue fasi e i suoi calcoli.',
+                    }
+                )
+                skipped += 1
+                continue
             if kind not in TYPES:
-                raise ValueError('tipo deve essere aerobico oppure anaerobico.')
+                raise ValueError('tipo deve essere aerobico, anaerobico, ftp oppure prove.')
             ramp = ramp_of(r)
             if kind == 'anaerobico':
                 if ramp:

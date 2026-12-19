@@ -518,7 +518,11 @@ export function EffortResults({analysis}: {analysis: Row}) {
           ['ftp_wkg', L('FTP relativa', 'Relative FTP'), 'W/kg'],
           ['threshold_w', L('Soglia', 'Threshold'), 'W'],
           ['fthr_bpm', 'FTHR', 'bpm'],
-          ['fc_max_test_bpm', L('FC massima mantenuta 5 s', 'Maximum HR held 5 s'), 'bpm']
+          [
+            'fc_max_test_bpm',
+            traced ? L('FC massima mantenuta 5 s', 'Maximum HR held 5 s') : L('FC massima', 'Maximum HR'),
+            'bpm'
+          ]
         ]
           .filter(([k]) => a[k] != null || (a.references || []).some((r: Row) => r.result === k))
           .map(([k, name, unit]) => (
@@ -528,13 +532,15 @@ export function EffortResults({analysis}: {analysis: Row}) {
                 {numberText(a[k])} {unit}
               </strong>
               <span>
-                {(a.references || []).find((r: Row) => r.result === k)
-                  ? L('Stima provvisoria', 'Provisional estimate')
-                  : k === 'ftp_wkg'
-                    ? L('Peso associato al test', 'Weight associated with this test')
-                    : traced
-                      ? L('Dalle finestre delle prove', 'From the effort windows')
-                      : L('Risultato dichiarato', 'Stated result')}
+                {a.declared_references?.[k]
+                  ? L('Dichiarata nel file', 'Stated in the file')
+                  : (a.references || []).find((r: Row) => r.result === k)
+                    ? L('Stima provvisoria', 'Provisional estimate')
+                    : k === 'ftp_wkg'
+                      ? L('Peso associato al test', 'Weight associated with this test')
+                      : traced
+                        ? L('Dalle finestre delle prove', 'From the effort windows')
+                        : L('Risultato dichiarato', 'Stated result')}
               </span>
             </div>
           ))}
@@ -752,6 +758,7 @@ export function EffortTestEditor({
               ['misurato', 'Misurato', 'Measured'],
               ['arrotondato', 'Arrotondato', 'Rounded'],
               ['dichiarato', 'Dichiarato', 'Declared'],
+              ['derivato', 'Derivato', 'Derived'],
               ['stimato', 'Stimato', 'Estimated']
             ].map(([k, it, en]) => (
               <option key={k} value={k}>

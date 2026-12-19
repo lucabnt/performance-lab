@@ -48,7 +48,15 @@ def rows(test):
         for e in a.get('efforts', [])
     ]
     references = [[r['description'], val(r['value']), val(r['unrounded'])] for r in a.get('references', [])]
-    calculated = {r['result'] for r in a.get('references', [])}
+    declared = a.get('declared_references') or {}
+    calculated = {r['result'] for r in a.get('references', [])} | set(declared)
+    origin = (
+        'tracciato'
+        if a['source'] == 'computed'
+        else 'file CSV'
+        if test.get('entry_source') == 'csv'
+        else 'inserimento manuale'
+    )
     summary = [
         row
         for key, row in (
@@ -56,7 +64,10 @@ def rows(test):
             ('ftp_w', ('FTP / peso (W/kg)', val(a.get('ftp_wkg')))),
             ('threshold_w', ('Soglia stimata (W)', val(a.get('threshold_w')))),
             ('threshold_w', ('Soglia / peso (W/kg)', val(a.get('threshold_wkg')))),
-            ('fthr_bpm', ('FTHR stimata (bpm)', val(a.get('fthr_bpm')))),
+            (
+                'fthr_bpm',
+                ('FTHR dichiarata (bpm)' if 'fthr_bpm' in declared else 'FTHR stimata (bpm)', val(a.get('fthr_bpm'))),
+            ),
         )
         if key in calculated
     ] + [
@@ -66,7 +77,7 @@ def rows(test):
         ),
         ('Peso (kg)', val(test['settings'].get('weight_kg'))),
         ('Fonte peso', test['settings'].get('weight_source', 'dichiarato')),
-        ('Origine dei valori', 'tracciato' if a['source'] == 'computed' else 'inserimento manuale'),
+        ('Origine dei valori', origin),
     ]
     source = a['protocol_snapshot']['spec'].get('method_source')
     if source:
@@ -202,7 +213,13 @@ def render(test, athlete, protocol, format, language='it', organization=None):
     story += [
         p('Provenienza', 'Heading2'),
         p(
-            ('Tracciato' if a['source'] == 'computed' else 'Inserimento manuale')
+            (
+                'Tracciato'
+                if a['source'] == 'computed'
+                else 'File CSV'
+                if test.get('entry_source') == 'csv'
+                else 'Inserimento manuale'
+            )
             + ' | motore '
             + a['engine']
             + ' | revisione '

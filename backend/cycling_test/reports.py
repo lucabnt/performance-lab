@@ -20,6 +20,8 @@ from .csv_update import current_fields
 
 RENDERER_VERSION = '0.10-vo2-1'
 CSV_HEADERS = {
+    'test_prove': 'test_id,atleta_id,data,protocollo_id,protocollo_versione,peso_kg,peso_fonte,soglia_w,coeff_soglia,soglia_origine,fc_max_riferimento_bpm,fc_max_riferimento_fonte,fthr_bpm,fthr_pct_fcmax,note',
+    'test_prove_dettaglio': 'test_id,prova_n,durata_s,finestra_analisi_s,media_w,fc_media_bpm,fc_max_test_bpm,cadenza_media_rpm,cadenza_max_rpm,segnale_fc_interrotto,note',
     'test_anaerobico': ANAEROBIC_HEADER,
     "atleti": "atleta_id,cognome,nome,anno_nascita,anno_nascita_confermato,origine_anno_nascita,sesso,attivo,note",
     "antropometria": "atleta_id,data,peso_kg,statura_cm,altezza_perineale_cm,peso_fonte,origine",
@@ -560,6 +562,12 @@ def export_csv(store, organization_id):
                     'weight_reason': result.get('weight_reason'),
                 }
             )
+        if t.get('test_type') == 'efforts':
+            from .effort_import import csv_rows
+
+            test_row, effort_rows = csv_rows(t, protocol)
+            rows['test_prove'].append({**test_row, 'test_id': t['id'], 'atleta_id': t['athlete_id']})
+            rows['test_prove_dettaglio'] += [{**r, 'test_id': t['id']} for r in effort_rows]
         if t.get('test_type') in ('custom', 'efforts'):
             versions.append({'test_id': t['id'], 'protocol_version_id': protocol['id'], 'version': protocol['version']})
             continue

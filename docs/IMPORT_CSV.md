@@ -92,6 +92,36 @@ Compilare `tipo_test` con `sprint`, `wingate15` o `wingate30`, e `durata_s` risp
 
 Il codice storico `ANA-15-070` resta associato a 15 s e 0,70 N·m/kg anche nei CSV privi di tipo e durata. Se tali colonne vengono compilate, devono essere coerenti; un altro tipo o carico richiede un codice distinto. Non estendere quelle condizioni agli altri protocolli.
 
+## Test a prove — 19 dicembre 2026 (IMPORT-PROVE-01)
+
+Per i test fatti di prove di durata fissa (2 × 8, 20 o 30 minuti, 3-5-7 e altri). Prima si crea il protocollo in **Protocolli → Aerobico a prove**, con lo stesso codice usato nei file; poi in **Importa → Test a prove (FTP, FTHR)** si scelgono i due file. L'anteprima parte quando ci sono entrambi.
+
+File dei test, una riga per test:
+
+```csv
+test_id,atleta_id,data,protocollo_id,protocollo_versione,peso_kg,peso_fonte,soglia_w,coeff_soglia,soglia_origine,fc_max_riferimento_bpm,fc_max_riferimento_fonte,fthr_bpm,fthr_pct_fcmax,note
+```
+
+File delle prove, una riga per prova:
+
+```csv
+test_id,prova_n,durata_s,finestra_analisi_s,media_w,fc_media_bpm,fc_max_test_bpm,cadenza_media_rpm,cadenza_max_rpm,segnale_fc_interrotto,note
+```
+
+Obbligatorie: `test_id`, `atleta_id`, `data`, `protocollo_id` nel primo file; `test_id`, `prova_n`, `durata_s` nel secondo. I file `test_ftp.csv` e `test_ftp_prove.csv` di athletes-test v2.6 si caricano senza modifiche.
+
+- **Protocollo:** numero e durata delle prove devono coincidere con una versione attiva. Fra versioni successive vale l'ultima; `protocollo_versione` ne indica una precisa.
+- **FTP e soglia** sono calcolate dal protocollo. Se `soglia_w` o `coeff_soglia` differiscono compare un avviso e vale il calcolo; il valore del file è conservato. `soglia_w` si riferisce alla FTP quando il protocollo la calcola, altrimenti alla soglia: le due non vengono mai scambiate.
+- **FTHR:** `fthr_bpm` resta quella del file, con `fthr_pct_fcmax`, FC massima di riferimento e fonte riportate nel test. Una diversa FTHR calcolata dal protocollo viene segnalata.
+- **FC massima di riferimento:** come nei test aerobici, entra fra i valori disponibili per il profilo dell'atleta con la data del test.
+- **`finestra_analisi_s`:** parte finale della prova a cui si riferiscono le medie, per esempio 1200 per gli ultimi 20 minuti di una prova di 30. Deve coincidere con il protocollo; se manca, l'anteprima ricorda quale finestra è stata assunta.
+- **`peso_fonte`:** oltre ai valori abituali è accettato `da_confermare`, registrato come «dichiarato» con avviso.
+- **Correggi lo storico:** confronta con il contenuto attuale del test, comprese le correzioni fatte dall'editor; le colonne assenti non cambiano. I test con tracciato si correggono dal dettaglio.
+
+Non caricare questi file come «Test aerobici»: vengono rifiutati. Un test FTP importato così in precedenza va eliminato dal suo dettaglio prima di importarlo qui. L'export dello storico produce `test_prove.csv` e `test_prove_dettaglio.csv` con le stesse colonne.
+
+Nel tracciato dei protocolli le righe di tipo `ftp` o `prove` vengono saltate con un avviso: fasi e calcoli si definiscono solo in Protocolli.
+
 ## Testi protetti dalle formule — 14 novembre 2026
 
 Negli export CSV di Fuorigiri i testi che iniziano con `=`, `+`, `-`, `@`, tabulazione o a capo sono preceduti da un apice (`'`), così un foglio di calcolo li mostra come testo invece di eseguirli come formule. I numeri restano invariati, anche quelli negativi. L'import rimuove l'apice: esportare e reimportare restituisce gli stessi testi. Un testo che inizia per apice seguito da uno di quei caratteri va quindi scritto con un apice in più.

@@ -204,7 +204,7 @@ if (android) saveSelection(rememberedSelection(sessionStorage, localStorage), se
 const contextualCsvProfiles: Record<string, readonly string[]> = {
   'csv-athletes': ['atleti'],
   'csv-memberships': ['appartenenze'],
-  'csv-tests': ['test_aerobico', 'test_anaerobico'],
+  'csv-tests': ['test_aerobico', 'test_anaerobico', 'test_prove'],
   'csv-measurements': ['antropometria']
 };
 
@@ -1737,7 +1737,7 @@ function App() {
                       <h2>{tr('Esporta lo storico')}</h2>
                       <p>
                         {tr(
-                          'CSV di anagrafiche, antropometria, incrementali e anaerobici, dati estesi e manifest delle versioni.'
+                          'CSV di anagrafiche, antropometria, incrementali, anaerobici e test a prove, dati estesi e manifest delle versioni.'
                         )}
                       </p>
                       <button onClick={() => run(() => download('export/' + org, 'storico-csv.zip'))}>

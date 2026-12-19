@@ -1,5 +1,12 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 19 dicembre 2026 — importazione CSV dei test a prove (IMPORT-PROVE-01, sorgenti)
+
+- **Test automatici:** nuovo `tests/test_effort_import.py` (7 test, dati sintetici): FTP calcolata e FTHR dichiarata, correzione dello storico, correzione dall'editor senza perdita dei dati importati, differenze segnalate, protocolli 3-5-7, 20 e 30 minuti, errori e versioni, tracciato sbagliato, riga `ftp` nei protocolli, intestazioni inglesi, export reimportato senza modifiche, annullamento del lotto. Suite Python: 401 superati, 1 saltato. Build, test dei modelli, formato, linter, versioni e common riusciti.
+- **File reali di athletes-test v2.6** (fuori dalla repository, archivio temporaneo eliminato): i sette CSV si importano senza errori; ripetuti, non creano doppioni. Quattro test FTP con FTP e FTHR uguali al file. `test_ftp.csv` come «Test aerobici» viene rifiutato.
+- **GUI** su archivio nuovo `.local/qa-import-prove-20261219-01`, dati sintetici: scelta dei due file, anteprima con avvisi, conferma, dettaglio del test, correzione dall'editor (FTHR, cadenza e ID conservati), errore di durata in inglese con conferma disattivata. Corretta nel dettaglio l'etichetta della FTHR dichiarata.
+- Non provato: Android, Python 3.12, sync e backup dei test importati (stessi tipi di record dei test a prove già verificati il 15 dicembre), PDF controllato come immagine. Messaggi di errore e avvisi dell'import restano in italiano anche nell'interfaccia inglese. Nessuna schermata nuova in galleria.
+
 ## 15 dicembre 2026 — test a prove: backup, sync e client già distribuiti (sorgenti)
 
 - **Backup e ripristino** (`tests/test_efforts.py`, 8 superati): archivio con protocollo a prove, test manuale e test da tracciato. Backup v3 in chiaro e `.fgbak` ripristinati come archivi indipendenti con revisioni e oggetti identici; zone, report PDF e una nuova correzione funzionano.

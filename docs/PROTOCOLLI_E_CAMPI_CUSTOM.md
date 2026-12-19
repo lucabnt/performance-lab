@@ -24,7 +24,7 @@ Nel test si inseriscono a mano potenza media, FC media ed eventualmente FC massi
 
 FTP, soglia e FTHR calcolate sono **stime provvisorie** del metodo del protocollo: nei riferimenti dell'atleta compaiono con stato «provvisorio». Non c'è MAP. Le zone salvate con il test usano lo schema del protocollo o della società; quelle del protocollo non vengono sostituite da un periodo della società applicato al passato.
 
-Limiti della prima versione: tempo in zona solo sull'intera sessione (non per prova); nessuna importazione CSV dei test a prove; l'export CSV aerobico non li include (restano nell'export esteso dell'archivio); i client 0.10 e 0.11 precedenti non conoscono questa famiglia.
+Limiti della prima versione: tempo in zona solo sull'intera sessione (non per prova); l'importazione CSV riguarda solo valori dichiarati, senza tracciato ([guida](IMPORT_CSV.md#test-a-prove--19-dicembre-2026-import-prove-01)); la potenza critica da più prove non viene calcolata; i client 0.10 e 0.11 precedenti non conoscono questa famiglia.
 
 ## Codice del protocollo
 

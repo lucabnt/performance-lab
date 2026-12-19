@@ -1008,8 +1008,8 @@ Object.assign(translations, {
   's · durata dello sforzo': 's · effort duration',
   'Durata libera · osservazioni personalizzate': 'Free duration · custom observations',
   'Solo scheda · durata non definita': 'Record sheet only · duration not defined',
-  'CSV di anagrafiche, antropometria, incrementali e anaerobici, dati estesi e manifest delle versioni.':
-    'CSV files of athlete records, anthropometry, incremental and anaerobic tests, extended data and version manifest.',
+  'CSV di anagrafiche, antropometria, incrementali, anaerobici e test a prove, dati estesi e manifest delle versioni.':
+    'CSV files of athlete records, anthropometry, incremental, anaerobic and effort tests, extended data and version manifest.',
   'Lo scambio comprende tutto questo archivio: è bloccato se contiene più società. Scambio precedente senza identità firmate. Preferire una società separata con inviti personali; conservare la chiave separatamente.':
     'The exchange covers this whole archive and is blocked if it contains more than one club. Legacy exchange without signed identities. Prefer a separate club with personal invitations; keep the key separately.',
   'Chiave creata. Copiala dal campo con un gestore di password e conservala prima di chiudere.':
@@ -1449,5 +1449,36 @@ export function trEffort(text: string) {
     const m = re.exec(text);
     if (m) return f(m);
   }
+  const declared =
+    /^FTHR dichiarata nel file: ([\d,]+) bpm(?:, ([\d,]+) × FC massima di riferimento ([\d,]+) bpm)?(?: \((.+)\))?\.$/.exec(
+      text
+    );
+  if (declared) {
+    const n = (v: string) => v.replace(',', '.');
+    return (
+      `FTHR stated in the file: ${n(declared[1])} bpm` +
+      (declared[2] ? `, ${n(declared[2])} × reference maximum HR ${n(declared[3])} bpm` : '') +
+      (declared[4] ? ` (${declared[4]})` : '') +
+      '.'
+    );
+  }
   return trBackend(text);
 }
+Object.assign(translations, {
+  'Test a prove (FTP, FTHR)': 'Effort tests (FTP, FTHR)',
+  'Prove · W': 'Efforts · W',
+  'FTP · W': 'FTP · W',
+  'FTHR · bpm': 'FTHR · bpm',
+  'Scarica modello CSV delle prove': 'Download efforts CSV template',
+  'Modello delle prove in inglese': 'Efforts template with English headers',
+  'File dei test (una riga per test)': 'Tests file (one row per test)',
+  'File delle prove (una riga per prova)': 'Efforts file (one row per effort)',
+  'Scegli anche l’altro file: l’anteprima parte quando ci sono entrambi.':
+    'Choose the other file too: the preview starts when both are present.',
+  'File delle prove, colonne obbligatorie:': 'Efforts file, required columns:',
+  'File delle prove:': 'Efforts file:',
+  'Una riga per test, da caricare insieme al file delle prove. Il protocollo a prove con lo stesso codice deve già esistere in Protocolli: FTP e soglia sono calcolate dal protocollo e confrontate con soglia_w; fthr_bpm resta quella dichiarata.':
+    'One row per test, loaded together with the efforts file. The effort protocol with the same code must already exist in Protocols: FTP and threshold are computed by the protocol and compared with soglia_w; fthr_bpm stays as stated.',
+  'Una riga per prova, collegata al test da test_id e numerata da 1. La durata deve coincidere con quella del protocollo.':
+    'One row per effort, linked to the test by test_id and numbered from 1. The duration must match the protocol.'
+});

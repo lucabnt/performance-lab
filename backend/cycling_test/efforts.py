@@ -359,7 +359,7 @@ def zone_schemes(spec, organization, on):
     return out, origins
 
 
-def analyze(spec, efforts, settings, samples, organization, on, source):
+def analyze(spec, efforts, settings, samples, organization, on, source, declared=None):
     from .zones import calculate
 
     references = [compute(c, efforts) for c in spec.get('calculations', [])]
@@ -394,6 +394,14 @@ def analyze(spec, efforts, settings, samples, organization, on, source):
                 + ', '.join(map(str, r['missing_efforts']))
                 + '.'
             )
+    if declared:
+        # A stated value keeps its origin; the protocol calculation stays visible among the references.
+        a['declared_references'] = declared
+        for key, d in declared.items():
+            a[key] = d['value']
+            estimated = [k for k in a['estimated_keys'] if k != key]
+            a['estimated_keys'] = estimated + ([key] if d.get('fraction') else [])
+            a['warnings'].append(describe_declared(d))
     if a['threshold_w'] is not None:
         a['threshold_source'] = 'stimata_protocollo'
     weight = settings.get('weight_kg')
@@ -421,7 +429,7 @@ def analyze(spec, efforts, settings, samples, organization, on, source):
     a['zones'] = [calculate(deepcopy(s), a.get(s['reference']), samples, start, stop) for s in schemes]
     a['zone_sources'] = origins
     a['zone_source'] = origins['hr'] if origins['hr'] == origins['power'] else 'mixed'
-    calculated = {r['result'] for r in references}
+    calculated = {r['result'] for r in references} | set(declared or {})
     for s in schemes:
         # FTP and threshold power are different references: never swap one for the other.
         if s['reference'] not in calculated:
@@ -496,6 +504,72 @@ class SuggestInput(Model):
     trace_hash: str
 
 
+def assemble(
+    store,
+    athlete,
+    protocol,
+    *,
+    on,
+    settings,
+    efforts,
+    notes='',
+    samples=(),
+    objects=(),
+    trace_hash=None,
+    reason='',
+    declared=None,
+    entry_source=None,
+):
+    """Test record from measured or declared efforts, shared by the editor and the CSV import."""
+    spec = protocol['efforts_spec']
+    samples = list(samples)
+    try:
+        organization = store.get(athlete['organization_id'])
+    except KeyError:
+        organization = None
+    source = 'computed' if trace_hash else 'manual'
+    analysis = analyze(spec, efforts, settings, samples, organization, on, source, declared)
+    analysis['protocol_snapshot'] = {
+        'id': protocol['id'],
+        'version': protocol['version'],
+        'spec': spec,
+        'hash': hashlib.sha256(encoded(spec).encode()).hexdigest(),
+    }
+    analysis = attach(analysis, protocol, settings)
+    return {
+        'organization_id': athlete['organization_id'],
+        'athlete_id': athlete['id'],
+        'athlete_snapshot': athlete,
+        'protocol_id': protocol['id'],
+        'test_type': TEST_TYPE,
+        'date': on,
+        'historical': not trace_hash,
+        'entry_source': entry_source or ('trace' if trace_hash else 'manuale'),
+        'trace_hash': trace_hash,
+        'samples': samples,
+        'settings': settings,
+        'analysis': analysis,
+        'notes': notes,
+        'reason': reason,
+        'objects': list(objects),
+        'group_ids': [],
+    }
+
+
+def describe_declared(d):
+    """Origin of an FTHR stated by an imported file."""
+    text = f'FTHR dichiarata nel file: {number_text(d["value"])} bpm'
+    if d.get('fraction') and d.get('hr_max_bpm'):
+        text += f', {number_text(d["fraction"])} × FC massima di riferimento {number_text(d["hr_max_bpm"])} bpm'
+    if d.get('hr_max_source'):
+        text += f' ({d["hr_max_source"]})'
+    return text + '.'
+
+
+# Details of a declared effort that the editor does not show and must not lose.
+EFFORT_DETAILS = ('cadence_rpm', 'cadence_max_rpm', 'hr_interrupted', 'notes')
+
+
 def install_api(app, store):
     def require(id, kind):
         record = store.get(id)
@@ -510,7 +584,10 @@ def install_api(app, store):
         siblings = [
             p
             for p in store.list('protocol')
-            if p.get('organization_id') == data.organization_id and p['family'] == code
+            if p.get('organization_id') == data.organization_id
+            and p['family'] == code
+            # A code met only in historical aerobic imports has no definition to continue from.
+            and (is_efforts(p) or not p.get('historical'))
         ]
         if any(p['version'] == data.version for p in siblings):
             raise ValueError('Codice e versione del protocollo già presenti.')
@@ -571,7 +648,7 @@ def install_api(app, store):
             raise ValueError('Selezionare un protocollo a prove.')
         return suggest(json.loads(store.read_object(data.trace_hash)), p['efforts_spec'])
 
-    def prepare(data, editing=False):
+    def prepare(data, editing=False, old=None):
         athlete = require(data.athlete_id, 'athlete')
         p = require(data.protocol_id, 'protocol')
         if not is_efforts(p):
@@ -583,6 +660,7 @@ def install_api(app, store):
         spec = p['efforts_spec']
         settings = data.settings.model_dump()
         samples, objects = [], []
+        stored = (old or {}).get('analysis', {})
         if data.trace_hash:
             trace = json.loads(store.read_object(data.trace_hash))
             samples = trace['samples']
@@ -593,46 +671,38 @@ def install_api(app, store):
             settings['offset_s'] = efforts[0]['start_s']
             settings['end_s'] = efforts[-1]['end_s']
             settings['effort_windows'] = [{'start_s': e['start_s'], 'end_s': e['end_s']} for e in efforts]
-            source = 'computed'
         else:
             settings['windows'] = []
             efforts = manual_efforts(spec, data.manual)
-            source = 'manual'
-        try:
-            organization = store.get(athlete['organization_id'])
-        except KeyError:
-            organization = None
-        analysis = analyze(spec, efforts, settings, samples, organization, data.date.isoformat(), source)
-        analysis['protocol_snapshot'] = {
-            'id': p['id'],
-            'version': p['version'],
-            'spec': spec,
-            'hash': hashlib.sha256(encoded(spec).encode()).hexdigest(),
-        }
-        analysis = attach(analysis, p, settings)
-        return {
-            'organization_id': athlete['organization_id'],
-            'athlete_id': athlete['id'],
-            'athlete_snapshot': athlete,
-            'protocol_id': p['id'],
-            'test_type': TEST_TYPE,
-            'date': data.date.isoformat(),
-            'historical': not bool(data.trace_hash),
-            'entry_source': 'trace' if data.trace_hash else 'manuale',
-            'trace_hash': data.trace_hash,
-            'samples': samples,
-            'settings': settings,
-            'analysis': analysis,
-            'notes': data.notes,
-            'reason': data.reason,
-            'objects': objects,
-            'group_ids': [],
-        }
+            if old and not old.get('trace_hash'):
+                for e, before in zip(efforts, stored['efforts']):
+                    e.update({k: before[k] for k in EFFORT_DETAILS if before.get(k) is not None})
+        return assemble(
+            store,
+            athlete,
+            p,
+            on=data.date.isoformat(),
+            settings=settings,
+            efforts=efforts,
+            notes=data.notes,
+            samples=samples,
+            objects=objects,
+            trace_hash=data.trace_hash,
+            reason=data.reason,
+            declared=stored.get('declared_references'),
+        )
 
     @app.post('/api/v1/efforts/preview')
     @viewer_allowed
     def preview(data: TestInput):
-        return prepare(data, editing=bool(data.revision))['analysis']
+        # The stored test being corrected provides the declared values the form does not carry.
+        old = None
+        if data.revision:
+            old = next(
+                (t for t in store.list('test') if t['revision'] == data.revision and is_efforts(t)),
+                None,
+            )
+        return prepare(data, bool(data.revision), old)['analysis']
 
     @app.post('/api/v1/efforts/tests')
     def save(data: TestInput):
@@ -647,4 +717,9 @@ def install_api(app, store):
             raise ValueError('Motivare la correzione.')
         if data.athlete_id != old['athlete_id'] or data.protocol_id != old['protocol_id']:
             raise ValueError('Non cambiare atleta o protocollo durante una revisione.')
-        return store.save('test', prepare(data, True), id=id, base=data.revision)
+        payload = prepare(data, True, old)
+        # Identity and original columns of an imported test survive a correction.
+        payload.update({k: old[k] for k in ('external_id', 'import_hash', 'historical_fields') if k in old})
+        if old.get('entry_source') == 'csv' and not data.trace_hash:
+            payload['entry_source'] = 'csv'
+        return store.save('test', payload, id=id, base=data.revision)

@@ -369,7 +369,11 @@ def install_features(app, store, require, download, preview):
 
     @app.post('/api/v1/import/preview')
     def import_preview(
-        file: UploadFile, organization_id: str = Form(), profile: str = Form(), mode: str = Form('create')
+        file: UploadFile,
+        organization_id: str = Form(),
+        profile: str = Form(),
+        mode: str = Form('create'),
+        efforts_file: UploadFile | None = None,
     ):
         from .csv_import import plan_import, plan_digest
 
@@ -377,8 +381,12 @@ def install_features(app, store, require, download, preview):
         raw = file.file.read(30_000_001)
         if len(raw) > 30_000_000:
             raise ValueError('CSV troppo grande.')
-        result = plan_import(store, organization_id, profile, raw, mode)
+        efforts_raw = efforts_file.file.read(30_000_001) if efforts_file else None
+        if efforts_raw and len(efforts_raw) > 30_000_000:
+            raise ValueError('CSV troppo grande.')
+        result = plan_import(store, organization_id, profile, raw, mode, efforts_raw)
         digest = store.object(raw)
+        efforts_digest = store.object(efforts_raw) if efforts_raw is not None else None
         athletes = {a['id']: a for a in store.list('athlete') if a['organization_id'] == organization_id}
         protocols = {p['id']: p for p in store.list('protocol')}
         protocols.update({p['id']: p for kind, p in result['entries'] if kind == 'protocol'})
@@ -427,6 +435,7 @@ def install_features(app, store, require, download, preview):
             k: v for k, v in result.items() if k not in ('entries', 'bases', 'integrated_fields', 'preview_rows')
         } | {
             'staged_hash': digest,
+            'staged_efforts_hash': efforts_digest,
             'plan_hash': plan_digest(result),
             'ready': len(result['entries']),
             'ready_rows': len(records),
@@ -442,6 +451,7 @@ def install_features(app, store, require, download, preview):
         organization_id: str
         profile: str
         staged_hash: str
+        staged_efforts_hash: str | None = None
         plan_hash: str | None = None
         mode: Literal['create', 'update'] = 'create'
         reason: str = Field(default='', max_length=1000)
@@ -452,7 +462,10 @@ def install_features(app, store, require, download, preview):
         from .store import ConflictError
 
         require(data.organization_id, 'organization')
-        result = plan_import(store, data.organization_id, data.profile, store.read_object(data.staged_hash), data.mode)
+        efforts_raw = store.read_object(data.staged_efforts_hash) if data.staged_efforts_hash else None
+        result = plan_import(
+            store, data.organization_id, data.profile, store.read_object(data.staged_hash), data.mode, efforts_raw
+        )
         if result['errors']:
             raise ValueError('Correggere tutte le righe segnalate prima del commit.')
         if (data.plan_hash is not None and data.plan_hash != plan_digest(result)) or (
@@ -470,7 +483,7 @@ def install_features(app, store, require, download, preview):
             'source_hash': result.get('source_hash'),
             'mode': data.mode,
             'profile': data.profile,
-            'objects': [data.staged_hash],
+            'objects': [data.staged_hash] + ([data.staged_efforts_hash] if data.staged_efforts_hash else []),
             'record_ids': [p['id'] for _, p in result['entries']],
         }
         records = (

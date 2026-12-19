@@ -125,7 +125,12 @@ export function TestZones({test, api, run}: {test: Row; api: any; run: any}) {
                 : 'Intervalli mancanti ricavati per la visualizzazione dai riferimenti salvati; il test archiviato non è stato riscritto.'}
             </p>
           )}
-          <ZoneBounds zones={zones} estimated={test.analysis?.estimated_keys || []} />
+          <ZoneBounds
+            zones={zones}
+            estimated={(test.analysis?.estimated_keys || []).filter(
+              (k: string) => !test.analysis?.declared_references?.[k]
+            )}
+          />
         </>
       ) : (
         <p role="status">{en ? 'Loading zones…' : 'Caricamento zone…'}</p>

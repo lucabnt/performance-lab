@@ -29,6 +29,14 @@ SCHEMAS = {
         'required': ['test_id', 'atleta_id', 'data', 'protocollo_id'],
         'rule': 'Risultati facoltativi: i valori assenti restano vuoti, mai zero. pstep_w è la potenza dell’ultimo step completo (MAP di Fuorigiri), pint_w la potenza interpolata; pmax_referto_w resta il massimo a referto e non diventa MAP.',
     },
+    'test_prove': {
+        'required': ['test_id', 'atleta_id', 'data', 'protocollo_id'],
+        'rule': 'Una riga per test, da caricare insieme al file delle prove. Il protocollo a prove con lo stesso codice deve già esistere in Protocolli: FTP e soglia sono calcolate dal protocollo e confrontate con soglia_w; fthr_bpm resta quella dichiarata.',
+    },
+    'test_prove_dettaglio': {
+        'required': ['test_id', 'prova_n', 'durata_s'],
+        'rule': 'Una riga per prova, collegata al test da test_id e numerata da 1. La durata deve coincidere con quella del protocollo.',
+    },
     'riferimenti': {
         'required': ['atleta_id', 'data', 'tipo', 'valore'],
         'rule': 'Un riferimento per riga: tipo fc_max, fthr, fc_soglia1, fc_soglia2, soglia, p1, p2, cp oppure ftp; valore in bpm o W. Metodo facoltativo (osservata per fc_max, altrimenti dichiarato), stato misurato o provvisorio, contesto laboratorio, test_interno, gara, allenamento o altro. Le stime non si importano: si calcolano nel profilo.',
@@ -142,13 +150,23 @@ def decode_trace_csv(raw):
     }
 
 
-def plan_import(store, org, profile, raw, mode='create'):
+def plan_import(store, org, profile, raw, mode='create', efforts_raw=None):
     from .csv_headers import normalize
 
     if mode not in ('create', 'update'):
         raise ValueError('Modalità di importazione non valida.')
     if profile not in SCHEMAS:
         raise ValueError('Profilo CSV non supportato.')
+    if profile == 'test_prove_dettaglio':
+        raise ValueError('Il file delle prove si carica insieme a quello dei test a prove.')
+    if profile == 'test_prove':
+        from .effort_import import plan_efforts
+
+        if efforts_raw is None:
+            raise ValueError('Caricare anche il file delle prove.')
+        return plan_efforts(store, org, raw, efforts_raw, mode)
+    if efforts_raw is not None:
+        raise ValueError('Il file delle prove è previsto solo per i test a prove.')
     source_hash = hashlib.sha256(raw).hexdigest()
     raw, language, header_warnings = normalize(profile, raw)
     if mode == 'update' and profile in ('antropometria', 'appartenenze'):
@@ -196,6 +214,10 @@ def _plan(store, org, profile, raw, mode):
     missing = set(SCHEMAS[profile]['required']) - set(headers)
     if missing:
         raise ValueError('Colonne obbligatorie mancanti: ' + ', '.join(sorted(missing)))
+    if profile == 'test_aerobico' and 'fc_max_riferimento_fonte' in headers and 'pstep_w' not in headers:
+        raise ValueError(
+            'Questo è un file di test a prove (FTP): importarlo come «Test a prove», con il file delle prove.'
+        )
     if len(rows) > 100000:
         raise ValueError('Troppe righe nel lotto.')
     entries, errors, skipped = [], [], 0
@@ -207,6 +229,11 @@ def _plan(store, org, profile, raw, mode):
     athletes.update({a['id']: a for a in store.list('athlete') if a['organization_id'] == org})
     protocols = {
         p['family']: p for p in store.list('protocol') if p.get('historical') and p.get('organization_id') == org
+    }
+    effort_codes = {
+        p['family']
+        for p in store.list('protocol')
+        if p.get('test_type') == 'efforts' and p.get('organization_id') == org
     }
     batch = hashlib.sha256(raw).hexdigest()
     organization = existing.get(org) or next((o for o in store.list('organization') if o['id'] == org), None)
@@ -414,6 +441,10 @@ def _plan(store, org, profile, raw, mode):
                     family = r.get('protocollo_id', '').strip()
                     if not family:
                         raise ValueError('Codice protocollo obbligatorio.')
+                    if family in effort_codes or r.get('soglia_origine', '').strip().startswith('stimata_da_ftp'):
+                        raise ValueError(
+                            'Test a prove (FTP): non è un incrementale, importarlo come «Test a prove» con il file delle prove.'
+                        )
                     if family not in protocols:
                         p = {
                             'id': str(uuid5(NAMESPACE_URL, org + '|historic-protocol|' + family)),

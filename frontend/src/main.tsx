@@ -42,7 +42,7 @@ import {DataTable, Field, RecordCards, CollapsibleFilters, FormActions, LoadingS
 import {ProtocolDesigner, NewTestChoice, CustomTestEditor, protocolType} from './protocols';
 import {TestExtensions, CustomValuesDisplay} from './customFields';
 import {AnaerobicEditor, AnaerobicResults, anaerobicTypes, anaerobicMetrics} from './anaerobic';
-import {EffortTestEditor, EffortResults, describeCalculation} from './efforts';
+import {EffortTestEditor, EffortResults, describeCalculation, effortHeadline} from './efforts';
 import './mobile';
 import {metricLabel} from './metrics';
 import {tr, language, setLanguage, trBackend} from './i18n';
@@ -2859,7 +2859,7 @@ function TestList({
                       t.test_type === 'custom'
                         ? tr('Osservazioni personalizzate')
                         : t.test_type === 'efforts'
-                          ? 'FTP ' + n(t.analysis.ftp_w, ' W')
+                          ? effortHeadline(t.analysis)
                           : anaerobicTypes[t.test_type]
                             ? tr('Picco') + ' ' + n(t.analysis.peak_w, ' W')
                             : 'MAP ' + n(t.analysis.map_w, ' W')
@@ -2911,7 +2911,7 @@ function TestList({
                       {t.test_type === 'custom'
                         ? tr('Osservazioni personalizzate')
                         : t.test_type === 'efforts'
-                          ? 'FTP ' + n(t.analysis.ftp_w, ' W')
+                          ? effortHeadline(t.analysis)
                           : anaerobicTypes[t.test_type]
                             ? tr('Picco') + ' ' + n(t.analysis.peak_w, ' W')
                             : 'MAP ' + n(t.analysis.map_w, ' W')}

@@ -400,6 +400,7 @@ export function EffortProtocol({
                     {k === 'power_w' ? 'W' : k === 'hr_bpm' ? L('FC media', 'mean HR') : L('FC massima', 'maximum HR')}
                     <input
                       type="number"
+                      step="any"
                       value={s[k] ?? ''}
                       onChange={e =>
                         setExample(x => {
@@ -504,6 +505,14 @@ export function EffortProtocol({
       </FormActions>
     </form>
   );
+}
+
+/** Main result in the lists: the first calculated reference, otherwise the powers of the efforts. */
+export function effortHeadline(a: Row) {
+  const key = ['ftp_w', 'threshold_w', 'fthr_bpm'].find(k => a[k] != null);
+  if (key) return `${pick(RESULTS[key].name)} ${numberText(a[key])} ${key === 'fthr_bpm' ? 'bpm' : 'W'}`;
+  const powers = (a.efforts || []).map((e: Row) => e.power_w);
+  return powers.some((p: any) => p != null) ? powers.map((p: any) => numberText(p)).join(' / ') + ' W' : '—';
 }
 
 export function EffortResults({analysis}: {analysis: Row}) {

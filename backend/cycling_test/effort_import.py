@@ -188,8 +188,12 @@ def build_effort(nominal, row, notices):
     }
 
 
-def build(store, athlete, protocol, row, effort_rows, notices):
-    """Test record from the two canonical rows; raises on the first invalid value."""
+def build(store, athlete, protocol, row, effort_rows, notices, stored=None):
+    """Test record from the two canonical rows; raises on the first invalid value.
+
+    ``stored`` are the settings of the test being corrected: what the files do not
+    carry, such as conditions and optional fields, stays in the new revision.
+    """
     from .efforts import Settings, assemble, manual_efforts
 
     spec = protocol['efforts_spec']
@@ -210,6 +214,8 @@ def build(store, athlete, protocol, row, effort_rows, notices):
     if source not in WEIGHT_SOURCES:
         raise ValueError('peso_fonte non valida: usare ' + ', '.join(WEIGHT_SOURCES + (UNCONFIRMED,)) + '.')
     settings = Settings(weight_kg=field(row, 'peso_kg', 0, 400), weight_source=source).model_dump()
+    if stored:
+        settings = {**settings, **stored, **{k: settings[k] for k in ('weight_kg', 'weight_source')}}
 
     fthr = field(row, 'fthr_bpm', 0, 250)
     reference = field(row, 'fc_max_riferimento_bpm', 0, 250)
@@ -383,7 +389,7 @@ def plan_efforts(store, org, raw, efforts_raw, mode='create'):
                     skipped += 1
                     continue
             messages = []
-            payload = build(store, athlete, protocol, r, details, messages)
+            payload = build(store, athlete, protocol, r, details, messages, old['settings'] if old else None)
             notices += [{'row': i, 'file': 'test', 'message': f'{source_id}: {m}'} for m in messages]
             payload['import_hash'] = digest
             if not old:
@@ -392,14 +398,12 @@ def plan_efforts(store, org, raw, efforts_raw, mode='create'):
                 )
                 entries.append(('test', payload))
                 continue
-            weight = {k: payload['settings'][k] for k in ('weight_kg', 'weight_source')}
             entries.append(
                 (
                     'test',
                     {
                         **old,
                         **payload,
-                        'settings': {**old['settings'], **weight},
                         'group_ids': old.get('group_ids', []),
                         'reason': DEFAULT_REASON,
                     },

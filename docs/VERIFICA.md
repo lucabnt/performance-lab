@@ -1,5 +1,15 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 19 dicembre 2026 — test a prove: revisione prima del candidato (sorgenti)
+
+- **Revisione del codice** da `73efdce` ad `a25827e` (TEST-PROVE-01, IMPORT-PROVE-01): tre difetti corretti, i primi due riprodotti prima con test che fallivano: finestre proposte scambiate quando la prova 2 è più forte della prova 1; campi facoltativi persi dall'analisi nella correzione da CSV; FTP stimata chiamata «dichiarata» in storici, zone e PDF.
+- **Test automatici:** `scripts/verify.py` completo, 11 passi riusciti; suite Python 420 superati, 1 saltato. Nuovi test: proposte con tre coppie di potenze e tre durate del defaticamento, tracciato incompleto, correzione CSV con campo facoltativo, etichetta FTP. Versioni Android (RT-16) su Python 3.12: 412 superati, 2 saltati; ripetuti i tre file dei test a prove dopo gli ultimi ritocchi, superati.
+- **GUI in inglese** su copia nuova `.local/qa-prove-20261219-02`, dati sintetici: CSV con prove a 250 e 262 W e defaticamento di 15 minuti, finestre proposte a 5:00 e 23:00, FTP 230 W; correzione del test con tracciato (prova 1 spostata di 60 s → 231,25 W, FTP 222 W); protocolli e storici. Due prove che il 14–15 dicembre risultavano non eseguite: lingua inglese e correzione di un test con tracciato.
+- **Tracciati sintetici di altri protocolli** (`tests/test_effort_traces.py`, 7 test): FIT con lap e sessione per 20 minuti, 30 minuti con analisi degli ultimi 20, 3-5-7 senza lap e 2 × 8 con la seconda prova più forte; CSV per 2 × 20 e 3 × 10. Potenza irregolare e deriva della FC; medie, FTP, soglia e FTHR confrontate con un calcolo indipendente dai campioni; inizi esatti dai lap, entro 10 s senza lap; report MD/PDF. Gli stessi sei protocolli importati come storico a due file danno gli stessi riferimenti del tracciato.
+- **GUI, stessi dati:** FIT da 20 minuti (finestra 20:00–40:00 proposta dal lap, FTP 249 W, FTHR 178) e import dei due CSV con 20 minuti, 3-5-7 e 30 minuti: anteprima, avviso sulla soglia diversa dal calcolo, conferma ed elenco.
+- **PDF** del test con zone del protocollo controllato come immagine.
+- Non provato: flussi dei test a prove su Android, WebDAV con test a prove, telefono reale. Nessuna schermata nuova in galleria.
+
 ## 19 dicembre 2026 — importazione CSV dei test a prove (IMPORT-PROVE-01, sorgenti)
 
 - **Test automatici:** nuovo `tests/test_effort_import.py` (7 test, dati sintetici): FTP calcolata e FTHR dichiarata, correzione dello storico, correzione dall'editor senza perdita dei dati importati, differenze segnalate, protocolli 3-5-7, 20 e 30 minuti, errori e versioni, tracciato sbagliato, riga `ftp` nei protocolli, intestazioni inglesi, export reimportato senza modifiche, annullamento del lotto. Suite Python: 401 superati, 1 saltato. Build, test dei modelli, formato, linter, versioni e common riusciti.

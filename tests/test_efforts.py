@@ -267,6 +267,29 @@ def test_laps_suggest_starts_but_never_durations():
     assert [(e['end_s'] - e['start_s'], e['power_w']) for e in efforts] == [(480, 250), (480, 240)]
 
 
+@pytest.mark.parametrize('powers', [(250, 260), (250, 240), (250, 250)])
+@pytest.mark.parametrize('cooldown', [0, 300, 1200])
+def test_suggestion_keeps_order_whatever_effort_is_stronger(powers, cooldown):
+    def power(t):
+        return powers[0] if 300 <= t < 780 else powers[1] if 1380 <= t < 1860 else 100
+
+    samples = [{'t': t, 'power': power(t), 'hr': 150} for t in range(0, 1861 + cooldown)]
+    proposal = suggest({'samples': samples}, {'phases': PHASES})
+    assert [e['start_s'] for e in proposal['efforts']] == [300, 1380]
+
+
+def test_suggestion_of_an_incomplete_trace_leaves_the_missing_effort_empty():
+    samples = [{'t': t, 'power': 250 if 300 <= t < 780 else 100, 'hr': 150} for t in range(0, 1000)]
+    proposal = suggest({'samples': samples}, {'phases': PHASES})
+    assert [(e['start_s'], e['source']) for e in proposal['efforts']] == [(300, 'best'), (None, 'none')]
+
+
+def test_shared_ftp_label_does_not_call_an_estimate_declared():
+    from cycling_test.report_labels import metric_label
+
+    assert metric_label('ftp_w') == 'FTP (W)'
+
+
 FTHR_MAX = {
     'result': 'fthr_bpm',
     'quantity': 'hr_max',

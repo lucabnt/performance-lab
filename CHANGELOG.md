@@ -1,5 +1,13 @@
 # Changelog
 
+## 19 dicembre 2026 — test a prove: revisione prima del candidato (sorgenti)
+
+- **Finestre proposte dal tracciato:** gli inizi delle prove sono scelti insieme, rispettando ordine e recuperi. Prima, se l'ultima prova era più forte della prima, la sua finestra veniva proposta per la prova 1 e la prova 2 restava vuota o finiva nel defaticamento. Con un tracciato incompleto resta vuota solo la prova che non ci sta. L'operatore conferma o sposta sempre le finestre.
+- **Correzione dello storico da CSV:** campi facoltativi e condizioni già salvati nel test restano anche nell'analisi e nei report della nuova revisione; prima sparivano dall'analisi.
+- **Etichetta FTP** negli storici, nelle zone e nei report: «FTP» invece di «FTP dichiarata», perché il valore può essere dichiarato o stimato dal protocollo. Nel referto dell'incrementale resta «FTP dichiarata».
+- **Elenco dei test:** se il protocollo non calcola la FTP compare la soglia, la FTHR o le potenze delle prove, invece di «FTP —».
+- Editor del protocollo: i valori d'esempio accettano decimali. README inglese allineato alla 0.12.0.
+
 ## 19 dicembre 2026 — importazione CSV dei test a prove (IMPORT-PROVE-01, sorgenti)
 
 - Nuovo import **Test a prove (FTP, FTHR)** in Archivio e scambio → Importa e in Test e analisi: due file caricati insieme (una riga per test, una per prova), un'unica anteprima e conferma, anche in modalità «Correggi lo storico». Prove, durate e calcoli vengono dal protocollo a prove già definito, quindi vale per 2 × 8, 20 o 30 minuti, 3-5-7 e altri.

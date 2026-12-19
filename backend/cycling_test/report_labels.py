@@ -5,7 +5,7 @@ LABELS = {
     'map_wkg': ('MAP relativa (W/kg)', 'Relative MAP (W/kg)'),
     'threshold_w': ('Watt Soglia (W)', 'Threshold power (W)'),
     'threshold_wkg': ('Soglia relativa (W/kg)', 'Relative threshold (W/kg)'),
-    'ftp_w': ('FTP dichiarata (W)', 'Declared FTP (W)'),
+    'ftp_w': ('FTP (W)', 'FTP (W)'),
     'ftp_wkg': ('FTP relativa (W/kg)', 'Relative FTP (W/kg)'),
     'weight_kg': ('Peso (kg)', 'Weight (kg)'),
     'height_cm': ('Statura (cm)', 'Height (cm)'),

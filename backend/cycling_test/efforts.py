@@ -233,42 +233,76 @@ def laps_seconds(trace):
     return sorted(set(out))
 
 
+def best_starts(power, efforts, gaps, first, end):
+    """Highest-power start of every effort, chosen together so that order and recoveries always fit.
+
+    Choosing one effort at a time would give the window of a stronger later effort to
+    an earlier one. An effort without a valid window is left out, never the others.
+    """
+    size = max(0, math.floor(end - first + 1e-9) + 1)
+    later = [(0, 0.0)] * (size + 1)
+    plans = []
+    for e, gap in zip(reversed(efforts), reversed(gaps)):
+        duration = e['duration_s']
+        step = math.ceil(duration + 0.5 * gap - 1e-9)
+        score, plan = [(0, 0.0)] * (size + 1), [None] * (size + 1)
+        for k in range(size, -1, -1):
+            # Leaving this effort out, or starting it after k; on a tie the earlier effort is the one placed.
+            score[k] = later[k]
+            if k < size and plan[k + 1] and score[k + 1] >= score[k]:
+                score[k], plan[k] = score[k + 1], plan[k + 1]
+            x = first + k
+            if k == size or x + duration > end + 1e-9:
+                continue
+            mean, coverage = power.mean(x, x + duration)
+            if mean is None or coverage < COVERAGE_MIN:
+                continue
+            count, total = later[min(k + step, size)]
+            here = (count + 1, round(total + mean, 6))
+            if here >= score[k]:
+                score[k], plan[k] = here, (k, mean)
+        plans.append((plan, step))
+        later = score
+    out, k = [], 0
+    for plan, step in reversed(plans):
+        found = plan[k]
+        out.append((found[1], first + found[0]) if found else None)
+        if found:
+            k = min(found[0] + step, size)
+    return out
+
+
 def suggest(trace, spec):
     """Proposed start of every effort; the operator confirms or moves each window."""
     samples = trace['samples']
     if len(samples) < 2:
         raise ValueError('Tracciato senza campioni sufficienti.')
     power = Cumulative(samples, 'power')
-    end = samples[-1]['t']
+    first, end = samples[0]['t'], samples[-1]['t']
     laps = laps_seconds(trace)
     efforts = efforts_of(spec['phases'])
-    cursor = samples[0]['t']
+    gaps = [b['nominal_start_s'] - a['nominal_start_s'] - a['duration_s'] for a, b in zip(efforts, efforts[1:])] + [0]
+    starts = best_starts(power, efforts, gaps, first, end)
+    cursor = first
     out = []
-    for i, e in enumerate(efforts):
-        duration = e['duration_s']
-        candidates = []
-        x = cursor
-        while x + duration <= end + 1e-9:
-            mean, coverage = power.mean(x, x + duration)
-            if mean is not None and coverage >= COVERAGE_MIN:
-                candidates.append((mean, x))
-            x += 1
-        if not candidates:
+    for i, (e, best) in enumerate(zip(efforts, starts)):
+        if not best:
             out.append({'number': e['number'], 'start_s': None, 'source': 'none', 'mean_w': None})
             continue
-        best = max(candidates, key=lambda c: (c[0], -c[1]))
+        duration, rest = e['duration_s'], 0.5 * gaps[i]
+        following = next((s[1] for s in starts[i + 1 :] if s), None)
+        limit = end if following is None else following - rest
         chosen, source = best, 'best'
         near = []
         for lap in laps:
-            if cursor <= lap and lap + duration <= end + 1e-9:
+            if cursor <= lap and lap + duration <= limit + 1e-9:
                 mean, coverage = power.mean(lap, lap + duration)
                 if mean is not None and coverage >= COVERAGE_MIN and mean >= best[0] - LAP_TOLERANCE_W:
                     near.append((mean, lap))
         if near:
             chosen, source = max(near, key=lambda c: (c[0], -c[1])), 'lap'
         out.append({'number': e['number'], 'start_s': chosen[1], 'source': source, 'mean_w': chosen[0]})
-        gap = (efforts[i + 1]['nominal_start_s'] - e['nominal_start_s'] - duration) if i + 1 < len(efforts) else 0
-        cursor = chosen[1] + duration + 0.5 * gap
+        cursor = chosen[1] + duration + rest
     return {'efforts': out, 'laps_s': laps}
 
 

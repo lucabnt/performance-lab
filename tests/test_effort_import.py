@@ -249,3 +249,29 @@ def test_templates_english_headers_export_and_undo(lab):
         p = send(*exported, mode)
         assert not p['errors'] and p['skipped'] == 1 and not p['updated'], p
     assert post(c, f'import/{batch}/undo', {'reason': 'QA'})['undone'] == 1
+
+
+def test_update_keeps_optional_fields_that_the_files_do_not_carry(lab):
+    c, org, send, commit, protocol, tests = lab
+    protocol()
+    commit(send(TESTS + ROW, EFFORTS + ROWS))
+    old = tests()[0]
+    field = {'key': 'rullo', 'label': 'Rullo', 'type': 'text', 'scope': 'test'}
+    r = c.put(
+        f'/api/v1/efforts/tests/{old["id"]}',
+        json={
+            'athlete_id': old['athlete_id'],
+            'protocol_id': old['protocol_id'],
+            'date': old['date'],
+            'settings': {'weight_kg': 60, 'extra_fields': [field], 'custom_values': {'rullo': 'Cyclus 2'}},
+            'manual': [{'power_w': 250, 'hr_bpm': 172, 'hr_max_bpm': 190}, {'power_w': 240, 'hr_bpm': 176}],
+            'revision': old['revision'],
+            'reason': 'Aggiunto il rullo',
+        },
+    )
+    assert r.status_code == 200, r.text
+    commit(send(TESTS + ROW, EFFORTS + ROWS.replace(',250,', ',290,'), 'update'), 'update')
+    t = tests()[0]
+    assert t['analysis']['efforts'][0]['power_w'] == 290
+    assert t['settings']['custom_values'] == t['analysis']['custom_values'] == {'rullo': 'Cyclus 2'}
+    assert [f['key'] for f in t['analysis']['custom_fields']] == ['rullo']

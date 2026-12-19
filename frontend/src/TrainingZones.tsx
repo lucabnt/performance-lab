@@ -26,13 +26,18 @@ export function ZoneBounds({
             {z.scheme.name} · v{z.scheme.version}
           </h3>
           <p>
-            {estimated.includes(z.scheme.reference)
+            {estimated.includes(z.reference_key ?? z.scheme.reference)
               ? ({
-                  ftp_w: en ? 'FTP estimated by the protocol' : 'FTP stimata dal protocollo',
-                  threshold_w: en ? 'Threshold estimated by the protocol' : 'Soglia stimata dal protocollo',
+                  ftp_w: en
+                    ? 'Threshold power (FTP) estimated by the protocol'
+                    : 'Potenza di soglia (FTP) stimata dal protocollo',
+                  threshold_w: en
+                    ? 'Threshold power estimated by the protocol'
+                    : 'Potenza di soglia stimata dal protocollo',
                   fthr_bpm: en ? 'FTHR estimated by the protocol' : 'FTHR stimata dal protocollo'
-                }[z.scheme.reference as string] ?? metricLabel(z.scheme.reference))
-              : metricLabel(z.scheme.reference)}
+                }[(z.reference_key ?? z.scheme.reference) as string] ??
+                metricLabel(z.reference_key ?? z.scheme.reference))
+              : metricLabel(z.reference?.key ?? z.reference_key ?? z.scheme.reference)}
             : {numberText(z.reference_value)} {z.scheme.channel === 'hr' ? 'bpm' : 'W'}
             {profile && z.reference?.origin === 'riferimento' && (
               <>
@@ -304,7 +309,7 @@ export function AthleteTrainingZones({
                     {numberText(z.reference_value)} {z.scheme.channel === 'hr' ? 'bpm' : 'W'}
                   </strong>
                   <span>
-                    {metricLabel(z.scheme.reference)}
+                    {metricLabel(z.reference?.key ?? z.reference_key ?? z.scheme.reference)}
                     {z.reference?.origin === 'riferimento'
                       ? (en ? ' · reference ' : ' · riferimento ') + z.reference.date
                       : z.test_date

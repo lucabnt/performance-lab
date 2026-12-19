@@ -60,6 +60,7 @@ def install_analysis(app, store, require, download):
     def repeat(data: Repeatability):
         from .specialist import repeatability
         from .history import METRICS
+        from . import threshold_power
         from .analysis import valid_number
 
         if not data.stable_conditions_confirmed:
@@ -85,7 +86,7 @@ def install_analysis(app, store, require, download):
             if (key, a['athlete_id']) in seen:
                 raise ValueError('Una sola coppia per atleta nello stesso insieme: evitare pseudo-replicazioni.')
             seen.add((key, a['athlete_id']))
-            x, y = a['analysis'].get(data.metric), b['analysis'].get(data.metric)
+            x, y = (threshold_power.metric(t['analysis'], data.metric) for t in (a, b))
             if not valid_number(x) or not valid_number(y):
                 raise ValueError('Metrica mancante nella coppia.')
             if data.metric.endswith('wkg') and any(t['settings'].get('weight_source') == 'stimato' for t in (a, b)):

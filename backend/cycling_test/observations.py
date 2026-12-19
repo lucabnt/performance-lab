@@ -1,6 +1,7 @@
 """Explicit inputs and derived values, shared by preview and immutable revisions."""
 
 from .zones import preset, calculate
+from . import threshold_power
 
 
 def enrich(analysis, samples, settings):
@@ -44,18 +45,21 @@ def enrich(analysis, samples, settings):
     start = settings.get('offset_s', 0)
     if parameters.get('summary_phase') == 'incremental_only':
         start = next((r['aligned_start_s'] for r in a['steps'] if r['phase'] == 'increment'), settings['end_s'])
-    a['zones'] = [
-        calculate(
+    a['zones'] = []
+    for s in schemes:
+        value, key = threshold_power.reference(references, s['reference'])
+        zone = calculate(
             s,
-            references.get(s['reference']),
+            value,
             samples,
             start,
             settings['end_s'],
             parameters.get('max_gap_s', 5),
             settings.get('excluded_intervals', []),
         )
-        for s in schemes
-    ]
+        if value is not None and key != s['reference']:
+            zone['reference_key'] = key
+        a['zones'].append(zone)
     if a.get('preset'):
         from .specialist import lactate
         from .lactate_levels import metric_key

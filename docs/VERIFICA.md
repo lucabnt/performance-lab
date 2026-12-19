@@ -1,5 +1,12 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 19 dicembre 2026 — potenza di soglia unica (SOGLIA-UNICA-01, sorgenti)
+
+- **Suite:** Python 429 superati, 1 saltato (quattro gruppi in parallelo); modelli frontend 47 superati (dopo la modifica dell'elenco atleti, che non tocca il backend); build, formati, linter, versioni, core e UI comuni riusciti.
+- **GUI web** (archivio sintetico `.local/qa-soglia-unica-20261219`, quattro test con i quattro metodi): dettaglio, zone, profilo, riferimenti, storici con quattro serie, correzione del test e scelta «Dichiarata come», editor del protocollo a prove; elenco atleti con valore da test a prove, da MAP, da riferimento del profilo e assente, ordinato per potenza. Nessun errore in console.
+- **PDF:** generati report del test, storico e archivio e controllato il testo estratto (etichette, metodo, zone), non l'impaginazione.
+- Non provato: salvataggio dalla GUI dopo il cambio «Dichiarata come», interfaccia in inglese, Android, Python 3.12, sync con client 0.10/0.11. Galleria delle schermate non aggiornata.
+
 ## 19 dicembre 2026 — test a prove: cadenza massima e tempo in zona per fase (sorgenti)
 
 - **FIT reale** (fuori dalla repository): cadenza massima 117 e 113 rpm nelle due prove, uguale al CSV della società. Un valore mantenuto 5 s, come per la FC, darebbe 111 e 107: si usa il picco registrato.
@@ -24,6 +31,7 @@
 - **Emulatore** Pixel_9 API 35 x86_64: installato sopra `rc-20261219-01` (stesso versionCode, dati conservati), hash dell'APK installato uguale a quello compilato, strumentale **OK (2 test)**, elenco Atleti visibile entro 33 s al primo avvio, nessun FATAL/ANR.
 - **Confezionamento** → `dist/candidates/Fuorigiri-0.12.0-rc-20261219-02/`: 25 checksum riverificati. SHA-256: installer `153439dc…a571`, portabile `e458faea…33c7`, APK release non firmato `bbf5b665…3e7b`, APK debug `cdca1a9a…dc2a`, sorgenti `bb0344a2…39b5`.
 - **Non eseguiti:** rifiuto dei percorsi relativi nella GUI del pacchetto (coperto dai test), test a prove nell'app Android, firma release, installazione e riapertura Windows con Defender attivo (WIN-AV-01), PC pulito, telefono ARM64, pagine 16 KB, provider cloud reali. Nessuna pubblicazione né tag.
+
 ## 19 dicembre 2026 — candidato locale rc-20261219-01 (0.12.0, Windows + Android)
 
 - **Origine:** commit `06b1059`, working tree pulito prima e dopo le build, `npm ci` e frontend nuovi. Le modifiche successive nel checkout (fra cui Vite 6.4.6) non sono incluse: confezionamento e sorgenti da un worktree pulito sullo stesso commit. Verifiche dei sorgenti nella sezione «test a prove: revisione prima del candidato».

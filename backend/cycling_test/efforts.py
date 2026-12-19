@@ -18,13 +18,14 @@ from copy import deepcopy
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 from .access import viewer_allowed
 from .store import encoded
+from . import threshold_power
 from .custom_fields import FieldDefinition, protocol_metadata, attach
 
 TEST_TYPE = 'efforts'
 ENGINE = 'efforts-1'
 RESULTS = {'ftp_w': ('power',), 'threshold_w': ('power',), 'fthr_bpm': ('hr', 'hr_max')}
 RESULT_NAMES = {'ftp_w': 'FTP', 'threshold_w': 'Soglia', 'fthr_bpm': 'FTHR'}
-REFERENCE_NAMES = {**RESULT_NAMES, 'threshold_w': 'Watt Soglia'}
+REFERENCE_NAMES = {**RESULT_NAMES, 'ftp_w': 'Potenza di soglia', 'threshold_w': 'Potenza di soglia'}
 QUANTITY_NAMES = {'power': 'potenza media', 'hr': 'FC media', 'hr_max': 'FC massima'}
 QUANTITY_FIELDS = {'power': 'power_w', 'hr': 'hr_bpm', 'hr_max': 'hr_max_bpm'}
 UNITS = {'power': 'W', 'hr': 'bpm', 'hr_max': 'bpm'}
@@ -487,12 +488,20 @@ def analyze(spec, efforts, settings, samples, organization, on, source, declared
     if source == 'manual':
         a['warnings'].append('Valori dichiarati: medie inserite manualmente, finestre non verificabili sul tracciato.')
     schemes, origins = zone_schemes(spec, organization, on)
-    a['zones'] = [zone_times(s, a.get(s['reference']), samples, efforts) for s in schemes]
+    a['zones'] = []
+    for s in schemes:
+        value, key = threshold_power.reference(a, s['reference'])
+        zone = zone_times(s, value, samples, efforts)
+        if value is not None and key != s['reference']:
+            zone['reference_key'] = key
+        a['zones'].append(zone)
     a['zone_sources'] = origins
     a['zone_source'] = origins['hr'] if origins['hr'] == origins['power'] else 'mixed'
     calculated = {r['result'] for r in references} | set(declared or {})
+    if calculated & set(threshold_power.KEYS):
+        # One quantity, two methods: either one is a valid threshold reference for the zones.
+        calculated |= set(threshold_power.KEYS)
     for s in schemes:
-        # FTP and threshold power are different references: never swap one for the other.
         if s['reference'] not in calculated:
             name = REFERENCE_NAMES.get(s['reference'], s['reference'])
             a['warnings'].append(

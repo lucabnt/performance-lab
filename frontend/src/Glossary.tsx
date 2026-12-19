@@ -36,9 +36,9 @@ const terms: Record<string, [string, string, string]> = {
     'Threshold heart rate used for HR zones; source and method are stated separately.'
   ],
   FTP: [
-    'FTP',
-    'Potenza funzionale di soglia. Non viene dedotta automaticamente dalla MAP o da una concentrazione di lattato.',
-    'Functional threshold power; not automatically inferred from MAP or a lactate concentration.'
+    'Potenza di soglia (Watt Soglia, FTP)',
+    'Un’unica grandezza stimata con metodi diversi: valore dichiarato, coefficiente × MAP o prove da campo (FTP). Metodi diversi possono dare watt diversi: il metodo resta indicato e le serie non si uniscono. Non viene dedotta da una concentrazione di lattato.',
+    'One quantity estimated by different methods: a stated value, coefficient × MAP or field efforts (FTP). Methods can give different watts, so the method is always shown and series are not merged. It is not inferred from a lactate concentration.'
   ],
   FC: ['FC · bpm', 'Frequenza cardiaca, in battiti al minuto.', 'Heart rate, in beats per minute.'],
   RPE: [

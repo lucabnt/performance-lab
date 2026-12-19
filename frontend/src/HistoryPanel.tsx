@@ -4,6 +4,7 @@ import {anaerobicMetrics} from './anaerobic';
 import {metricLabel, numberText} from './metrics';
 import {EmptyTable} from './EmptyTable';
 import {tr} from './i18n';
+import {storedThresholdMetrics, thresholdMetrics} from './thresholdPowerModel';
 import {historySeries, historyTraces, initialHistorySelection, historyCategories} from './historyChartModel';
 type Row = Record<string, any>;
 
@@ -54,16 +55,13 @@ export function HistoryPanel({
   const change = (k: string, v: string) => setFilters(f => ({...f, [k]: v}));
   const protocols = state.protocol.filter((p: Row) => !p.organization_id || p.organization_id === org);
   const series = historySeries(data?.groups || [], protocols, metric);
-  const selected = initialHistorySelection(series, selection),
+  const selected = initialHistorySelection(series, selection, metric),
     shown = series.filter(s => selected.includes(s.id));
   const metricOptions = [
     ...new Set([
       'map_w',
       'map_wkg',
-      'threshold_w',
-      'threshold_wkg',
-      'ftp_w',
-      'ftp_wkg',
+      ...thresholdMetrics,
       'weight_kg',
       'height_cm',
       'fthr_bpm',
@@ -223,7 +221,11 @@ export function HistoryPanel({
             </h3>
             <p>
               {shown.length} / {series.length}{' '}
-              {tr('serie visualizzate. All’apertura viene scelta la serie con più valori validi.')}
+              {tr(
+                metric.startsWith('threshold_power_')
+                  ? 'serie visualizzate. Ogni metodo della potenza di soglia è una serie distinta.'
+                  : 'serie visualizzate. All’apertura viene scelta la serie con più valori validi.'
+              )}
             </p>
             <details>
               <summary>
@@ -251,7 +253,8 @@ export function HistoryPanel({
                         {s.code} · {s.title}
                       </strong>
                       <small>
-                        {tr(s.method)} {tr('· origine soglia:')} {label(s.threshold_source)} · {s.valid} {tr('valori')}
+                        {tr(s.method)} {tr('· origine soglia:')} {label(s.source || s.threshold_source)} · {s.valid}{' '}
+                        {tr('valori')}
                       </small>
                     </span>
                   </label>
@@ -291,7 +294,7 @@ export function HistoryPanel({
                         {s.code} · {s.title}
                       </strong>
                       <small>
-                        {tr(s.method)} {tr('· origine soglia:')} {label(s.threshold_source)}
+                        {tr(s.method)} {tr('· origine soglia:')} {label(s.source || s.threshold_source)}
                       </small>
                     </p>
                   ))}
@@ -309,7 +312,9 @@ export function HistoryPanel({
         <details className="panel protocol">
           <summary>{tr('Copertura dati ed esportazione dell’archivio filtrato')}</summary>
           <EmptyTable
-            rows={Object.entries(data.coverage).map(([key, v]: any) => ({key, ...v, missing: v.total - v.valid}))}
+            rows={Object.entries(data.coverage)
+              .filter(([key]) => !storedThresholdMetrics.includes(key))
+              .map(([key, v]: any) => ({key, ...v, missing: v.total - v.valid}))}
             columns={[
               {key: 'key', label: tr('Campo'), render: (r: Row) => label(r.key)},
               {key: 'valid', label: tr('Presenti')},

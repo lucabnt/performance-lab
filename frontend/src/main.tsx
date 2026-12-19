@@ -20,8 +20,10 @@ import {withDeadline} from './startupDeadline';
 import {useSyncJob} from './useSyncJob';
 import {SyncJobStatus} from './SyncJobStatus';
 import {ReferenceSummary} from './ReferenceSummary';
+import {ThresholdPowerField} from './ThresholdPowerField';
+import {latestThreshold, thresholdMetrics, thresholdSource, withThresholdPower} from './thresholdPowerModel';
 import {AthleteTrainingZones, TestZones} from './TrainingZones';
-import {AthleteReferences} from './AthleteReferences';
+import {AthleteReferences, referenceLabels} from './AthleteReferences';
 import {ZoneSettings} from './ZoneSettings';
 
 /** UI-ARCHIVIO-01: sections of Archive and exchange, with a one-line purpose each. */
@@ -384,6 +386,15 @@ function App() {
       (!protocolKind || (p.test_type || 'incremental') === protocolKind) &&
       (protocolStatus === 'all' || (p.status || 'active') === protocolStatus)
   );
+  // Method and date stay beside the value: different methods are not directly comparable.
+  const thresholdOrigin = (found: Row) =>
+    (found.reference
+      ? referenceLabels.method(found.reference.method)
+      : found.test.test_type === 'efforts'
+        ? state.protocol.find(p => p.id === found.test.protocol_id)?.name || tr('Protocollo')
+        : metricLabel(thresholdSource(found.test.analysis) || 'n.d.')) +
+    ' · ' +
+    found.date;
   const athleteTests = tests.filter(t => t.athlete_id === selected).sort((a, b) => a.date.localeCompare(b.date));
   const displayed = athletes
     .filter(
@@ -1165,7 +1176,7 @@ function App() {
                           .filter(t => t.athlete_id === a.id)
                           .sort((a, b) => b.date.localeCompare(a.date));
                         const last = ordered[0],
-                          lastMap = ordered.find(t => !t.test_type && t.analysis.map_w != null);
+                          threshold = latestThreshold(a, ordered);
                         return {
                           id: a.id,
                           title: `${a.surname} ${a.name}`,
@@ -1174,7 +1185,10 @@ function App() {
                             : tr('Nascita da completare'),
                           details: [
                             {label: tr('ULTIMO TEST'), value: last?.date || tr('Nessun test')},
-                            {label: tr('MAP OPERATIVA'), value: n(lastMap?.analysis.map_w, ' W')}
+                            {
+                              label: tr('POTENZA DI SOGLIA'),
+                              value: threshold ? `${n(threshold.value, ' W')} · ${thresholdOrigin(threshold)}` : '—'
+                            }
                           ]
                         };
                       })}
@@ -1185,11 +1199,13 @@ function App() {
                         const ordered = tests
                           .filter(t => t.athlete_id === a.id)
                           .sort((a, b) => b.date.localeCompare(a.date));
+                        const threshold = latestThreshold(a, ordered);
                         return {
                           ...a,
                           athleteName: `${a.surname} ${a.name}`,
                           lastDate: ordered[0]?.date,
-                          lastMap: ordered.find(t => !t.test_type && t.analysis.map_w != null)?.analysis.map_w
+                          lastThreshold: threshold?.value,
+                          threshold
                         };
                       })}
                       columns={[
@@ -1220,7 +1236,16 @@ function App() {
                           )
                         },
                         {key: 'lastDate', label: tr('ULTIMO TEST'), render: a => a.lastDate || tr('Nessun test')},
-                        {key: 'lastMap', label: tr('MAP OPERATIVA'), render: a => n(a.lastMap, ' W')}
+                        {
+                          key: 'lastThreshold',
+                          label: tr('POTENZA DI SOGLIA'),
+                          render: a => (
+                            <>
+                              {n(a.lastThreshold, ' W')}
+                              {a.threshold && <small>{thresholdOrigin(a.threshold)}</small>}
+                            </>
+                          )
+                        }
                       ]}
                     />
                   )}
@@ -1301,17 +1326,14 @@ function App() {
                 />
                 <AthleteProgression
                   key={selected}
-                  tests={athleteTests}
+                  tests={athleteTests.map(withThresholdPower)}
                   protocols={state.protocol}
                   metric={progressionMetric}
                   setMetric={setProgressionMetric}
                   metrics={[
                     'map_w',
                     'map_wkg',
-                    'threshold_w',
-                    'threshold_wkg',
-                    'ftp_w',
-                    'ftp_wkg',
+                    ...thresholdMetrics,
                     'vo2peak_l_min',
                     'vo2peak_ml_kg_min',
                     ...anaerobicMetrics,
@@ -1886,7 +1908,7 @@ function App() {
           </section>
         )}
         <Glossary
-          keys={page === 'info' || !org ? [] : page === 'athletes' && !athlete ? ['MAP', 'Wkg'] : pageTerms[page] || []}
+          keys={page === 'info' || !org ? [] : page === 'athletes' && !athlete ? ['FTP'] : pageTerms[page] || []}
         />
         {(!android || page === 'info') && (
           <>
@@ -2333,10 +2355,8 @@ function App() {
                   ['rest_hr', tr('FC a riposo · bpm'), 'number'],
                   ['rest_after_s', tr('Dopo quanto riposo · s'), 'number'],
                   ['rpe', tr('RPE (scala indicata)'), 'number'],
-                  ['threshold_w', tr('Watt Soglia dichiarati'), 'number'],
                   ['threshold_coefficient', tr('Coefficiente MAP → soglia (se non dichiarata)'), 'number'],
                   ['fthr_bpm', 'FTHR · bpm', 'number'],
-                  ['ftp_w', tr('FTP dichiarata · W'), 'number'],
                   ['fc_max_reference_bpm', tr('FC massima riferimento · bpm'), 'number']
                 ].map(([k, label, type]) => (
                   <Field key={k} label={label}>
@@ -2349,6 +2369,7 @@ function App() {
                     />
                   </Field>
                 ))}
+                <ThresholdPowerField draft={draft} change={change} />
               </div>
               <Field label={tr('Note e condizioni')}>
                 <textarea value={draft.notes} onChange={e => change('notes', e.target.value)} />

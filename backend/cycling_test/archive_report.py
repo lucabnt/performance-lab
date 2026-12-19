@@ -11,11 +11,12 @@ from reportlab.platypus import Paragraph, Image, Spacer, PageBreak, CondPageBrea
 from reportlab.lib.units import cm
 from .history import summarize
 from .methods import comparison_key
+from . import threshold_power
 from .report_labels import metric_label
 from .archive_pdf import ArchiveDocument, WIDTH, styles, table, contents
 from .branding import ATTRIBUTION, logo_path
 
-RENDERER = 'archive-5'
+RENDERER = 'archive-6'
 
 
 def build(store, org, group='', season='', athlete=''):
@@ -102,7 +103,7 @@ def build(store, org, group='', season='', athlete=''):
     coverage = {
         m: {
             'valid': sum(
-                t['analysis'].get(m) is not None
+                threshold_power.metric(t['analysis'], m) is not None
                 if m not in ('weight_kg', 'height_cm')
                 else t['settings'].get(m) is not None
                 for t in tests
@@ -180,18 +181,21 @@ def plot(rows, kind, label, metric="map_wkg"):
     else:
         buckets = defaultdict(list)
         for t in rows:
-            buckets[(t['protocol_id'], comparison_key(t))].append(t)
-        for (_, method), tests in buckets.items():
-            valid = [t for t in tests if t['analysis'].get(metric) is not None]
+            # A change of threshold method is a new series, never a trend.
+            method = threshold_power.source(t['analysis']) if metric in threshold_power.METRICS else None
+            buckets[(t['protocol_id'], comparison_key(t), method)].append(t)
+        for (_, _, method), tests in buckets.items():
+            valid = [t for t in tests if threshold_power.metric(t['analysis'], metric) is not None]
             if valid:
                 ax.plot(
                     [datetime.fromisoformat(t['date']) for t in valid],
-                    [t['analysis'][metric] for t in valid],
+                    [threshold_power.metric(t['analysis'], metric) for t in valid],
                     marker='o',
                     linewidth=1.5,
                     label=valid[0].get('analysis', {}).get('preset', {}).get('name', 'Metodo storico')
                     + ' · '
-                    + valid[0].get('protocol_label', 'Protocollo'),
+                    + valid[0].get('protocol_label', 'Protocollo')
+                    + (' · ' + metric_label(method) if method else ''),
                 )
         ax.set_ylabel(metric_label(metric))
         ax.tick_params(axis='x', rotation=25, labelsize=9)
@@ -209,7 +213,7 @@ def render(data, format='pdf'):
     from .report_labels import metric_label as base_label
 
     metric_label = lambda key: data.get('metric_labels', {}).get(key) or base_label(key)
-    available_metrics = list(data['coverage'])
+    available_metrics = threshold_power.presented(data['coverage'])
     ss = styles()
     story = []
     markdown = []
@@ -294,7 +298,7 @@ def render(data, format='pdf'):
         [
             [metric_label(m), v['valid'], v['total'] - v['valid']]
             for m, v in data['coverage'].items()
-            if v['total'] and (v['valid'] or m in ('map_w', 'weight_kg', 'height_cm'))
+            if m in available_metrics and v['total'] and (v['valid'] or m in ('map_w', 'weight_kg', 'height_cm'))
         ],
         [10 * cm, 3.85 * cm, 3.85 * cm],
     )
@@ -314,7 +318,11 @@ def render(data, format='pdf'):
             text(protocol['name'] + ' / ' + protocol['version'], 'Subsection')
             text(
                 groups[0]['method_label']
-                + ('' if protocol.get('test_type') else ' - Soglia: ' + metric_label(str(source))),
+                + (
+                    ''
+                    if protocol.get('test_type')
+                    else ' - Soglia: ' + metric_label(str(groups[0].get('threshold_power_source') or source))
+                ),
                 'Small',
             )
             for g in groups:
@@ -338,7 +346,7 @@ def render(data, format='pdf'):
                     [7 * cm, 2.1 * cm, 2.1 * cm, 2.1 * cm, 4.4 * cm],
                 )
             chart_metric = (
-                'ftp_wkg'
+                'threshold_power_wkg'
                 if protocol.get('test_type') == 'efforts'
                 else 'peak_wkg'
                 if protocol.get('test_type')
@@ -365,8 +373,8 @@ def render(data, format='pdf'):
         )
         if not tests:
             text('Nessun test nell’ambito selezionato.')
-        for chart_metric in ('map_wkg', 'ftp_wkg', 'peak_wkg', 'mean_wkg'):
-            if sum(t['analysis'].get(chart_metric) is not None for t in tests) >= 2:
+        for chart_metric in ('map_wkg', 'threshold_power_wkg', 'peak_wkg', 'mean_wkg'):
+            if sum(threshold_power.metric(t['analysis'], chart_metric) is not None for t in tests) >= 2:
                 image(
                     plot(
                         [
@@ -394,7 +402,7 @@ def render(data, format='pdf'):
                     protocols[t['protocol_id']]['family'] + ' / ' + protocols[t['protocol_id']]['version'],
                     t['analysis'].get('map_w'),
                     t['analysis'].get('map_wkg'),
-                    t['analysis'].get('threshold_w'),
+                    threshold_power.metric(t['analysis'], 'threshold_power_w'),
                     t['analysis'].get('fc_max_test_bpm'),
                 ]
                 for t in tests
@@ -406,13 +414,13 @@ def render(data, format='pdf'):
         if effort_tests:
             text('Test aerobici a prove - riepilogo', 'Subsection')
         grid(
-            ['Data', 'Protocollo', 'FTP W', 'FTP W/kg', 'FTHR bpm', 'FC max'],
+            ['Data', 'Protocollo', 'Soglia W', 'Soglia W/kg', 'FTHR bpm', 'FC max'],
             [
                 [
                     t['date'],
                     protocols[t['protocol_id']]['family'] + ' / ' + protocols[t['protocol_id']]['version'],
-                    t['analysis'].get('ftp_w'),
-                    t['analysis'].get('ftp_wkg'),
+                    threshold_power.metric(t['analysis'], 'threshold_power_w'),
+                    threshold_power.metric(t['analysis'], 'threshold_power_wkg'),
                     t['analysis'].get('fthr_bpm'),
                     t['analysis'].get('fc_max_test_bpm'),
                 ]
@@ -524,6 +532,9 @@ def render(data, format='pdf'):
                 'protocollo_id',
             ):
                 values.pop(k, None)
+            # Keep the stated FTP only when it is a second estimate beside the threshold shown above.
+            if threshold_power.key_of(t['analysis']) == 'ftp_w':
+                values.pop('ftp_w', None)
             values = {k: v for k, v in values.items() if v is not None and v != ''}
             text(
                 t['date']
@@ -532,7 +543,11 @@ def render(data, format='pdf'):
                 .get('preset', {})
                 .get('name', t['analysis'].get('source', 'Legacy') + ' / ' + t['analysis'].get('engine', 'ignoto'))
                 + (
-                    '' if t.get('test_type') else ' · ' + str(t['analysis'].get('threshold_source') or 'soglia assente')
+                    ' · ' + threshold_power.method(t['analysis'])
+                    if threshold_power.key_of(t['analysis'])
+                    else ''
+                    if t.get('test_type')
+                    else ' · soglia assente'
                 ),
                 'Small',
             )
@@ -566,7 +581,7 @@ def render(data, format='pdf'):
                 grid(['Campo aggiuntivo', 'Valore'], display_rows(t), [10 * cm, 7.7 * cm])
             if t.get('notes'):
                 text(t['notes'], 'Small')
-            warnings = [w for w in t['analysis'].get('warnings', []) if w not in data.get('common_warnings', [])]
+            warnings = [w for w in threshold_power.warnings(t['analysis']) if w not in data.get('common_warnings', [])]
             if warnings:
                 text('Qualità: ' + '; '.join(warnings), 'Small')
         if entry['measurements']:

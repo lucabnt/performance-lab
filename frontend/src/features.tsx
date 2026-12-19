@@ -6,6 +6,8 @@ export {DataTable, SortableTable};
 import {FieldSchemaEditor, FieldValues, TestExtensions} from './customFields';
 import {metricLabel, numberText} from './metrics';
 import {thresholdCoefficient} from './thresholdReference';
+import {ThresholdPowerField} from './ThresholdPowerField';
+import {isThreshold, thresholdMetrics} from './thresholdPowerModel';
 import {EmptyTable} from './EmptyTable';
 import {tr} from './i18n';
 import {maturityText} from './maturityText';
@@ -53,8 +55,12 @@ export function ManualTestEditor({
     'rpe'
   ];
   const mobile = !!(window as any).FuorigiriNative;
+  // Threshold watts and FTP share one input; both stay among the saved fields.
+  const shown = fields.filter(k => k !== 'ftp_w');
   const field = (k: string) =>
-    ['end_s', 'rest_after_s'].includes(k) ? (
+    k === 'threshold_w' ? (
+      <ThresholdPowerField key={k} draft={draft} change={change} />
+    ) : ['end_s', 'rest_after_s'].includes(k) ? (
       <TimeInput key={k} label={metricLabel(k)} value={draft[k] ?? null} onChange={v => change(k, v)} />
     ) : (
       <label key={k}>
@@ -135,13 +141,13 @@ export function ManualTestEditor({
           {tr('Data')}
           <input required type="date" value={draft.date} onChange={e => change('date', e.target.value)} />
         </label>
-        {(mobile ? ['map_w', 'fc_max_test_bpm', 'weight_kg', 'height_cm'] : fields).map(field)}
+        {(mobile ? ['map_w', 'fc_max_test_bpm', 'weight_kg', 'height_cm'] : shown).map(field)}
       </div>
       {mobile && (
         <details>
           <summary>{tr('Altri risultati e riferimenti facoltativi')}</summary>
           <div className="form-grid">
-            {fields.filter(k => !['map_w', 'fc_max_test_bpm', 'weight_kg', 'height_cm'].includes(k)).map(field)}
+            {shown.filter(k => !['map_w', 'fc_max_test_bpm', 'weight_kg', 'height_cm'].includes(k)).map(field)}
           </div>
         </details>
       )}
@@ -212,10 +218,11 @@ export function ZoneEditor({value, onChange, title}: {value: Row[]; onChange: (v
               <select value={s.reference} onChange={e => update(i, {...s, reference: e.target.value})}>
                 {(s.channel === 'hr'
                   ? ['fthr_bpm', 'fc_max_reference_bpm', 'fc_max_test_bpm', 'hr_lt1_bpm', 'hr_lt2_bpm']
-                  : ['threshold_w', 'p1_w', 'p2_w', 'cp_w', 'map_w', 'ftp_w']
+                  : // Threshold power once: an existing scheme keeps the key it was saved with.
+                    [isThreshold(s.reference) ? s.reference : 'threshold_w', 'p1_w', 'p2_w', 'cp_w', 'map_w']
                 ).map(r => (
                   <option key={r} value={r}>
-                    {metricLabel(r)}
+                    {metricLabel(isThreshold(r) ? 'threshold_w' : r)}
                   </option>
                 ))}
               </select>
@@ -545,7 +552,7 @@ export function GrowthPanel({org, api, run, Plot}: {org: string; api: any; run: 
           <label>
             {tr('Metrica')}
             <select value={metric} onChange={e => setMetric(e.target.value)}>
-              {['map_w', 'map_wkg', 'threshold_w', 'threshold_wkg', 'weight_kg'].map(m => (
+              {['map_w', 'map_wkg', ...thresholdMetrics, 'weight_kg'].map(m => (
                 <option key={m} value={m}>
                   {metricLabel(m)}
                 </option>
@@ -702,10 +709,8 @@ export function HistoricalEditor({
               'end_s',
               'weight_kg',
               'height_cm',
-              'threshold_w',
               'threshold_coefficient',
               'fthr_bpm',
-              'ftp_w',
               'rpe',
               'rest_hr',
               'rest_after_s'
@@ -715,6 +720,7 @@ export function HistoricalEditor({
                 <input type="number" step="any" value={draft[k] ?? ''} onChange={e => change(k, e.target.value)} />
               </label>
             ))}
+            <ThresholdPowerField draft={draft} change={change} />
           </div>
           <label>
             {tr('Note')}

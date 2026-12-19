@@ -1,5 +1,8 @@
 """TEST-PROVE-01: aerobic tests made of efforts, with vectors computed by hand."""
 
+import csv
+import io
+import zipfile
 import pytest
 from fastapi.testclient import TestClient
 from cycling_test.api import create_app
@@ -112,15 +115,21 @@ def test_manual_vectors_zones_and_missing_effort(lab):
     assert any('FTP non calcolata' in w for w in a['warnings'])
     references = c.get(f"/api/v1/athletes/{athlete['id']}/references").json()['current']
     assert references['fthr_bpm']['status'] == 'provvisorio'
-    # Society default power zones use threshold power: never filled from the FTP.
+    # SOGLIA-UNICA-01: the FTP is threshold power by another method, so it fills the society zones.
     society = manual(
         post, athlete, protocol('2', parent=p['id']), [{'power_w': 250, 'hr_bpm': 172}, {'power_w': 240, 'hr_bpm': 176}]
     )
     a = society['analysis']
     assert a['zone_source'] == 'society' and a['ftp_w'] == 221
     power = next(z for z in a['zones'] if z['scheme']['channel'] == 'power')
-    assert power['scheme']['reference'] == 'threshold_w' and power['zones'] == []
-    assert any(w.startswith('Zone watt non calcolate') for w in a['warnings'])
+    assert power['scheme']['reference'] == 'threshold_w' and power['reference_key'] == 'ftp_w'
+    assert power['reference_value'] == 221 and power['zones']
+    with zipfile.ZipFile(io.BytesIO(c.get('/api/v1/export/' + org['id']).content)) as z:
+        rows = list(csv.DictReader(io.StringIO(z.read('extended/zones.csv').decode())))
+    # The export names the method that gave the value, not only the reference asked by the scheme.
+    used = {r['reference'] for r in rows if r['test_id'] == society['id'] and r['channel'] == 'power'}
+    assert used == {'ftp_w'}
+    assert not any(w.startswith('Zone watt non calcolate') for w in a['warnings'])
 
 
 def test_protocol_choices_versions_and_other_routes(lab):
@@ -297,7 +306,7 @@ def test_suggestion_of_an_incomplete_trace_leaves_the_missing_effort_empty():
 def test_shared_ftp_label_does_not_call_an_estimate_declared():
     from cycling_test.report_labels import metric_label
 
-    assert metric_label('ftp_w') == 'FTP (W)'
+    assert metric_label('ftp_w') == 'Potenza di soglia - FTP (W)'
 
 
 FTHR_MAX = {
@@ -323,7 +332,7 @@ def test_fthr_from_maximum_hr_and_zones_chosen_per_channel(lab):
     assert a['zone_sources'] == {'hr': 'protocol', 'power': 'society'} and a['zone_source'] == 'mixed'
     hr = next(z for z in a['zones'] if z['scheme']['channel'] == 'hr')
     assert hr['scheme']['name'] == 'Sei zone hr' and hr['zones']
-    assert any(w.startswith('Zone watt non calcolate: lo schema della società') for w in a['warnings'])
+    assert next(z for z in a['zones'] if z['scheme']['channel'] == 'power')['reference_key'] == 'ftp_w'
     without = manual(post, athlete, p, [{'power_w': 250, 'hr_bpm': 172}, {'power_w': 240, 'hr_bpm': 176}])
     assert without['analysis']['fthr_bpm'] is None
     trace = c.post('/api/v1/traces', files={'file': ('prova.csv', trace_csv(), 'text/csv')}).json()['hash']

@@ -1,12 +1,16 @@
 import {numberText, metricLabel} from './metrics';
 import {language} from './i18n';
 import {thresholdCoefficient} from './thresholdReference';
+import {thresholdKey, thresholdSource} from './thresholdPowerModel';
 export function ReferenceSummary({test}: {test: Record<string, any>}) {
-  const a = test.analysis,
+  const raw = test.analysis,
+    ftp = thresholdKey(raw) === 'ftp_w',
+    // Threshold power once, whatever the method; a second stated estimate is listed below.
+    a = ftp ? {...raw, threshold_w: raw.ftp_w, threshold_wkg: raw.ftp_wkg} : raw,
     s = test.settings || {},
     en = language === 'en',
     coefficient = thresholdCoefficient(test),
-    source = a.threshold_source || s.threshold_source,
+    source = thresholdSource(raw) || s.threshold_source,
     estimated = ['stimata_da_map', 'stimata_da_pstep'].includes(source);
   return (
     <section aria-label={en ? 'Test summary' : 'Riepilogo del test'}>
@@ -16,7 +20,7 @@ export function ReferenceSummary({test}: {test: Record<string, any>}) {
           ['map_w', en ? 'Operational MAP' : 'MAP operativa', 'W'],
           ['map_wkg', en ? 'Relative MAP' : 'MAP relativa', 'W/kg'],
           ['threshold_w', en ? 'Threshold power' : 'Potenza di soglia', 'W'],
-          ['threshold_wkg', en ? 'Relative threshold power' : 'Soglia relativa', 'W/kg'],
+          ['threshold_wkg', en ? 'Relative threshold power' : 'Potenza di soglia relativa', 'W/kg'],
           ['fthr_bpm', 'FTHR', 'bpm'],
           ['fc_max_test_bpm', en ? 'Observed maximum heart rate' : 'FC massima osservata', 'bpm']
         ].map(([k, name, unit]) => (
@@ -40,7 +44,7 @@ export function ReferenceSummary({test}: {test: Record<string, any>}) {
                     ? 'Weight associated with this test'
                     : 'Peso associato al test'
                   : k === 'threshold_w'
-                    ? metricLabel(a.threshold_source || s.threshold_source || 'n.d.')
+                    ? metricLabel(source || 'n.d.')
                     : k === 'fc_max_test_bpm'
                       ? ['manual-1', 'historical-1'].includes(a.engine)
                         ? en
@@ -84,17 +88,20 @@ export function ReferenceSummary({test}: {test: Record<string, any>}) {
           </div>
         ))}
       </div>
-      {[a.map_alt_w, a.partial_step_s, a.report_peak_w, a.report_peak_alt_w].some(v => v != null) && (
+      {[ftp ? null : a.ftp_w, a.map_alt_w, a.partial_step_s, a.report_peak_w, a.report_peak_alt_w].some(
+        v => v != null
+      ) && (
         <dl className="details-grid">
           {(
             [
+              ['ftp_w', en ? 'Other estimate: stated FTP' : 'Altra stima: FTP dichiarata', 'W'],
               ['map_alt_w', en ? 'Interpolated power (Pint)' : 'Potenza interpolata (Pint)', 'W'],
               ['partial_step_s', en ? 'Seconds in the incomplete stage' : 'Secondi nel gradino incompleto', 's'],
               ['report_peak_w', en ? 'Reported maximum (not MAP)' : 'Massimo a referto (non è la MAP)', 'W'],
               ['report_peak_alt_w', en ? 'Alternative reported maximum' : 'Massimo alternativo a referto', 'W']
             ] as const
           )
-            .filter(([k]) => a[k] != null)
+            .filter(([k]) => a[k] != null && !(k === 'ftp_w' && ftp))
             .map(([k, name, unit]) => (
               <div key={k}>
                 <dt>{name}</dt>

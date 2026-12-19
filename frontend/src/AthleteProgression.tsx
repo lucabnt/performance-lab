@@ -23,7 +23,7 @@ export function AthleteProgression({
   const [selection, setSelection] = useState<string[] | null>(null);
   useEffect(() => setSelection(null), [metric]);
   const series = progressionSeries(tests, protocols, metric);
-  const selected = selection ?? series.slice(0, 1).map(s => s.id),
+  const selected = selection ?? series.slice(0, metric.startsWith('threshold_power_') ? 4 : 1).map(s => s.id),
     shown = series.filter(s => selected.includes(s.id));
   // UI-VUOTI-01: without any test the progression has nothing to show.
   if (!tests.length) return null;

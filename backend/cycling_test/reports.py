@@ -17,8 +17,9 @@ from .scientific_labels import reason as scientific_reason, METHODS
 from .anaerobic import CSV_HEADER as ANAEROBIC_HEADER
 from . import csv_safety as safe_csv
 from .csv_update import current_fields
+from . import threshold_power
 
-RENDERER_VERSION = '0.10-vo2-1'
+RENDERER_VERSION = '0.12-soglia-1'
 CSV_HEADERS = {
     'test_prove': 'test_id,atleta_id,data,protocollo_id,protocollo_versione,peso_kg,peso_fonte,soglia_w,coeff_soglia,soglia_origine,fc_max_riferimento_bpm,fc_max_riferimento_fonte,fthr_bpm,fthr_pct_fcmax,note',
     'test_prove_dettaglio': 'test_id,prova_n,durata_s,finestra_analisi_s,media_w,fc_media_bpm,fc_max_test_bpm,cadenza_media_rpm,cadenza_max_rpm,segnale_fc_interrotto,note',
@@ -189,10 +190,14 @@ def report(test, athlete, protocol, format, language='it', organization=None):
     metrics += [
         ('Nascita', athlete.get('birth_date') or val(athlete.get('birth_year'))),
         ('Stato nascita', 'confermato' if athlete.get('birth_confirmed') else 'da confermare'),
-        ('Watt Soglia', val(a.get('threshold_w'))),
-        ('Origine soglia', metric_label(a.get('threshold_source') or 'n.d.', language)),
+        ('Potenza di soglia (W)', val(threshold_power.metric(a, 'threshold_power_w'))),
+        ('Origine soglia', threshold_power.method(a, language)),
         ('Coefficiente MAP', val(test['settings'].get('threshold_coefficient'))),
-        ('FTP dichiarata (W)', val(a.get('ftp_w'))),
+        *(
+            [('Altra stima: FTP dichiarata (W)', val(a['ftp_w']))]
+            if a.get('ftp_w') is not None and a.get('threshold_w') is not None
+            else []
+        ),
         ('FTHR (bpm)', val(a.get('fthr_bpm'))),
         ('RPE (' + test['settings'].get('rpe_scale', 'CR10 dichiarata') + ')', val(test['settings'].get('rpe'))),
         ('Fonte peso', test['settings'].get('weight_source', 'dichiarato')),
@@ -266,7 +271,7 @@ def report(test, athlete, protocol, format, language='it', organization=None):
         label = (
             ('FC' if scheme['scheme']['channel'] == 'hr' else tr('Potenza', language))
             + ' / '
-            + metric_label(scheme['scheme']['reference'], language)
+            + metric_label(scheme.get('reference_key', scheme['scheme']['reference']), language)
             + ' = '
             + val(scheme['reference_value'])
         )
@@ -773,7 +778,8 @@ def export_csv(store, organization_id):
                             'channel': scheme['scheme']['channel'],
                             'schema_name': scheme['scheme']['name'],
                             'schema_version': scheme['scheme'].get('version', ''),
-                            'reference': scheme['scheme']['reference'],
+                            # Key that gave the value: threshold power may come from the other method.
+                            'reference': scheme.get('reference_key', scheme['scheme']['reference']),
                             'reference_value': scheme['reference_value'],
                             'zone': zone['name'],
                             'lower_value': zone['lower_value'],

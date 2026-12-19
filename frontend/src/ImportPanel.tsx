@@ -115,15 +115,14 @@ function columns(profile: string) {
     return [
       ...test,
       cell('efforts', 'Prove · W', r => (r.analysis?.efforts || []).map((e: Row) => e.power_w ?? '—').join(' / ')),
-      cell('ftp_w', 'FTP · W', r => r.analysis?.ftp_w ?? '—'),
-      cell('threshold_w', 'Soglia · W', r => r.analysis?.threshold_w ?? '—'),
+      cell('threshold_power_w', 'Potenza di soglia · W', r => r.analysis?.threshold_w ?? r.analysis?.ftp_w ?? '—'),
       cell('fthr_bpm', 'FTHR · bpm', r => r.analysis?.fthr_bpm ?? '—')
     ];
   if (profile === 'test_aerobico')
     return [
       ...test,
       cell('map_w', 'MAP operativa · W', r => r.analysis?.map_w ?? '—'),
-      cell('threshold_w', 'Soglia · W', r => r.analysis?.threshold_w ?? '—'),
+      cell('threshold_w', 'Potenza di soglia · W', r => r.analysis?.threshold_w ?? '—'),
       cell('fc_max_test_bpm', 'FC massima · bpm', r => r.analysis?.fc_max_test_bpm ?? '—')
     ];
   return [

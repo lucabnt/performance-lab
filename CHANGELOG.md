@@ -1,5 +1,16 @@
 # Changelog
 
+## 19 dicembre 2026 — potenza di soglia unica per FTP e Watt Soglia (SOGLIA-UNICA-01, sorgenti)
+
+- FTP e Watt Soglia compaiono come un'unica grandezza, **Potenza di soglia**, con il metodo accanto: dichiarata, dichiarata come FTP, coefficiente × MAP o calcolo del protocollo a prove. Vale per dettaglio del test, elenchi, profilo, storici, importazione e report.
+- **Storici:** una sola metrica; ogni metodo e protocollo resta una serie distinta, con fino a quattro serie affiancate all'apertura. Nessuna media fra metodi.
+- **Zone watt:** usano la potenza di soglia del test, qualunque sia il metodo. Un 2 × 8 che calcola la FTP ha quindi le zone anche con lo schema della società. Nei test già salvati senza zone watt gli intervalli si completano in lettura, senza tempi e senza riscrivere il test.
+- **Zone automatiche del profilo:** vale la potenza di soglia più recente con qualsiasi metodo. Se l'ultima FTP è più recente dell'ultimo Watt Soglia, le zone watt dell'atleta cambiano.
+- **Inserimento:** un solo campo con «Dichiarata come» Watt Soglia o FTP; se un test ha entrambi i valori restano modificabili entrambi. Nei protocolli a prove si definisce un solo calcolo della potenza di soglia; quelli esistenti con due restano validi.
+- **Elenco atleti:** la colonna «MAP operativa» diventa «Potenza di soglia», l'ultima disponibile da un test o dai riferimenti del profilo, con metodo e data. La MAP non è comune a tutti i protocolli e resta nel profilo e nei test.
+- A parità di data l'elenco atleti sceglie la stessa soglia delle zone automatiche: riferimento del profilo, poi Watt Soglia, poi FTP.
+- Dati salvati, colonne CSV e sincronizzazione invariati; in `zones.csv` la colonna `reference` indica il valore usato (`ftp_w` se le zone vengono dalla FTP). I report già esportati si rigenerano con le nuove etichette. Non inclusa in `rc-20261219-02`.
+
 ## 19 dicembre 2026 — test a prove: cadenza massima e tempo in zona per fase (sorgenti)
 
 - Con un FIT/CSV Fuorigiri calcola anche la **cadenza massima di ogni prova** (valore più alto registrato); prima c'era solo per i test importati da CSV di riepilogo. Cadenza media e massima compaiono nel dettaglio del test e nei report PDF e Markdown, la massima anche nell'export CSV.
@@ -14,6 +25,7 @@
 ## 19 dicembre 2026 — candidato locale rc-20261219-02 (0.12.0)
 
 - Sostituisce `rc-20261219-01`: build Windows e Android dal commit `94b83b6`, con percorsi completi obbligatori per le cartelle delle società e Vite 6.4.6 nella build. Consegna in `dist/candidates/Fuorigiri-0.12.0-rc-20261219-02/`, non firmata e non pubblicata. [Prove](docs/VERIFICA.md).
+
 ## 19 dicembre 2026 — candidato locale rc-20261219-01 (0.12.0)
 
 - Build Windows e Android 0.12.0 dal commit `06b1059`, con i test aerobici a prove e la loro importazione CSV. Consegna in `dist/candidates/Fuorigiri-0.12.0-rc-20261219-01/`, non firmata e non pubblicata. [Prove](docs/VERIFICA.md).

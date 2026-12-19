@@ -8,9 +8,11 @@ from .custom_fields import display_rows
 from .report_zip import report_zip
 from .reports import val
 from .report_labels import metric_label
+from . import threshold_power
+from .training_zones import complete, references as test_references
 
 # Change it with the report content: saved files are reused only within the same version.
-RENDERER_VERSION = 'efforts-2'
+RENDERER_VERSION = 'efforts-3'
 
 
 def chart(test):
@@ -65,10 +67,10 @@ def rows(test):
     summary = [
         row
         for key, row in (
-            ('ftp_w', ('FTP stimata (W)', val(a.get('ftp_w')))),
-            ('ftp_w', ('FTP / peso (W/kg)', val(a.get('ftp_wkg')))),
-            ('threshold_w', ('Soglia stimata (W)', val(a.get('threshold_w')))),
-            ('threshold_w', ('Soglia / peso (W/kg)', val(a.get('threshold_wkg')))),
+            ('ftp_w', ('Potenza di soglia stimata - FTP (W)', val(a.get('ftp_w')))),
+            ('ftp_w', ('Potenza di soglia / peso - FTP (W/kg)', val(a.get('ftp_wkg')))),
+            ('threshold_w', ('Potenza di soglia stimata (W)', val(a.get('threshold_w')))),
+            ('threshold_w', ('Potenza di soglia / peso (W/kg)', val(a.get('threshold_wkg')))),
             (
                 'fthr_bpm',
                 ('FTHR dichiarata (bpm)' if 'fthr_bpm' in declared else 'FTHR stimata (bpm)', val(a.get('fthr_bpm'))),
@@ -102,11 +104,12 @@ def rows(test):
             )
         )
     zones = []
-    for scheme in a.get('zones', []):
+    refs = test_references(test)
+    for scheme in (complete(z, refs) for z in a.get('zones', [])):
         label = (
             ('FC' if scheme['scheme']['channel'] == 'hr' else 'Potenza')
             + ' / '
-            + metric_label(scheme['scheme']['reference'])
+            + metric_label(scheme.get('reference_key', scheme['scheme']['reference']))
             + ' = '
             + val(scheme['reference_value'])
         )
@@ -192,7 +195,7 @@ def render(test, athlete, protocol, format, language='it', organization=None):
             + grid(REFERENCE_HEADERS, references)
             + grid(zone_headers(test), zones)
             + grid(['Campo', 'Valore'], custom)
-            + ''.join('- ' + esc(w) + '\n' for w in a.get('warnings', []))
+            + ''.join('- ' + esc(w) + '\n' for w in threshold_power.warnings(a))
             + '\n'
             + esc(test.get('notes', ''))
             + '\n'
@@ -249,8 +252,8 @@ def render(test, athlete, protocol, format, language='it', organization=None):
             p('Campi aggiuntivi', 'Heading2'),
             table([[p(k), p(v)] for k, v in custom], [10 * cm, 7.7 * cm], False),
         ]
-    if a.get('warnings'):
-        story += [p('Avvisi', 'Heading2')] + [p(w, 'Small') for w in a['warnings']]
+    if threshold_power.warnings(a):
+        story += [p('Avvisi', 'Heading2')] + [p(w, 'Small') for w in threshold_power.warnings(a)]
     if test.get('notes'):
         story += [p('Note', 'Heading2'), p(test['notes'])]
     story += [

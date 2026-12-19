@@ -339,7 +339,7 @@ const translations: Record<string, string> = {
   ATLETA: 'ATHLETE',
   'ANNO DI NASCITA': 'BIRTH YEAR',
   'ULTIMO TEST': 'LATEST TEST',
-  'MAP OPERATIVA': 'OPERATIONAL MAP',
+  'POTENZA DI SOGLIA': 'THRESHOLD POWER',
   'Apri profilo atleta': 'Open athlete profile',
   'Da confermare': 'Unconfirmed',
   'Nessun test': 'No tests',
@@ -453,9 +453,7 @@ const translations: Record<string, string> = {
   'Fine sforzo · s': 'Effort end · s',
   'FC a riposo · bpm': 'Resting HR · bpm',
   'Dopo quanto riposo · s': 'Rest duration · s',
-  'Watt Soglia dichiarati': 'Declared threshold watts',
   'Coefficiente MAP → soglia (se non dichiarata)': 'MAP → threshold coefficient (unless declared)',
-  'FTP dichiarata · W': 'Declared FTP · W',
   'FC massima riferimento · bpm': 'Reference maximum HR · bpm',
   'Note e condizioni': 'Notes and conditions',
   'Nessuna misura precedente: lascia vuoto o inserisci un dato con provenienza.':
@@ -1440,7 +1438,7 @@ const effortMessages: [RegExp, (m: RegExpExecArray) => string][] = [
   [
     /^Zone (FC|watt) non calcolate: lo schema (del protocollo|della società) usa il riferimento (FTP|Watt Soglia|FTHR|.+), che questo protocollo non calcola\.$/,
     m =>
-      `${m[1] === 'FC' ? 'HR' : 'Power'} zones not calculated: the ${m[2] === 'del protocollo' ? 'protocol' : 'society'} scheme uses ${m[3] === 'Watt Soglia' ? 'threshold power' : m[3]}, which this protocol does not calculate.`
+      `${m[1] === 'FC' ? 'HR' : 'Power'} zones not calculated: the ${m[2] === 'del protocollo' ? 'protocol' : 'society'} scheme uses ${['Watt Soglia', 'Potenza di soglia'].includes(m[3]) ? 'threshold power' : m[3]}, which this protocol does not calculate.`
   ]
 ];
 export function trEffort(text: string) {
@@ -1467,7 +1465,9 @@ export function trEffort(text: string) {
 Object.assign(translations, {
   'Test a prove (FTP, FTHR)': 'Effort tests (FTP, FTHR)',
   'Prove · W': 'Efforts · W',
-  'FTP · W': 'FTP · W',
+  'Potenza di soglia · W': 'Threshold power · W',
+  'serie visualizzate. Ogni metodo della potenza di soglia è una serie distinta.':
+    'series shown. Each threshold power method is a separate series.',
   'FTHR · bpm': 'FTHR · bpm',
   'Scarica modello CSV delle prove': 'Download efforts CSV template',
   'Modello delle prove in inglese': 'Efforts template with English headers',

@@ -93,8 +93,8 @@ export function ZoneSettings({
           </li>
           <li>
             {en
-              ? 'Athlete references (profile → References for zones): FTHR, maximum HR, thresholds, CP or FTP, from tests or entered with date, method and status. Provisional estimates (threshold from Pint − 10 W, FTHR = 0.91 × maximum HR) are calculated only on request.'
-              : 'Riferimenti dell’atleta (profilo → Riferimenti per le zone): FTHR, FC massima, soglie, CP o FTP, dai test o inseriti con data, metodo e stato. Le stime provvisorie (soglia da Pint − 10 W, FTHR = 0,91 × FC massima) si calcolano solo su richiesta.'}
+              ? 'Athlete references (profile → References for zones): FTHR, maximum HR, threshold power, first and second thresholds or CP, from tests or entered with date, method and status. Provisional estimates (threshold from Pint − 10 W, FTHR = 0.91 × maximum HR) are calculated only on request.'
+              : 'Riferimenti dell’atleta (profilo → Riferimenti per le zone): FTHR, FC massima, potenza di soglia, prima e seconda soglia o CP, dai test o inseriti con data, metodo e stato. Le stime provvisorie (soglia da Pint − 10 W, FTHR = 0,91 × FC massima) si calcolano solo su richiesta.'}
           </li>
           <li>
             {en

@@ -14,11 +14,13 @@ export function historySeries(groups: Row[], protocols: Row[], metric: string): 
         title: (p?.name || 'Protocollo non disponibile') + ' · ' + (p?.version || '?'),
         method: g.method_label,
         threshold_source: g.threshold_source,
+        source: null,
         groups: [],
         valid: 0
       });
     const series = buckets.get(id)!;
     series.groups.push(g);
+    series.source ??= g.threshold_power_source ?? null;
     series.valid += g.metrics[metric]?.n || 0;
   }
   return [...buckets.values()]
@@ -52,8 +54,9 @@ export const historyCategories = (series: Row[]) =>
     a.localeCompare(b, undefined, {numeric: true})
   );
 
-export function initialHistorySelection(series: Row[], selection: string[] | null) {
+export function initialHistorySelection(series: Row[], selection: string[] | null, metric = '') {
+  // Threshold power opens with its methods side by side, as separate series.
   return selection === null
-    ? series.slice(0, 1).map(s => s.id)
+    ? series.slice(0, metric.startsWith('threshold_power_') ? 4 : 1).map(s => s.id)
     : selection.filter(id => series.some(s => s.id === id)).slice(0, 4);
 }

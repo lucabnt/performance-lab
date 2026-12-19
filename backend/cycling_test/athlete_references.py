@@ -20,6 +20,7 @@ from copy import deepcopy
 from datetime import date as Date, datetime, timezone
 import math
 from uuid import uuid4
+from . import threshold_power
 
 # type -> channel, zone reference key, unit
 TYPES = {
@@ -161,6 +162,7 @@ def test_candidates(tests):
         refs = references(t)
         interrupted = str((t.get('historical_fields') or {}).get('segnale_fc_interrotto', '')).strip() == 'si'
         source = (t.get('analysis') or {}).get('threshold_source') or ''
+        calculations = {r.get('result'): r for r in (t.get('analysis') or {}).get('references') or []}
         estimated = set((t.get('analysis') or {}).get('estimated_keys') or [])
         for key, value in refs.items():
             if value is None:
@@ -177,6 +179,18 @@ def test_candidates(tests):
                     if key in estimated or (key == 'threshold_w' and source.startswith('stimata'))
                     else 'dichiarato',
                     'signal_reliable': not interrupted,
+                    **(
+                        {
+                            'threshold_source': 'stimata_protocollo'
+                            if key in calculations
+                            else 'dichiarata_ftp'
+                            if key == 'ftp_w'
+                            else source or 'dichiarato',
+                            'calculation': (calculations.get(key) or {}).get('calculation'),
+                        }
+                        if key in threshold_power.KEYS
+                        else {}
+                    ),
                 }
             )
     return out
@@ -205,6 +219,8 @@ def current(athlete, tests):
     The latest value by date wins; for the same date an explicit reference
     precedes a test value. The reference maximum HR is the highest value
     observed with a reliable signal (guide 6.6), from tests and observations.
+    Threshold power is one quantity: both of its keys give the latest value by
+    any method, and ``key`` in the entry tells which one it is.
     """
     candidates = test_candidates(tests) + reference_candidates(athlete)
     out = {}
@@ -218,6 +234,9 @@ def current(athlete, tests):
             previous['origin'] == 'riferimento',
         ):
             out[key] = c
+    power = [out[k] for k in threshold_power.KEYS if k in out]
+    for name in threshold_power.KEYS if power else ():
+        out[name] = max(power, key=lambda c: (c['date'], c['origin'] == 'riferimento', c['key'] == name))
     hrmax = [
         c
         for c in candidates
@@ -293,7 +312,8 @@ def install(app, store, require):
         return {
             'athlete_revision': athlete['revision'],
             'references': athlete.get('training_references') or [],
-            'current': current(athlete, tests),
+            # One entry for threshold power, whatever its method.
+            'current': {k: v for k, v in current(athlete, tests).items() if k != 'ftp_w'},
             'tests': [
                 {
                     'id': t['id'],

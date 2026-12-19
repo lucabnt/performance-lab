@@ -1,5 +1,13 @@
 # Requisiti e to-do
 
+## SOGLIA-UNICA-01 — potenza di soglia unica, 19 dicembre 2026
+
+Richiesta dell'utente, testo originale: «Ha senso che vengano mostrate FTP e watt sopglia? Non sono la stessa cosa, solo da due test diversi?», poi, sulla proposta di unificarle in «Potenza di soglia» con il metodo indicato, zone comprese: «Sì, unifica».
+
+- Sostituisce la regola «FTP e Watt Soglia mai equiparati, nemmeno per le zone» di TEST-PROVE-01. Nuova regola: stessa grandezza, metodi distinti; mai fusi nei confronti, ammessi entrambi come riferimento delle zone.
+- *19 dicembre 2026, richiesta dell'utente:* «In questa schermata, farei vedere il nuovo ftp/soglia piuttosto che map che non è comune a tutti i protocolli» (elenco atleti). Implementato: ultima potenza di soglia con metodo e data.
+- Criteri: una sola voce con metodo in dettaglio, storici, profilo e report; serie separate per metodo; zone watt da entrambi i valori; un solo campo di inserimento; record, CSV e sync invariati. **Implementato nei sorgenti**, prove in [VERIFICA](VERIFICA.md).
+
 ## IMPORT-PROVE-01 — storico CSV dei test a prove, 19 dicembre 2026
 
 Richiesta dell'utente, testo originale: «In parallelo al supporto di altri test ftp, tra cui 2x8, o 3-5-7, o 20 min e altri per esempio quelli in guida, fuorigiri dovrebbe supportare un import storico da questi file. Potrebbero essere cambiati nomi di campi e sono stati aggiunti file import per test ftp. Verifica se utilizzabili in modo utile e scalabile». Dopo la verifica: «Sì, procedi» sui primi due punti proposti. **Implementato nei sorgenti, non rilasciato.**

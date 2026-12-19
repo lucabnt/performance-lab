@@ -3,20 +3,11 @@ import {FormActions} from '@cycling-suite/ui';
 import {EmptyTable} from './EmptyTable';
 import {Dialog} from './Dialog';
 import {language} from './i18n';
+import {describeCalculation} from './efforts';
 import {metricLabel, numberText} from './metrics';
 type Row = Record<string, any>;
 
-const TYPES = [
-  'fthr_bpm',
-  'hr_max_bpm',
-  'hr_lt1_bpm',
-  'hr_lt2_bpm',
-  'threshold_w',
-  'p1_w',
-  'p2_w',
-  'cp_w',
-  'ftp_w'
-] as const;
+const TYPES = ['fthr_bpm', 'hr_max_bpm', 'hr_lt1_bpm', 'hr_lt2_bpm', 'threshold_w', 'p1_w', 'p2_w', 'cp_w'] as const;
 const HR = (type: string) => type.endsWith('_bpm');
 const METHODS: Record<string, [string, string]> = {
   dichiarato: ['Dichiarato', 'Declared'],
@@ -38,6 +29,13 @@ const CONTEXTS: Record<string, [string, string]> = {
   altro: ['Altro', 'Other']
 };
 const pick = (pair?: [string, string]) => (pair ? pair[language === 'en' ? 1 : 0] : '—');
+/** Method of a threshold power taken from a test. */
+const testMethod = (c: Row) =>
+  c.calculation
+    ? ' · ' + describeCalculation(c.calculation)
+    : c.threshold_source
+      ? ' · ' + metricLabel(c.threshold_source)
+      : '';
 const typeLabel = (type: string) => metricLabel(type).replace(/ · (bpm|W)$/, '');
 const unit = (type: string) => (HR(type) ? 'bpm' : 'W');
 /** Labels shared with the CSV import preview. */
@@ -162,6 +160,7 @@ export function AthleteReferences({
               <span>
                 {c.origin === 'test' ? (en ? 'Test ' : 'Test ') : en ? 'Reference ' : 'Riferimento '}
                 {c.date}
+                {c.origin === 'test' ? testMethod(c) : c.method ? ' · ' + pick(METHODS[c.method]) : ''}
                 {c.status === 'provvisorio' ? (en ? ' · provisional' : ' · provvisoria') : ''}
                 {c.rule ? (en ? ' · highest observed' : ' · massima osservata') : ''}
               </span>

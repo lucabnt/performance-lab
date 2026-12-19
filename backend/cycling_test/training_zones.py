@@ -4,6 +4,7 @@ from copy import deepcopy
 from datetime import datetime, timezone
 import math
 from .zones import calculate, validate
+from . import threshold_power
 
 CHANNELS = ('hr', 'power')
 REFERENCE_COLUMNS = {
@@ -48,6 +49,26 @@ def bounds(scheme, reference):
     return result
 
 
+def from_references(scheme, refs):
+    """Bounds from the test references, with the stored key when another method provides the value."""
+    value, key = threshold_power.reference(refs, scheme['reference'])
+    result = bounds(scheme, value)
+    if value is not None and key != scheme['reference']:
+        result['reference_key'] = key
+    return result
+
+
+def complete(zone, refs):
+    """Saved snapshot, or its missing bounds when the test has threshold power by another method.
+
+    Snapshots with zones are never touched; times stay unavailable here.
+    """
+    if zone.get('zones') or zone['scheme'].get('reference') not in threshold_power.KEYS:
+        return zone
+    filled = from_references(zone['scheme'], refs)
+    return filled if filled['zones'] else zone
+
+
 def same_scheme(a, b):
     keys = ('name', 'version', 'channel', 'reference', 'zones')
     return {k: a.get(k) for k in keys} == {k: b.get(k) for k in keys}
@@ -83,15 +104,15 @@ def for_test(test, organization=None):
         if channel in saved and (
             period.get('builtin') or traced or protocol_zones or same_scheme(saved[channel]['scheme'], policy)
         ):
-            value = saved[channel]
-            value['definition_source'] = 'saved_test'
+            value = complete(saved[channel], refs)
+            value['definition_source'] = 'saved_test' if value is saved[channel] else 'saved_references'
         elif channel in saved:
-            value = bounds(policy, refs.get(policy['reference']))
+            value = from_references(policy, refs)
             value['definition_source'] = 'society_policy'
             value['saved_scheme'] = {k: saved[channel]['scheme'].get(k) for k in ('name', 'version', 'reference')}
         else:
             scheme = configured.get(channel) or policy
-            value = bounds(scheme, refs.get(scheme['reference']))
+            value = from_references(scheme, refs)
             value['definition_source'] = 'saved_references'
         value['test_id'] = test.get('id')
         value['test_revision'] = test.get('revision')

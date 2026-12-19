@@ -7,7 +7,7 @@ export function progressionSeries(tests: Row[], protocols: Row[], metric: string
       typeof a[metric] === 'number' &&
       Number.isFinite(a[metric]) &&
       !(metric.endsWith('wkg') && t.settings?.weight_source === 'stimato');
-    const source = a.threshold_source || 'n.d.';
+    const source = (metric.startsWith('threshold_power_') ? a.threshold_power_source : a.threshold_source) || 'n.d.';
     const method =
       a.comparison_key ||
       JSON.stringify([

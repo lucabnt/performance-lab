@@ -50,7 +50,7 @@ def render(data, format, language='it', metric='map_w', statistic='median'):
                 + ' / '
                 + g.get('protocol_label', g['protocol_id'][:8])
                 + ' / '
-                + metric_label(g['threshold_source'], language),
+                + metric_label(g.get('threshold_power_source') or g['threshold_source'], language),
                 str(g['athletes']),
                 str(g['tests_selected']),
                 fmt(m['mean']),

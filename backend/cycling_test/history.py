@@ -4,11 +4,14 @@ from collections import defaultdict
 from statistics import median, mean, stdev
 import numpy as np
 from .methods import comparison_key
+from . import threshold_power
 from .lactate_levels import PATTERN, metric_key, metric_label as lactate_label
 
 METRICS = [
     'map_w',
     'map_wkg',
+    'threshold_power_w',
+    'threshold_power_wkg',
     'threshold_w',
     'threshold_wkg',
     'ftp_w',
@@ -66,6 +69,7 @@ def metric_applicable(record, metric):
             'weight_kg',
             'height_cm',
             'fc_max_test_bpm',
+            *threshold_power.METRICS,
             'ftp_w',
             'ftp_wkg',
             'threshold_w',
@@ -165,9 +169,10 @@ def summarize(store, org, group='', season='', athlete='', mode='athlete', dimen
                 .get('name', t['analysis'].get('source', 'Legacy') + ' / ' + t['analysis'].get('engine', 'ignoto')),
                 'conditions': t['settings'].get('conditions', {}),
                 'birth_confirmed': a.get('birth_confirmed', False),
-                **{m: t['analysis'].get(m) for m in metrics_available},
+                **{m: threshold_power.metric(t['analysis'], m) for m in metrics_available},
                 **{m: t['settings'].get(m) for m in ('weight_kg', 'height_cm')},
                 'threshold_source': t['analysis'].get('threshold_source'),
+                'threshold_power_source': threshold_power.source(t['analysis']),
                 'weight_source': t['settings'].get('weight_source', 'dichiarato'),
             }
             buckets[key].append(row)
@@ -204,6 +209,10 @@ def summarize(store, org, group='', season='', athlete='', mode='athlete', dimen
                 'label': key[0],
                 'protocol_id': key[1],
                 'threshold_source': key[2],
+                # Display only: the series key above stays unchanged.
+                'threshold_power_source': next(
+                    (r['threshold_power_source'] for r in rows if r['threshold_power_source']), None
+                ),
                 'method_key': key[3],
                 'method_label': rows[0]['method_label'],
                 'tests_available': all_count,

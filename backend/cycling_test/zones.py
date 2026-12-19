@@ -4,7 +4,7 @@ from decimal import Decimal
 import math
 
 
-# Zone reference keys per channel. Different references are never interchangeable.
+# Zone reference keys per channel. Only threshold_w and ftp_w name the same quantity (threshold_power.py).
 REFERENCES = {
     'hr': ('fthr_bpm', 'fc_max_test_bpm', 'fc_max_reference_bpm', 'hr_lt1_bpm', 'hr_lt2_bpm'),
     'power': ('threshold_w', 'map_w', 'ftp_w', 'p1_w', 'p2_w', 'cp_w'),

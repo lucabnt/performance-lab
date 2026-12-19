@@ -8,6 +8,7 @@ import {TraceImporter} from './analysis';
 import {TestSignals} from './TestSignals';
 import {TimeInput, validTimes} from './time';
 import {EmptyTable} from './EmptyTable';
+import {currentWarnings, isThreshold, thresholdKey} from './thresholdPowerModel';
 type Row = Record<string, any>;
 
 /** TEST-PROVE-01: aerobic tests made of fixed-duration efforts, with the calculation declared in the protocol. */
@@ -17,6 +18,9 @@ const RESULTS: Record<string, {quantities: string[]; name: [string, string]}> = 
   threshold_w: {quantities: ['power'], name: ['Soglia', 'Threshold']},
   fthr_bpm: {quantities: ['hr', 'hr_max'], name: ['FTHR', 'FTHR']}
 };
+/** FTP and threshold watts are one quantity (SOGLIA-UNICA-01); RESULTS names remain in the method description. */
+const THRESHOLD: [string, string] = ['Potenza di soglia', 'Threshold power'];
+const resultName = (k: string) => pick(isThreshold(k) ? THRESHOLD : RESULTS[k].name);
 const QUANTITY: Record<string, [string, string]> = {
   power: ['potenza media', 'mean power'],
   hr: ['FC media', 'mean HR'],
@@ -119,6 +123,11 @@ export function EffortProtocol({
   const editCalc = (i: number, patch: Row) => setCalculations(s => s.map((r, j) => (j === i ? {...r, ...patch} : r)));
   const sample = Array.from({length: count}, (_, i) => ({power_w: 200, hr_bpm: 160, hr_max_bpm: 180, ...example[i]}));
   const incoherent = calculations.some(c => !c.efforts.length || c.efforts.some((n: number) => n > count));
+  const free = !calculations.some(c => isThreshold(c.result))
+    ? 'ftp_w'
+    : !calculations.some(c => c.result === 'fthr_bpm')
+      ? 'fthr_bpm'
+      : null;
   const chooseZones = (channel: string, choice: string) => {
     setZoneChoice(z => ({...z, [channel]: choice}));
     if (choice === 'protocol' && !zones.some(z => z.channel === channel))
@@ -285,9 +294,15 @@ export function EffortProtocol({
                 value={c.result}
                 onChange={e => editCalc(i, {result: e.target.value, quantity: RESULTS[e.target.value].quantities[0]})}
               >
-                {Object.entries(RESULTS).map(([k, r]) => (
-                  <option key={k} value={k} disabled={calculations.some((x, j) => j !== i && x.result === k)}>
-                    {pick(r.name)}
+                {[isThreshold(c.result) ? c.result : 'ftp_w', 'fthr_bpm'].map(k => (
+                  <option
+                    key={k}
+                    value={k}
+                    disabled={calculations.some(
+                      (x, j) => j !== i && (x.result === k || (isThreshold(k) && isThreshold(x.result)))
+                    )}
+                  >
+                    {resultName(k)}
                   </option>
                 ))}
               </select>
@@ -374,11 +389,10 @@ export function EffortProtocol({
           </button>
         </fieldset>
       ))}
-      {calculations.length < 3 && (
+      {free && (
         <button
           type="button"
           onClick={() => {
-            const free = Object.keys(RESULTS).find(k => !calculations.some(c => c.result === k)) || 'ftp_w';
             setCalculations(s => [
               ...s,
               {...blankCalculation(count), result: free, quantity: RESULTS[free].quantities[0]}
@@ -420,7 +434,7 @@ export function EffortProtocol({
               .filter(c => c.efforts.length && c.efforts.every((n: number) => n <= count) && c.coefficient !== '')
               .map(c => (
                 <li key={c.result}>
-                  {pick(RESULTS[c.result].name)}: {numberText(calculate(c, sample))} {UNIT[c.quantity]}
+                  {resultName(c.result)}: {numberText(calculate(c, sample))} {UNIT[c.quantity]}
                 </li>
               ))}
           </ul>
@@ -457,16 +471,6 @@ export function EffortProtocol({
           </label>
         ))}
       </div>
-      {zoneChoice.power === 'society' &&
-        calculations.some(c => c.result === 'ftp_w') &&
-        !calculations.some(c => c.result === 'threshold_w') && (
-          <p className="hint">
-            {L(
-              'Se lo schema watt della società usa il Watt Soglia (come quello predefinito) e il protocollo calcola solo la FTP, le zone watt non vengono calcolate: definirle nel protocollo. FTP e Watt Soglia non vengono equiparati.',
-              'If the society power scheme uses threshold power (as the default one does) and the protocol calculates only FTP, power zones are not calculated: define them in the protocol. FTP and threshold power are not treated as equal.'
-            )}
-          </p>
-        )}
       {!!ownZones.length && (
         <ZoneEditor
           value={ownZones}
@@ -509,8 +513,8 @@ export function EffortProtocol({
 
 /** Main result in the lists: the first calculated reference, otherwise the powers of the efforts. */
 export function effortHeadline(a: Row) {
-  const key = ['ftp_w', 'threshold_w', 'fthr_bpm'].find(k => a[k] != null);
-  if (key) return `${pick(RESULTS[key].name)} ${numberText(a[key])} ${key === 'fthr_bpm' ? 'bpm' : 'W'}`;
+  const key = thresholdKey(a) ?? (a.fthr_bpm != null ? 'fthr_bpm' : null);
+  if (key) return `${resultName(key)} ${numberText(a[key])} ${key === 'fthr_bpm' ? 'bpm' : 'W'}`;
   const powers = (a.efforts || []).map((e: Row) => e.power_w);
   return powers.some((p: any) => p != null) ? powers.map((p: any) => numberText(p)).join(' / ') + ' W' : '—';
 }
@@ -523,9 +527,14 @@ export function EffortResults({analysis}: {analysis: Row}) {
       <h3>{L('Riferimenti stimati', 'Estimated references')}</h3>
       <div className="stats">
         {[
-          ['ftp_w', 'FTP', 'W'],
-          ['ftp_wkg', L('FTP relativa', 'Relative FTP'), 'W/kg'],
-          ['threshold_w', L('Soglia', 'Threshold'), 'W'],
+          ['threshold_w', pick(THRESHOLD), 'W'],
+          ['threshold_wkg', L('Potenza di soglia relativa', 'Relative threshold power'), 'W/kg'],
+          ['ftp_w', pick(THRESHOLD) + (a.threshold_w != null ? ' · FTP' : ''), 'W'],
+          [
+            'ftp_wkg',
+            L('Potenza di soglia relativa', 'Relative threshold power') + (a.threshold_w != null ? ' · FTP' : ''),
+            'W/kg'
+          ],
           ['fthr_bpm', 'FTHR', 'bpm'],
           [
             'fc_max_test_bpm',
@@ -545,7 +554,7 @@ export function EffortResults({analysis}: {analysis: Row}) {
                   ? L('Dichiarata nel file', 'Stated in the file')
                   : (a.references || []).find((r: Row) => r.result === k)
                     ? L('Stima provvisoria', 'Provisional estimate')
-                    : k === 'ftp_wkg'
+                    : k.endsWith('_wkg')
                       ? L('Peso associato al test', 'Weight associated with this test')
                       : traced
                         ? L('Dalle finestre delle prove', 'From the effort windows')
@@ -613,7 +622,7 @@ export function EffortResults({analysis}: {analysis: Row}) {
           }
         ]}
       />
-      {(a.warnings || []).map((w: string) => (
+      {currentWarnings(a).map((w: string) => (
         <p className="hint" key={w}>
           {trEffort(w)}
         </p>

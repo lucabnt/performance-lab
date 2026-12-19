@@ -9,6 +9,17 @@
 - **Confezionamento** → `dist/candidates/Fuorigiri-0.12.0-rc-20261219-01/`: 25 checksum riverificati, ZIP integri, portabile identico al bundle, frontend identico in bundle e APK, moduli cryptography riparati presenti. SHA-256: installer `620b88af…d752`, portabile `b8cb2679…2379`, APK release non firmato `da682ac6…aa17`, APK debug `edccdb1a…a311`, sorgenti `05b2f7a5…841e`.
 - **Non eseguiti:** test a prove nell'app Android, firma release con la chiave del titolare, installazione e riapertura Windows con Defender attivo (WIN-AV-01), PC pulito, telefono ARM64, pagine 16 KB, provider cloud reali. Nessuna pubblicazione né tag.
 
+## 19 dicembre 2026 — avvisi Dependabot e code scanning (sorgenti)
+
+- **Vite 6.4.6:** provato l'identificativo malevolo dell'avviso sui due moduli virtuali: il testo resta dentro una stringa, nessun `import` iniettato (server in modalità middleware, senza porte aperte). Build prima e dopo: 19 file con gli stessi hash. `npm audit` non segnala più Vite; resta un avviso moderato su `semver` 6.x (GHSA-rfgr-cjwv-66j6), dipendenza di sviluppo, non toccato.
+- **25 avvisi CodeQL esaminati sul codice:**
+  - #25 (filtro HTML): corretto; strumento manuale su pagine ufficiali Qt, non incluso nell'app.
+  - #5–#24 (percorsi): la cartella è scelta dall'operatore, con API locale protetta da token; ID di inviti e recuperi validati come UUID, oggetti dei backup come hash. Nessun attraversamento di cartelle trovato. Corretti i percorsi relativi. La scelta libera della cartella è voluta: CodeQL può continuare a segnalarla.
+  - #1–#2 (segreti in chiaro): falsi positivi, password pubblica del corpus sintetico.
+  - #3–#4 (eccezioni): messaggi `ValueError` destinati all'operatore, senza stack trace; nessuna modifica.
+- **Test:** suite Python 424 superati, 1 saltato (quattro gruppi in parallelo), compresi i nuovi test su percorsi relativi e tag insoliti; frontend 43 superati; build, formati, linter, versioni e common riusciti.
+- Non provato: nuova analisi CodeQL (parte dopo il push), Python 3.12, GUI, pacchetti Windows e Android.
+
 ## 19 dicembre 2026 — test a prove: revisione prima del candidato (sorgenti)
 
 - **Revisione del codice** da `73efdce` ad `a25827e` (TEST-PROVE-01, IMPORT-PROVE-01): tre difetti corretti, i primi due riprodotti prima con test che fallivano: finestre proposte scambiate quando la prova 2 è più forte della prova 1; campi facoltativi persi dall'analisi nella correzione da CSV; FTP stimata chiamata «dichiarata» in storici, zone e PDF.

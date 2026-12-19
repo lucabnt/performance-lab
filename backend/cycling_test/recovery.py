@@ -16,7 +16,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 from .store import Store, KINDS, encoded
-from .workspaces import ArchiveStore, fresh_identity, validate_identity, seal, unseal, write_json, verify
+from .workspaces import (
+    ArchiveStore,
+    archive_destination,
+    fresh_identity,
+    validate_identity,
+    seal,
+    unseal,
+    write_json,
+    verify,
+)
 
 MAX_UPLOAD = 100_000_000
 MAX_EXPANDED = 1_000_000_000
@@ -313,7 +322,7 @@ def _restore_data(manager, data, mode, path='', operator='', recovery_raw=None, 
         identity = fresh_identity(id, operator.strip()) if mode == 'independent' else None
         if mode == 'independent' and not operator.strip():
             raise ValueError('Indicare il nome del nuovo fondatore.')
-    target = Path(path).resolve() if path else (manager.root / 'workspaces' / id).resolve()
+    target = archive_destination(path, manager.root / 'workspaces' / id)
     with manager.lock:
         if any(e['id'] == id for e in manager.entries(include_detached=True)):
             raise ValueError('Società già presente sul dispositivo, anche se scollegata. Nessun archivio sovrascritto.')

@@ -37,7 +37,12 @@ def page_text(path):
     """Main text of an official per-component page, which carries the license."""
     page = path.read_text(encoding='utf-8')
     match = re.search(r'<main.*?</main>|<article.*?</article>', page, re.S)
-    body = re.sub(r'<script.*?</script>|<style.*?</style>', '', match.group() if match else page, flags=re.S)
+    body = re.sub(
+        r'<script\b.*?</script\b[^>]*>|<style\b.*?</style\b[^>]*>',
+        '',
+        match.group() if match else page,
+        flags=re.S | re.I,
+    )
     text = html.unescape(html.unescape(re.sub(r'<[^>]+>', '', body)))
     return re.sub(r'\n{3,}', '\n\n', text).strip()
 

@@ -335,3 +335,18 @@ def test_abandoned_restore_previews_are_pruned_at_startup(tmp_path):
     os.utime(old, (stale, stale))
     create_app(tmp_path, token='qa')
     assert not old.exists() and recent.read_bytes() == b'recent preview'
+
+
+@pytest.mark.parametrize('path', ['dati-club', '../dati-club', './dati-club'])
+def test_relative_destination_is_rejected_without_writing(tmp_path, monkeypatch, path):
+    _, _, source, _ = club(tmp_path / 'a')
+    cwd = tmp_path / 'installazione' / 'app'
+    cwd.mkdir(parents=True)
+    monkeypatch.chdir(cwd)
+    b = Workspaces(tmp_path / 'b', Store(tmp_path / 'b'))
+    with pytest.raises(ValueError, match='percorso completo'):
+        b.create('Club', 'Fondatore', path)
+    with pytest.raises(ValueError, match='percorso completo'):
+        restore(b, backup_bytes(source), 'snapshot', path=path)
+    assert b.entries() == []
+    assert list(cwd.iterdir()) == [] and list(cwd.parent.iterdir()) == [cwd]

@@ -250,6 +250,17 @@ class StoreProxy:
         return getattr(self.selected.get(), name)
 
 
+def archive_destination(path, default):
+    """Folder chosen by the local operator. A relative path would depend on the
+    directory the app was started from, possibly its own installation folder."""
+    if not path:
+        return default.resolve()
+    target = Path(path).expanduser()
+    if not target.is_absolute():
+        raise ValueError('Indicare il percorso completo (assoluto) della cartella.')
+    return target.resolve()
+
+
 class Workspaces:
     def __init__(self, root, legacy):
         self.root = Path(root)
@@ -368,7 +379,7 @@ class Workspaces:
     def install_new(self, id, name, path, build):
         """Publish only a complete new archive; never overwrite an existing one."""
         with self.lock:
-            root = Path(path).resolve() if path else (self.root / 'workspaces' / id).resolve()
+            root = archive_destination(path, self.root / 'workspaces' / id)
             if any(e['id'] == id for e in self.entries(include_detached=True)):
                 raise ValueError(
                     'Società già presente, anche se scollegata: ripristinare il collegamento o rinnovare gli accessi.'

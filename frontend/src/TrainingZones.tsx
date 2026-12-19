@@ -65,14 +65,36 @@ export function ZoneBounds({
                 {key: 'percent', label: en ? '% of reference' : '% del riferimento'},
                 {key: 'range', label: en ? 'Range' : 'Intervallo'},
                 ...(!profile
-                  ? [{key: 'seconds', label: en ? 'Seconds' : 'Secondi', render: (r: Row) => numberText(r.seconds)}]
+                  ? [
+                      {
+                        key: 'seconds',
+                        label:
+                          z.time_scope === 'efforts' ? (en ? 'Efforts · s' : 'Prove · s') : en ? 'Seconds' : 'Secondi',
+                        render: (r: Row) => numberText(r.seconds)
+                      }
+                    ]
+                  : []),
+                ...(!profile && z.time_scope === 'efforts'
+                  ? (
+                      [
+                        ['warmup', en ? 'Warm-up · s' : 'Riscaldamento · s'],
+                        ['recovery', en ? 'Recovery · s' : 'Recupero · s'],
+                        ['cooldown', en ? 'Cool-down · s' : 'Defaticamento · s']
+                      ] as const
+                    ).map(([k, label]) => ({key: k, label, render: (r: Row) => numberText(r.phase_seconds?.[k])}))
                   : [])
               ]}
             />
           )}
           {!profile && z.zones.some((r: Row) => r.seconds != null) && (
             <p className="muted">
-              {en ? 'Unclassified time: ' : 'Tempo non classificato: '}
+              {z.time_scope === 'efforts'
+                ? en
+                  ? 'Unclassified time in the efforts: '
+                  : 'Tempo non classificato nelle prove: '
+                : en
+                  ? 'Unclassified time: '
+                  : 'Tempo non classificato: '}
               {numberText(z.unclassified_s)} s
             </p>
           )}

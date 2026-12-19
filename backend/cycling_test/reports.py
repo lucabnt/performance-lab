@@ -753,6 +753,10 @@ def export_csv(store, organization_id):
                 'upper_value',
                 'upper_inclusive',
                 'seconds',
+                'seconds_scope',
+                'warmup_seconds',
+                'recovery_seconds',
+                'cooldown_seconds',
             ],
         )
         writer.writeheader()
@@ -761,6 +765,7 @@ def export_csv(store, organization_id):
                 continue
             for scheme in t['analysis'].get('zones', []):
                 for zone in scheme['zones']:
+                    phases = zone.get('phase_seconds') or {}
                     writer.writerow(
                         {
                             'test_id': t['id'],
@@ -776,6 +781,11 @@ def export_csv(store, organization_id):
                             'upper_value': zone['upper_value'],
                             'upper_inclusive': zone['inclusive'],
                             'seconds': zone['seconds'],
+                            # Effort tests keep warm-up, recoveries and cool-down apart.
+                            'seconds_scope': scheme.get('time_scope', ''),
+                            'warmup_seconds': phases.get('warmup'),
+                            'recovery_seconds': phases.get('recovery'),
+                            'cooldown_seconds': phases.get('cooldown'),
                         }
                     )
         z.writestr('extended/zones.csv', extended.getvalue())

@@ -9,6 +9,9 @@ from .report_zip import report_zip
 from .reports import val
 from .report_labels import metric_label
 
+# Change it with the report content: saved files are reused only within the same version.
+RENDERER_VERSION = 'efforts-2'
+
 
 def chart(test):
     samples = test.get('samples') or []
@@ -43,6 +46,8 @@ def rows(test):
             val(e.get('power_w')),
             val(e.get('hr_bpm')),
             val(e.get('hr_max_bpm')),
+            val(e.get('cadence_rpm')),
+            val(e.get('cadence_max_rpm')),
             '—' if e.get('power_coverage') is None else f"{e['power_coverage'] * 100:.1f} %",
         ]
         for e in a.get('efforts', [])
@@ -106,18 +111,49 @@ def rows(test):
             + val(scheme['reference_value'])
         )
         if not scheme['zones']:
-            zones.append([label, 'n.d.', 'Riferimento assente', '-'])
+            zones.append([label, 'n.d.', 'Riferimento assente', '-', '—', '—', '—'])
         for z in scheme['zones']:
             interval = ('>=' if z['lower_inclusive'] else '>') + str(round(z['lower_value'], 2))
             if z['upper_value'] is not None:
                 interval += ' / ' + ('<=' if z['inclusive'] else '<') + str(round(z['upper_value'], 2))
-            zones.append([label, z['name'], interval, 'n.d.' if z['seconds'] is None else str(round(z['seconds']))])
+            phases = z.get('phase_seconds') or {}
+            zones.append(
+                [label, z['name'], interval, 'n.d.' if z['seconds'] is None else str(round(z['seconds']))]
+                + ['—' if phases.get(k) is None else str(round(phases[k])) for k in PHASES]
+            )
     return summary, efforts, references, zones
 
 
-EFFORT_HEADERS = ['Prova', 'Durata s', 'Inizio s', 'Potenza W', 'FC media', 'FC max 5 s', 'Copertura']
+EFFORT_HEADERS = [
+    'Prova',
+    'Durata s',
+    'Inizio s',
+    'Potenza W',
+    'FC media',
+    'FC max 5 s',
+    'Cadenza media',
+    'Cadenza max',
+    'Copertura',
+]
 REFERENCE_HEADERS = ['Calcolo dichiarato', 'Risultato', 'Prima dell’arrotondamento']
-ZONE_HEADERS = ['Schema', 'Zona', 'Intervallo', 'Secondi']
+PHASES = ('warmup', 'recovery', 'cooldown')
+
+
+def zone_headers(test):
+    """Tests saved before the split by phase hold the time of the whole session."""
+    session = any(
+        z.get('time_scope') != 'efforts' and any(r['seconds'] is not None for r in z['zones'])
+        for z in test['analysis'].get('zones', [])
+    )
+    return [
+        'Schema',
+        'Zona',
+        'Intervallo',
+        'Secondi sessione' if session else 'Secondi prove',
+        'Riscaldamento s',
+        'Recupero s',
+        'Defaticamento s',
+    ]
 
 
 def render(test, athlete, protocol, format, language='it', organization=None):
@@ -154,7 +190,7 @@ def render(test, athlete, protocol, format, language='it', organization=None):
             + grid(['Dato', 'Valore'], summary)
             + grid(EFFORT_HEADERS, efforts)
             + grid(REFERENCE_HEADERS, references)
-            + grid(ZONE_HEADERS, zones)
+            + grid(zone_headers(test), zones)
             + grid(['Campo', 'Valore'], custom)
             + ''.join('- ' + esc(w) + '\n' for w in a.get('warnings', []))
             + '\n'
@@ -192,7 +228,11 @@ def render(test, athlete, protocol, format, language='it', organization=None):
     if efforts:
         story += [
             p('Prove', 'Heading2'),
-            grid(EFFORT_HEADERS, efforts, [1.4 * cm, 2 * cm, 2.2 * cm, 2.6 * cm, 2.6 * cm, 3.1 * cm, 3.8 * cm]),
+            grid(
+                EFFORT_HEADERS,
+                efforts,
+                [1.4 * cm, 1.8 * cm, 1.8 * cm, 2.1 * cm, 1.8 * cm, 2.1 * cm, 2.2 * cm, 2.2 * cm, 2.3 * cm],
+            ),
         ]
     if references:
         story += [
@@ -200,7 +240,10 @@ def render(test, athlete, protocol, format, language='it', organization=None):
             grid(REFERENCE_HEADERS, references, [10.7 * cm, 3 * cm, 4 * cm]),
         ]
     if zones:
-        story += [p('Zone', 'Heading2'), grid(ZONE_HEADERS, zones, [6.7 * cm, 2.5 * cm, 5.5 * cm, 3 * cm])]
+        story += [
+            p('Zone', 'Heading2'),
+            grid(zone_headers(test), zones, [4.3 * cm, 1.4 * cm, 3.1 * cm, 1.7 * cm, 2.6 * cm, 2 * cm, 2.6 * cm]),
+        ]
     if custom:
         story += [
             p('Campi aggiuntivi', 'Heading2'),

@@ -1,5 +1,13 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 19 dicembre 2026 — test a prove: cadenza massima e tempo in zona per fase (sorgenti)
+
+- **FIT reale** (fuori dalla repository): cadenza massima 117 e 113 rpm nelle due prove, uguale al CSV della società. Un valore mantenuto 5 s, come per la FC, darebbe 111 e 107: si usa il picco registrato.
+- **Tracciato sintetico 300 + 480 + 600 + 480 + 300 s:** 960 s nelle prove, 300/600/300 s in riscaldamento, recupero e defaticamento; un picco di cadenza nel recupero non viene contato.
+- **Suite:** Python 424 superati, 1 saltato (quattro gruppi in parallelo); build, formati, linter, versioni, common e modelli frontend riusciti.
+- **GUI web e PDF** (archivio QA `.local/qa-prove-fasi-20261219`): colonne nel dettaglio del test e nel report. I report già esportati dei test a prove vengono rigenerati con il nuovo formato.
+- Non provato: interfaccia in inglese, Android, Python 3.12, correzione dalla GUI di un test da tracciato salvato prima.
+
 ## 19 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261219-02
 
 - **Firma:** release generato e firmato dal titolare in Android Studio. `apksigner`: schema v2, `CN=Luca Bontempi, C=IT`, certificato SHA-256 `a04c6d2d…406d` (lo stesso delle alpha precedenti). `versionCode` 1200, `versionName` 0.12.0. Zipalign `-P 16` e scansione percorsi superati. **104.327.468 byte**, SHA-256 `fe196df45806b8dc5e256e28172d3e9d7f168fec476aacf1bc9be6fc426522cb`.

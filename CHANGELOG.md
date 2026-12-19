@@ -1,5 +1,12 @@
 # Changelog
 
+## 19 dicembre 2026 — test a prove: cadenza massima e tempo in zona per fase (sorgenti)
+
+- Con un FIT/CSV Fuorigiri calcola anche la **cadenza massima di ogni prova** (valore più alto registrato); prima c'era solo per i test importati da CSV di riepilogo. Cadenza media e massima compaiono nel dettaglio del test e nei report PDF e Markdown, la massima anche nell'export CSV.
+- Il **tempo in zona conta solo le prove**; riscaldamento, recupero e defaticamento sono in colonne separate nel dettaglio, nei report e in `zones.csv` (nuove colonne in fondo). Prima il totale comprendeva tutta la sessione.
+- FTP, FTHR, limiti delle zone e confronti non cambiano. I test già salvati da tracciato non si ricalcolano e nei report indicano «Secondi sessione»: per aggiornarli, correggere il test e confermarlo.
+- Non inclusa in `rc-20261219-02`.
+
 ## 19 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261219-02
 
 - APK release firmato dal titolare con la chiave delle alpha precedenti e cartella di release `dist/release/Fuorigiri-0.12.0-rc-20261219-02/` con cinque allegati, checksum e note. Non pubblicata, nessun tag. [Prove](docs/VERIFICA.md).

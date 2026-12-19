@@ -328,6 +328,9 @@ def measure(samples, spec, windows):
         p, p_cov = cumulative['power'].mean(a, stop)
         h, h_cov = cumulative['hr'].mean(a, stop)
         c, _ = cumulative['cadence'].mean(a, stop)
+        recorded = [s for s in samples if start <= s['t'] <= stop]
+        # Highest recorded sample, as in the anaerobic tests; missing values stay absent.
+        cadences = [s['cadence'] for s in recorded if s.get('cadence') is not None and not s.get('paused')]
         out.append(
             {
                 'number': e['number'],
@@ -342,7 +345,8 @@ def measure(samples, spec, windows):
                 'observed_power_w': p,
                 'observed_hr_bpm': h,
                 'cadence_rpm': c,
-                'hr_max_bpm': sustained_max([s for s in samples if start <= s['t'] <= stop]),
+                'cadence_max_rpm': max(cadences) if cadences else None,
+                'hr_max_bpm': sustained_max(recorded),
             }
         )
     return out
@@ -393,9 +397,34 @@ def zone_schemes(spec, organization, on):
     return out, origins
 
 
-def analyze(spec, efforts, settings, samples, organization, on, source, declared=None):
+def zone_times(scheme, reference, samples, efforts):
+    """Zones with the time spent in the efforts; warm-up, recoveries and cool-down stay separate."""
     from .zones import calculate
 
+    def window(start, stop):
+        return calculate(deepcopy(scheme), reference, samples, start, stop)
+
+    if not samples:
+        return window(0, 0)
+    first, last = samples[0]['t'], samples[-1]['t']
+    inside = [window(e['start_s'], e['end_s']) for e in efforts]
+    outside = {
+        'warmup': [window(first, efforts[0]['start_s'])],
+        'recovery': [window(a['end_s'], b['start_s']) for a, b in zip(efforts, efforts[1:])],
+        'cooldown': [window(efforts[-1]['end_s'], last)],
+    }
+    result = inside[0]
+    for i, zone in enumerate(result['zones']):
+        zone['seconds'] = sum(w['zones'][i]['seconds'] for w in inside)
+        zone['phase_seconds'] = {k: sum(w['zones'][i]['seconds'] for w in ws) for k, ws in outside.items()}
+    result['unclassified_s'] = sum(w['unclassified_s'] or 0 for w in inside)
+    result['phase_unclassified_s'] = {k: sum(w['unclassified_s'] or 0 for w in ws) for k, ws in outside.items()}
+    # Tests saved before this key count the whole session in ``seconds``.
+    result['time_scope'] = 'efforts'
+    return result
+
+
+def analyze(spec, efforts, settings, samples, organization, on, source, declared=None):
     references = [compute(c, efforts) for c in spec.get('calculations', [])]
     a = {
         'engine': ENGINE,
@@ -458,9 +487,7 @@ def analyze(spec, efforts, settings, samples, organization, on, source, declared
     if source == 'manual':
         a['warnings'].append('Valori dichiarati: medie inserite manualmente, finestre non verificabili sul tracciato.')
     schemes, origins = zone_schemes(spec, organization, on)
-    start = samples[0]['t'] if samples else 0
-    stop = samples[-1]['t'] if samples else 0
-    a['zones'] = [calculate(deepcopy(s), a.get(s['reference']), samples, start, stop) for s in schemes]
+    a['zones'] = [zone_times(s, a.get(s['reference']), samples, efforts) for s in schemes]
     a['zone_sources'] = origins
     a['zone_source'] = origins['hr'] if origins['hr'] == origins['power'] else 'mixed'
     calculated = {r['result'] for r in references} | set(declared or {})

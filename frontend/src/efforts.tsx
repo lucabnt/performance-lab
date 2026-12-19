@@ -595,8 +595,13 @@ export function EffortResults({analysis}: {analysis: Row}) {
           },
           {
             key: 'cadence_rpm',
-            label: L('Cadenza · rpm', 'Cadence · rpm'),
+            label: L('Cadenza media · rpm', 'Mean cadence · rpm'),
             render: (e: Row) => numberText(e.cadence_rpm)
+          },
+          {
+            key: 'cadence_max_rpm',
+            label: L('Cadenza max · rpm', 'Max cadence · rpm'),
+            render: (e: Row) => numberText(e.cadence_max_rpm)
           },
           {
             key: 'power_coverage',

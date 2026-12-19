@@ -183,7 +183,9 @@ def trace_csv(missing=()):
             power, hr = 240, 172
         else:
             power, hr = (150 if t < 300 else 100), 130
-        lines.append(f"{t},{'' if t in missing else power},{hr},90")
+        # One peak inside the first effort, a higher one during the recovery, none recorded at 1500 s.
+        cadence = {400: 117, 1000: 130, 1500: ''}.get(t, 90)
+        lines.append(f"{t},{'' if t in missing else power},{hr},{cadence}")
     return '\n'.join(lines).encode()
 
 
@@ -217,8 +219,16 @@ def test_trace_windows_suggested_confirmed_and_moved(lab):
     a = t['analysis']
     assert [e['power_w'] for e in a['efforts']] == [250, 240]
     assert a['ftp_w'] == 221 and a['fthr_bpm'] == 171
+    assert [e['cadence_max_rpm'] for e in a['efforts']] == [117, 90]
     assert t['settings']['effort_windows'] == [{'start_s': 300, 'end_s': 780}, {'start_s': 1380, 'end_s': 1860}]
     assert t['historical'] is False and all(z['zones'][0]['seconds'] is not None for z in a['zones'] if z['zones'])
+    hr_zones = next(z for z in a['zones'] if z['scheme']['channel'] == 'hr')
+    total = lambda key: sum(z['phase_seconds'][key] for z in hr_zones['zones']) + hr_zones['phase_unclassified_s'][key]
+    # Only the two 480 s efforts count as time in zone; the other phases are kept apart.
+    assert hr_zones['time_scope'] == 'efforts'
+    assert sum(z['seconds'] for z in hr_zones['zones']) + hr_zones['unclassified_s'] == 960
+    assert [total(k) for k in ('warmup', 'recovery', 'cooldown')] == [300, 600, 300]
+    assert hr_zones['zones'][0]['seconds'] == 0 and hr_zones['zones'][0]['phase_seconds']['recovery'] == 600
     moved = save(trace, [360, 1380])
     assert moved['analysis']['efforts'][0]['power_w'] == pytest.approx((420 * 250 + 60 * 100) / 480)
     assert moved['settings']['windows'] == [360, 1380]

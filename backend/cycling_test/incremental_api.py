@@ -191,11 +191,14 @@ def install(app, store, require, download):
 
     @app.get("/api/v1/tests/{id}/report/{format}")
     def test_report(id: str, format: Literal["pdf", "md"], language: Literal['it', 'en'] = 'it'):
+        from .efforts import is_efforts
+        from .efforts_report import RENDERER_VERSION as EFFORTS_RENDERER
         from .reports import report, RENDERER_VERSION
 
         from .zone_policy import effective, organization_of
 
         t = require(id, "test")
+        renderer = EFFORTS_RENDERER if is_efforts(t) else RENDERER_VERSION
         organization = organization_of(store, t)
         # Zones follow the society scheme for the test date: a new period means a new report.
         period = effective(organization, t.get('date'))[0]['id']
@@ -203,7 +206,7 @@ def install(app, store, require, download):
             (
                 r
                 for r in store.list('report')
-                if r.get('renderer_version') == RENDERER_VERSION
+                if r.get('renderer_version') == renderer
                 and r.get('test_revision') == t['revision']
                 and r.get('zone_period', 'builtin-v1') == period
                 and r.get('format') == format
@@ -230,7 +233,7 @@ def install(app, store, require, download):
                 {
                     'organization_id': t['organization_id'],
                     'test_id': id,
-                    'renderer_version': RENDERER_VERSION,
+                    'renderer_version': renderer,
                     'test_revision': t['revision'],
                     'format': format,
                     'language': language,

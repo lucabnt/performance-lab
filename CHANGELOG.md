@@ -1,5 +1,9 @@
 # Changelog
 
+## 19 dicembre 2026 — candidato locale rc-20261219-01 (0.12.0)
+
+- Build Windows e Android 0.12.0 dal commit `06b1059`, con i test aerobici a prove e la loro importazione CSV. Consegna in `dist/candidates/Fuorigiri-0.12.0-rc-20261219-01/`, non firmata e non pubblicata. [Prove](docs/VERIFICA.md).
+
 ## 19 dicembre 2026 — test a prove: revisione prima del candidato (sorgenti)
 
 - **Finestre proposte dal tracciato:** gli inizi delle prove sono scelti insieme, rispettando ordine e recuperi. Prima, se l'ultima prova era più forte della prima, la sua finestra veniva proposta per la prova 1 e la prova 2 restava vuota o finiva nel defaticamento. Con un tracciato incompleto resta vuota solo la prova che non ci sta. L'operatore conferma o sposta sempre le finestre.

@@ -1,5 +1,14 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 19 dicembre 2026 — candidato locale rc-20261219-01 (0.12.0, Windows + Android)
+
+- **Origine:** commit `06b1059`, working tree pulito prima e dopo le build, `npm ci` e frontend nuovi. Le modifiche successive nel checkout (fra cui Vite 6.4.6) non sono incluse: confezionamento e sorgenti da un worktree pulito sullo stesso commit. Verifiche dei sorgenti nella sezione «test a prove: revisione prima del candidato».
+- **Windows** (`.local/candidate-windows-20261219-01`): bundle con bootloader locale registrato, launcher SHA-256 `6e1fd260…5a27`; Defender su bundle e installer **senza minacce**; smoke con PATH di sistema: «Fuorigiri Performance Lab 0.12.0: import, logo e backend HTTP verificati»; installer Inno Setup in 168 s.
+- **Android** (`.local/candidate-android-20261219-01`, Gradle offline in 423 s): zipalign e firma debug verificati, release non firmato; audit native 222 ELF con **4 non allineati a 16 KB** (già noti); scanner dei percorsi predefinito pulito, `--strict` solo percorsi upstream Chaquopy già noti.
+- **Emulatore** Pixel_9 API 35 x86_64: aggiornamento da 0.11.0 (1100 → 1200), strumentale **OK (2 test)**. Primo avvio non confermato: dopo 30 s «System UI isn't responding» e, sotto, la schermata di attesa dell'app con «Riprova». Dopo il riavvio a freddo dell'emulatore l'avviso della System UI si è ripetuto; chiuso con «Wait», l'app era aperta sull'elenco Atleti con i dati conservati (20 atleti). Nessun FATAL/ANR dell'app.
+- **Confezionamento** → `dist/candidates/Fuorigiri-0.12.0-rc-20261219-01/`: 25 checksum riverificati, ZIP integri, portabile identico al bundle, frontend identico in bundle e APK, moduli cryptography riparati presenti. SHA-256: installer `620b88af…d752`, portabile `b8cb2679…2379`, APK release non firmato `da682ac6…aa17`, APK debug `edccdb1a…a311`, sorgenti `05b2f7a5…841e`.
+- **Non eseguiti:** test a prove nell'app Android, firma release con la chiave del titolare, installazione e riapertura Windows con Defender attivo (WIN-AV-01), PC pulito, telefono ARM64, pagine 16 KB, provider cloud reali. Nessuna pubblicazione né tag.
+
 ## 19 dicembre 2026 — test a prove: revisione prima del candidato (sorgenti)
 
 - **Revisione del codice** da `73efdce` ad `a25827e` (TEST-PROVE-01, IMPORT-PROVE-01): tre difetti corretti, i primi due riprodotti prima con test che fallivano: finestre proposte scambiate quando la prova 2 è più forte della prova 1; campi facoltativi persi dall'analisi nella correzione da CSV; FTP stimata chiamata «dichiarata» in storici, zone e PDF.

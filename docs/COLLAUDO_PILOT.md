@@ -1,6 +1,14 @@
 # Collaudo del candidato pilot — Windows e Android
 
-## Candidato corrente — rc-20261205-01, 0.11.0, Windows + Android, 5 dicembre 2026
+## Candidato corrente — rc-20261219-01, 0.12.0, Windows + Android, 19 dicembre 2026
+
+Consegna locale `dist/candidates/Fuorigiri-0.12.0-rc-20261219-01/` dal commit `06b1059`. Novità rispetto alla 0.11.0-alpha.1: test aerobici a prove (TEST-PROVE-01) e loro importazione CSV (IMPORT-PROVE-01). **Aggiornare tutti i dispositivi della società prima di creare protocolli a prove** ([guida](PROTOCOLLI_E_CAMPI_CUSTOM.md#test-aerobici-a-prove-test-prove-01)).
+
+- **Windows:** launcher nuovo (SHA-256 `6e1fd260…5a27`): installazione, avvio e riapertura con Defender attivo vanno provati su questa build, poi W-01…W-07. Provare anche un protocollo a prove con un FIT reale, controllando le finestre proposte.
+- **Android:** debug verificato su emulatore x86_64 (2 test strumentali, aggiornamento con dati conservati; avvio confermato al secondo tentativo, emulatore con System UI bloccata). Controllare il primo avvio dopo l'aggiornamento sul telefono e i test a prove, mai provati su Android. Release da firmare con la chiave del titolare ([FIRMA_ANDROID.md](FIRMA_ANDROID.md)); 4 librerie non conformi a 16 KB.
+- Smoke, scansioni Defender, contenuti e 25 checksum verificati; [prove e digest](VERIFICA.md).
+
+## Candidato precedente — rc-20261205-01, 0.11.0, Windows + Android, 5 dicembre 2026
 
 Consegna locale `dist/candidates/Fuorigiri-0.11.0-rc-20261205-01/` dal commit `73efdce` con working tree pulito. Stesso codice dell'applicazione di `rc-20261129-01` (0.11.0), più documentazione riorganizzata e componenti comuni UI 0.2.10 e core 0.2.1 (solo README e NOTICE). Sostituisce `rc-20261129-01` come base della release 0.11.0.
 

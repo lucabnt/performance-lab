@@ -14,7 +14,7 @@ import {version as appVersion} from '../package.json';
 import {ArchiveMaintenance} from './ArchiveMaintenance';
 import {MeasurementEditor, MaturationPanel} from './Maturation';
 import {Dialog} from './Dialog';
-import {Glossary, pageTerms} from './Glossary';
+import {Glossary, modalTerms, pageTerms} from './Glossary';
 import {Legal} from './Legal';
 import {withDeadline} from './startupDeadline';
 import {useSyncJob} from './useSyncJob';
@@ -397,6 +397,7 @@ function App() {
     ' · ' +
     found.date;
   const athleteTests = tests.filter(t => t.athlete_id === selected).sort((a, b) => a.date.localeCompare(b.date));
+  const profileThreshold = latestThreshold(athlete || {}, athleteTests);
   const displayed = athletes
     .filter(
       a =>
@@ -1298,14 +1299,11 @@ function App() {
                     text={athlete.birth_confirmed ? tr('Confermato') : tr('Da confermare')}
                   />
                   <Stat label={tr('TEST')} value={athleteTests.length} text={tr('Nello storico individuale')} />
-                  {athleteTests.some(t => !t.test_type && t.analysis.map_w != null) && (
+                  {profileThreshold && (
                     <Stat
-                      label={tr('ULTIMA MAP')}
-                      value={n(
-                        athleteTests.filter(t => !t.test_type && t.analysis.map_w != null).at(-1)?.analysis.map_w,
-                        ' W'
-                      )}
-                      text={tr('Ultimo step completo')}
+                      label={tr('POTENZA DI SOGLIA')}
+                      value={n(profileThreshold.value, ' W')}
+                      text={thresholdOrigin(profileThreshold)}
                     />
                   )}
                 </div>
@@ -1909,7 +1907,13 @@ function App() {
           </section>
         )}
         <Glossary
-          keys={page === 'info' || !org ? [] : page === 'athletes' && !athlete ? ['FTP'] : pageTerms[page] || []}
+          keys={
+            (org &&
+              pageTerms[
+                page === 'athletes' && athlete ? 'athlete' : page === 'archive' ? `archive-${archiveTab}` : page
+              ]) ||
+            []
+          }
         />
         {(!android || page === 'info') && (
           <>
@@ -2581,17 +2585,7 @@ function App() {
               </FormActions>
             </>
           )}
-          <Glossary
-            keys={
-              contextualCsvProfiles[modal]
-                ? []
-                : modal === 'test'
-                  ? ['MAP', 'FTHR', 'FC', 'RPE', 'mmol', 'HRR']
-                  : modal === 'measurement'
-                    ? ['HV', 'PHV', 'PAH']
-                    : ['protocol']
-            }
-          />
+          <Glossary keys={modalTerms[modal] || []} />
         </Dialog>
       )}
       {activeTest && (
@@ -2741,10 +2735,24 @@ function App() {
               activeTest.test_type === 'custom'
                 ? ['protocol', 'FC', 'Wkg']
                 : activeTest.test_type === 'efforts'
-                  ? ['FTP', 'FTHR', 'FC', 'Wkg', 'protocol']
+                  ? ['FTP', 'FTHR', 'zones', 'FC', 'Wkg', 'protocol']
                   : anaerobicTypes[activeTest.test_type]
                     ? ['anaerobic', 'FC', 'Wkg', 'protocol']
-                    : ['MAP', 'FTHR', 'FC', 'FTP', 'RPE', 'mmol', 'HRR', 'Wkg', 'quality', 'VO2', 'Dmax']
+                    : [
+                        'FTP',
+                        'MAP',
+                        'FTHR',
+                        'zones',
+                        'FC',
+                        'RPE',
+                        'mmol',
+                        'P1P2',
+                        'HRR',
+                        'Wkg',
+                        'quality',
+                        'VO2',
+                        'Dmax'
+                      ]
             }
           />
         </Dialog>

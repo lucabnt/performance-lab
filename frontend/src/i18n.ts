@@ -352,7 +352,6 @@ const translations: Record<string, string> = {
   Ripristina: 'Restore',
   Confermato: 'Confirmed',
   'Nello storico individuale': 'In individual history',
-  'ULTIMA MAP': 'LATEST MAP',
   'Ultimo step completo': 'Last completed stage',
   Progressione: 'Progress',
   'Metrica storico': 'History metric',
@@ -1209,7 +1208,10 @@ Object.assign(translations, {
   'Protocollo / revisione': 'Protocol / revision',
   'Picco / indice di fatica': 'Peak / fatigue index',
   'Categoria / stagione / coorte': 'Category / season / cohort',
-  'Media / mediana / IQR / mancanti': 'Mean / median / IQR / missing',
+  'Media / mediana / mancanti': 'Mean / median / missing',
+  'Potenza di soglia (Watt Soglia, FTP)': 'Threshold power (threshold watts, FTP)',
+  'Zone di allenamento': 'Training zones',
+  'Prima e seconda soglia (P1/P2, LT1/LT2)': 'First and second thresholds (P1/P2, LT1/LT2)',
   'Sprint breve, Wingate 15 s o 30 s: indicare tipo_test (sprint, wingate15, wingate30) e durata_s. Il solo codice storico ANA-15-070 conserva la compatibilità a 15 s e 0,70 N·m/kg.':
     'Short sprint, Wingate 15 s or 30 s: enter tipo_test (sprint, wingate15, wingate30) and durata_s. Only the historical code ANA-15-070 keeps the implicit 15 s and 0.70 N·m/kg compatibility.',
   'Nome e cognome obbligatori; gli altri campi sono facoltativi.':

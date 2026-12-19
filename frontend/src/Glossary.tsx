@@ -1,5 +1,6 @@
 import {language, tr} from './i18n';
-const terms: Record<string, [string, string, string]> = {
+/** Title, Italian and English definition. A term listed for a page must be something that page shows. */
+const terms = {
   VO2: [
     'VO₂peak / VO₂max / VT',
     'VO₂peak è il massimo consumo di ossigeno nella finestra analizzata; VO₂max richiede verifica. VT1/VT2 sono riferimenti ventilatori distinti dalle soglie del lattato.',
@@ -107,13 +108,39 @@ const terms: Record<string, [string, string, string]> = {
     'Category is a group, season the membership period and cohort the birth year; these are different groupings.'
   ],
   stats: [
-    'Media / mediana / IQR / mancanti',
-    'La media usa tutti i valori validi; la mediana è il valore centrale; IQR è la distanza tra primo e terzo quartile. Le assenze non sono zero.',
-    'Mean uses valid values; median is the middle value; IQR is the first-to-third quartile range. Missing values are not zero.'
+    'Media / mediana / mancanti',
+    'La media usa tutti i valori validi; la mediana è il valore centrale. Le assenze non sono zero.',
+    'Mean uses valid values; median is the middle value. Missing values are not zero.'
+  ],
+  zones: [
+    'Zone di allenamento',
+    'Fasce percentuali di un riferimento, per esempio FTHR per la FC o potenza di soglia per i watt. Dipendono dallo schema e dal riferimento indicati.',
+    'Percentage bands of a reference, such as FTHR for HR or threshold power for watts. They depend on the stated scheme and reference.'
+  ],
+  P1P2: [
+    'Prima e seconda soglia (P1/P2, LT1/LT2)',
+    'Potenza o FC alla prima e alla seconda soglia, da profilo di lattato o test ventilatorio. Non coincidono automaticamente con potenza di soglia e FTHR.',
+    'Power or HR at the first and second thresholds, from a lactate profile or ventilatory test. They do not automatically match threshold power and FTHR.'
+  ],
+  CP: [
+    'CP',
+    'Potenza critica, ricavata da più prove massimali di durata diversa. È un riferimento distinto dalla potenza di soglia.',
+    'Critical power, derived from several maximal efforts of different duration. It is a separate reference from threshold power.'
+  ],
+  BMI: [
+    'IMC (BMI)',
+    'Peso in kg diviso per il quadrato della statura in metri, dalla stessa rilevazione. È descrittivo, senza classificazione automatica.',
+    'Weight in kg divided by height in metres squared, from the same measurement. Descriptive, with no automatic classification.'
+  ],
+  WebDAV: [
+    'WebDAV',
+    'Accesso a una cartella su un server, per esempio Nextcloud, usata per scambiare i dati fra dispositivi e collaboratori.',
+    'Access to a folder on a server, such as Nextcloud, used to exchange data between devices and collaborators.'
   ]
-};
-export function Glossary({keys}: {keys: string[]}) {
-  const rows = [...new Set(keys)].filter(k => terms[k]);
+} satisfies Record<string, [string, string, string]>;
+export type Term = keyof typeof terms;
+export function Glossary({keys}: {keys: Term[]}) {
+  const rows = [...new Set(keys)];
   if (!rows.length) return null;
   return (
     <aside className="glossary" aria-label={language === 'en' ? 'Terms on this page' : 'Termini di questa pagina'}>
@@ -129,11 +156,32 @@ export function Glossary({keys}: {keys: string[]}) {
     </aside>
   );
 }
-export const pageTerms: Record<string, string[]> = {
-  athletes: ['MAP', 'Wkg', 'HV', 'PHV', 'offset', 'PAH'],
-  tests: ['MAP', 'FTHR', 'FC', 'RPE', 'mmol', 'anaerobic', 'files'],
-  protocols: ['protocol', 'MAP', 'anaerobic', 'files'],
+export const pageTerms: Record<string, Term[]> = {
+  athletes: ['FTP'],
+  athlete: ['FTP', 'MAP', 'Wkg', 'zones', 'FTHR', 'FC', 'P1P2', 'CP', 'BMI', 'HV', 'PHV', 'offset', 'PAH'],
+  tests: ['FTP', 'FTHR', 'MAP', 'anaerobic', 'files'],
+  protocols: ['protocol', 'FTP', 'FTHR', 'MAP', 'anaerobic', 'files'],
   groups: ['group'],
-  history: ['stats', 'group', 'MAP', 'Wkg', 'repeatability'],
-  archive: ['sync', 'OAuth', 'protocol', 'files']
+  history: ['stats', 'group', 'FTP', 'MAP', 'Wkg', 'FTHR', 'FC', 'mmol', 'VO2', 'anaerobic', 'repeatability'],
+  'archive-import': ['files', 'protocol', 'FTP', 'MAP', 'FTHR'],
+  'archive-export': ['files', 'protocol'],
+  'archive-backup': ['sync'],
+  'archive-sync': ['sync', 'WebDAV', 'OAuth'],
+  'archive-society': ['zones', 'FTP', 'FTHR', 'P1P2', 'CP']
+};
+const incremental: Term[] = ['MAP', 'FTP', 'FTHR', 'FC', 'RPE'];
+export const modalTerms: Record<string, Term[]> = {
+  test: [...incremental, 'mmol', 'HRR'],
+  'manual-test': incremental,
+  'historical-test': incremental,
+  'efforts-test': ['FTP', 'FTHR', 'FC', 'protocol'],
+  'anaerobic-test': ['anaerobic', 'protocol'],
+  'custom-test': ['protocol'],
+  'test-choice': ['protocol'],
+  protocol: ['protocol', 'files'],
+  'protocol-editor': ['protocol', 'FTP', 'FTHR'],
+  measurement: ['HV', 'PHV', 'PAH'],
+  group: ['group'],
+  'group-membership': ['group'],
+  membership: ['group']
 };

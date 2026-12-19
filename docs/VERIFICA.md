@@ -1,5 +1,11 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 19 dicembre 2026 — soglia nel profilo e negli storici, termini delle pagine (sorgenti)
+
+- Modelli frontend 50 superati, build e formato riusciti. Backend non modificato, suite Python non ripetuta.
+- GUI web con archivio sintetico: scheda «Potenza di soglia» nel profilo; Storici e confronti aperto su soglia W/kg; termini letti in tutte le pagine e nelle schede dell'Archivio. Termini delle finestre di inserimento e del dettaglio test controllati solo nel codice.
+- Non provati: Android, interfaccia inglese. Non inclusa in `rc-20261219-04`.
+
 ## 19 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261219-04
 
 - **Firma:** release generato e firmato dal titolare in Android Studio. `apksigner`: schema v2, `CN=Luca Bontempi, C=IT`, certificato SHA-256 `a04c6d2d…406d` (lo stesso delle alpha precedenti). `versionCode` 1200, `versionName` 0.12.0. Zipalign `-P 16` e scansione percorsi superati. **104.345.728 byte**, SHA-256 `330f20cd75ff49bb19775231d7dd186c3766030813274d0fce07b67dd2303d26`.

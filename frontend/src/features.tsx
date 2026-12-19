@@ -7,7 +7,7 @@ import {FieldSchemaEditor, FieldValues, TestExtensions} from './customFields';
 import {metricLabel, numberText} from './metrics';
 import {thresholdCoefficient} from './thresholdReference';
 import {ThresholdPowerField} from './ThresholdPowerField';
-import {isThreshold, thresholdMetrics} from './thresholdPowerModel';
+import {isThreshold} from './thresholdPowerModel';
 import {EmptyTable} from './EmptyTable';
 import {tr} from './i18n';
 import {maturityText} from './maturityText';
@@ -509,7 +509,7 @@ export function GrowthPanel({org, api, run, Plot}: {org: string; api: any; run: 
     [first, setFirst] = useState(String(new Date().getFullYear() - 1)),
     [second, setSecond] = useState(String(new Date().getFullYear())),
     [pairs, setPairs] = useState<Row | null>(null),
-    [metric, setMetric] = useState('map_w');
+    [metric, setMetric] = useState('threshold_power_wkg');
   useEffect(() => {
     run(async () => setGrowth(await api(`history/${org}/growth`)));
   }, [org]);
@@ -552,7 +552,7 @@ export function GrowthPanel({org, api, run, Plot}: {org: string; api: any; run: 
           <label>
             {tr('Metrica')}
             <select value={metric} onChange={e => setMetric(e.target.value)}>
-              {['map_w', 'map_wkg', ...thresholdMetrics, 'weight_kg'].map(m => (
+              {['threshold_power_wkg', 'threshold_power_w', 'map_wkg', 'map_w', 'weight_kg'].map(m => (
                 <option key={m} value={m}>
                   {metricLabel(m)}
                 </option>

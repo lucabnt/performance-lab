@@ -1,5 +1,12 @@
 # Changelog
 
+## 19 dicembre 2026 — soglia nel profilo e negli storici, termini delle pagine (sorgenti)
+
+- **Profilo dell'atleta:** la scheda in alto «Ultima MAP» diventa «Potenza di soglia», la stessa dell'elenco atleti, con metodo e data. Senza soglia la scheda non compare.
+- **Storici e confronti:** si apre sulla potenza di soglia relativa (W/kg), anche nel confronto fra stagioni sugli stessi atleti. Se i dati mostrati non ne hanno, usa soglia in watt, poi MAP. I PDF dell'archivio non cambiano.
+- **Termini di questa pagina:** rivisti per ogni pagina, scheda dell'Archivio e finestra, così da spiegare ciò che vi compare. La potenza di soglia è definita nel profilo, in Test e analisi, Protocolli, Storici e inserimento dei test; nuove voci per zone, P1/P2, CP, IMC e WebDAV. Tolto IQR, non mostrato nell'interfaccia.
+- Non inclusa in `rc-20261219-04`.
+
 ## 19 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261219-04
 
 - APK release firmato dal titolare con la chiave delle alpha precedenti e cartella di release `dist/release/Fuorigiri-0.12.0-rc-20261219-04/` con cinque allegati, checksum e note. Sostituisce quella da `rc-20261219-03`, conservata. Non pubblicata, nessun tag. [Prove](docs/VERIFICA.md).

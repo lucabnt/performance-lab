@@ -60,3 +60,12 @@ export function initialHistorySelection(series: Row[], selection: string[] | nul
     ? series.slice(0, metric.startsWith('threshold_power_') ? 4 : 1).map(s => s.id)
     : selection.filter(id => series.some(s => s.id === id)).slice(0, 4);
 }
+
+/**
+ * Team views open on threshold power per kg: it compares athletes of different size and does not depend
+ * on the protocol. When the data in view have none, the first metric with values is used instead.
+ */
+export function defaultHistoryMetric(coverage?: Row): string {
+  const preferred = ['threshold_power_wkg', 'threshold_power_w', 'map_wkg', 'map_w'];
+  return preferred.find(m => coverage?.[m]?.valid > 0) ?? preferred[0];
+}

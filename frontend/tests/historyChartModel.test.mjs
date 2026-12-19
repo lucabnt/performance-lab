@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {historySeries, historyTraces, initialHistorySelection, historyCategories} from '../src/historyChartModel.ts';
+import {
+  defaultHistoryMetric,
+  historySeries,
+  historyTraces,
+  initialHistorySelection,
+  historyCategories
+} from '../src/historyChartModel.ts';
 
 const group = (label, protocol = 'p1', method = 'm1', value = 100, n = 2, source = 'n.d.') => ({
   label,
@@ -75,4 +81,11 @@ test('global category order stays chronological when series have different years
     historyTraces(series, 'map_w', 'median', 'season')[1].line.color,
     historyTraces([series[1]], 'map_w', 'median', 'season')[0].line.color
   );
+});
+
+test('team history opens on threshold power per kg, with a fallback only when it has no values', () => {
+  assert.equal(defaultHistoryMetric(), 'threshold_power_wkg');
+  assert.equal(defaultHistoryMetric({threshold_power_wkg: {valid: 1}, map_w: {valid: 51}}), 'threshold_power_wkg');
+  assert.equal(defaultHistoryMetric({threshold_power_wkg: {valid: 0}, map_w: {valid: 51}}), 'map_w');
+  assert.equal(defaultHistoryMetric({peak_w: {valid: 4}}), 'threshold_power_wkg');
 });

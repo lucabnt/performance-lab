@@ -4,8 +4,14 @@ import {anaerobicMetrics} from './anaerobic';
 import {metricLabel, numberText} from './metrics';
 import {EmptyTable} from './EmptyTable';
 import {tr} from './i18n';
-import {storedThresholdMetrics, thresholdMetrics} from './thresholdPowerModel';
-import {historySeries, historyTraces, initialHistorySelection, historyCategories} from './historyChartModel';
+import {storedThresholdMetrics} from './thresholdPowerModel';
+import {
+  defaultHistoryMetric,
+  historySeries,
+  historyTraces,
+  initialHistorySelection,
+  historyCategories
+} from './historyChartModel';
 type Row = Record<string, any>;
 
 export function HistoryPanel({
@@ -32,10 +38,11 @@ export function HistoryPanel({
     protocol: ''
   });
   const [data, setData] = useState<Row | null>(null),
-    [metric, setMetric] = useState('map_w'),
+    [chosenMetric, setMetric] = useState(''),
     [statistic, setStatistic] = useState('median');
   const [selection, setSelection] = useState<string[] | null>(null);
   const query = new URLSearchParams(filters).toString();
+  const metric = chosenMetric || defaultHistoryMetric(data?.coverage);
   useEffect(() => {
     let current = true;
     setData(null);
@@ -59,9 +66,10 @@ export function HistoryPanel({
     shown = series.filter(s => selected.includes(s.id));
   const metricOptions = [
     ...new Set([
-      'map_w',
+      'threshold_power_wkg',
+      'threshold_power_w',
       'map_wkg',
-      ...thresholdMetrics,
+      'map_w',
       'weight_kg',
       'height_cm',
       'fthr_bpm',

@@ -1,5 +1,21 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 19 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261219-02
+
+- **Firma:** release generato e firmato dal titolare in Android Studio. `apksigner`: schema v2, `CN=Luca Bontempi, C=IT`, certificato SHA-256 `a04c6d2d…406d` (lo stesso delle alpha precedenti). `versionCode` 1200, `versionName` 0.12.0. Zipalign `-P 16` e scansione percorsi superati. **104.327.468 byte**, SHA-256 `fe196df45806b8dc5e256e28172d3e9d7f168fec476aacf1bc9be6fc426522cb`.
+- **Confronto con il candidato:** stesse 261 voci del release non firmato di `rc-20261219-02`; in ogni file, anche dentro le `.imy` di Chaquopy, contenuto identico salvo le intestazioni di 2075 `.pyc` e `assets/chaquopy/build.json`.
+- **Cartella di release** `dist/release/Fuorigiri-0.12.0-rc-20261219-02/` (non pubblicata, nessun tag): installer, portabile, sorgenti e wheel native dal candidato dopo il ricontrollo dei checksum, APK firmato, `SHA256SUMS.txt` sui cinque allegati (riverificato) e `RELEASE_NOTES.md`. Output originale di Android Studio in `.local/android-studio-release-20261219-02`.
+- Non provato: installazione e avvio dell'APK firmato, anche sopra la 0.11.0-alpha.1, su emulatore o telefono.
+
+## 19 dicembre 2026 — candidato locale rc-20261219-02 (0.12.0, Windows + Android)
+
+- **Origine:** commit `94b83b6` (correzioni di sicurezza), working tree pulito prima e dopo le build. Sostituisce `rc-20261219-01`.
+- **Sorgenti:** suite Python 424 superati, 1 saltato; Python 3.12 con le versioni Android 423 superati, 2 saltati; gli altri passi di `scripts/verify.py` riusciti.
+- **Windows** (`.local/candidate-windows-20261219-02`): launcher SHA-256 `1696c21c…049b`; Defender su bundle e installer **senza minacce**; smoke «Fuorigiri Performance Lab 0.12.0: import, logo e backend HTTP verificati».
+- **Android** (`.local/candidate-android-20261219-02`): zipalign e firma debug verificati, release non firmato; 222 ELF con **4 non allineati a 16 KB** (già noti); scanner dei percorsi predefinito pulito, `--strict` solo percorsi upstream Chaquopy già noti.
+- **Emulatore** Pixel_9 API 35 x86_64: installato sopra `rc-20261219-01` (stesso versionCode, dati conservati), hash dell'APK installato uguale a quello compilato, strumentale **OK (2 test)**, elenco Atleti visibile entro 33 s al primo avvio, nessun FATAL/ANR.
+- **Confezionamento** → `dist/candidates/Fuorigiri-0.12.0-rc-20261219-02/`: 25 checksum riverificati. SHA-256: installer `153439dc…a571`, portabile `e458faea…33c7`, APK release non firmato `bbf5b665…3e7b`, APK debug `cdca1a9a…dc2a`, sorgenti `bb0344a2…39b5`.
+- **Non eseguiti:** rifiuto dei percorsi relativi nella GUI del pacchetto (coperto dai test), test a prove nell'app Android, firma release, installazione e riapertura Windows con Defender attivo (WIN-AV-01), PC pulito, telefono ARM64, pagine 16 KB, provider cloud reali. Nessuna pubblicazione né tag.
 ## 19 dicembre 2026 — candidato locale rc-20261219-01 (0.12.0, Windows + Android)
 
 - **Origine:** commit `06b1059`, working tree pulito prima e dopo le build, `npm ci` e frontend nuovi. Le modifiche successive nel checkout (fra cui Vite 6.4.6) non sono incluse: confezionamento e sorgenti da un worktree pulito sullo stesso commit. Verifiche dei sorgenti nella sezione «test a prove: revisione prima del candidato».

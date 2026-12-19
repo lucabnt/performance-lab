@@ -1,6 +1,6 @@
 # Firma dell’APK Android per alpha e pilot
 
-Ogni candidato contiene un **APK release non firmato**, che non si installa finché il titolare non lo firma. La chiave del titolare esiste dal 20 novembre 2026 (certificato SHA-256 `a04c6d2d…406d`) ed è stata usata per la 0.10.0-alpha.1 e per la 0.11.0: **ogni aggiornamento va firmato con la stessa chiave**, altrimenti Android rifiuta l’installazione sopra la versione precedente. Non sostituire la firma release con quella debug per un uso operativo.
+Ogni candidato contiene un **APK release non firmato**, che non si installa finché il titolare non lo firma. La chiave del titolare esiste dal 20 novembre 2026 (certificato SHA-256 `a04c6d2d…406d`) ed è stata usata per la 0.10.0-alpha.1, la 0.11.0 e la 0.12.0: **ogni aggiornamento va firmato con la stessa chiave**, altrimenti Android rifiuta l’installazione sopra la versione precedente. Non sostituire la firma release con quella debug per un uso operativo.
 
 La sezione 1 serve solo se la chiave non esiste ancora (per esempio in un fork); per una nuova versione partire dalla sezione 2.
 

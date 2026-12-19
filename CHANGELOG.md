@@ -1,5 +1,12 @@
 # Changelog
 
+## 19 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261219-02
+
+- APK release firmato dal titolare con la chiave delle alpha precedenti e cartella di release `dist/release/Fuorigiri-0.12.0-rc-20261219-02/` con cinque allegati, checksum e note. Non pubblicata, nessun tag. [Prove](docs/VERIFICA.md).
+
+## 19 dicembre 2026 — candidato locale rc-20261219-02 (0.12.0)
+
+- Sostituisce `rc-20261219-01`: build Windows e Android dal commit `94b83b6`, con percorsi completi obbligatori per le cartelle delle società e Vite 6.4.6 nella build. Consegna in `dist/candidates/Fuorigiri-0.12.0-rc-20261219-02/`, non firmata e non pubblicata. [Prove](docs/VERIFICA.md).
 ## 19 dicembre 2026 — candidato locale rc-20261219-01 (0.12.0)
 
 - Build Windows e Android 0.12.0 dal commit `06b1059`, con i test aerobici a prove e la loro importazione CSV. Consegna in `dist/candidates/Fuorigiri-0.12.0-rc-20261219-01/`, non firmata e non pubblicata. [Prove](docs/VERIFICA.md).

@@ -10,6 +10,7 @@ Richiesta dell'utente, testo originale: «Ha senso che vengano mostrate FTP e wa
 - *19 dicembre 2026, richiesta dell'utente:* «Anche qui metterei soglia invece che map, per renderlo agnostico dal test» (scheda in alto nel profilo). Implementato: ultima potenza di soglia con metodo e data, nascosta se assente.
 - *19 dicembre 2026, richiesta dell'utente:* «verifica i vari termini delle varie pagine > per esempio qui dovrebbe esserci una definizione di soglia/ftp». Implementato: elenchi `pageTerms` e `modalTerms` in `Glossary.tsx` allineati ai contenuti di pagine, schede e finestre.
 - *19 dicembre 2026, richiesta dell'utente:* «nelle pagine aggregate metterei soglia/kg come predefinito, mi sembra la migliore in contesto aggregato». Implementato in Storici e confronti e nel confronto sugli stessi atleti; serie ancora separate per metodo.
+- *20 dicembre 2026, richiesta dell'utente:* «Per quanto riguarda i colori diversi tra protocolli, sarebbe bello se il colore rimanesse lo stesso per tutti gli atleti». Implementato in Progressione e Storici e confronti: colore per versione di protocollo, forma dei punti per distinguere i metodi dello stesso protocollo.
 - Criteri: una sola voce con metodo in dettaglio, storici, profilo e report; serie separate per metodo; zone watt da entrambi i valori; un solo campo di inserimento; record, CSV e sync invariati. **Implementato nei sorgenti**, prove in [VERIFICA](VERIFICA.md).
 
 ## IMPORT-PROVE-01 — storico CSV dei test a prove, 19 dicembre 2026

@@ -29,7 +29,7 @@ test('one trace per exact series, not per year; no empty protocols', () => {
   );
   assert.equal(series.length, 1);
   assert.equal(series[0].groups.length, 3);
-  const traces = historyTraces(series, 'map_w', 'median', 'season');
+  const traces = historyTraces(series, 'map_w', 'median', 'season', new Map());
   assert.equal(traces.length, 1);
   assert.deepEqual(traces[0].x, ['2024', '2025', '2026']);
   assert.equal(traces[0].mode, 'lines+markers');
@@ -68,19 +68,21 @@ test('missing years interrupt curves and zeros remain valid', () => {
     protocols,
     'map_w'
   );
-  const trace = historyTraces(series, 'map_w', 'median', 'season')[0];
+  const trace = historyTraces(series, 'map_w', 'median', 'season', new Map())[0];
   assert.deepEqual(trace.y, [0, null, 120]);
   assert.equal(trace.connectgaps, false);
-  assert.equal(historyTraces(series, 'map_w', 'mean', 'athlete')[0].mode, 'markers');
+  assert.equal(historyTraces(series, 'map_w', 'mean', 'athlete', new Map())[0].mode, 'markers');
 });
 
 test('global category order stays chronological when series have different years', () => {
   const series = historySeries([group('2026', 'p1', 'm1', 100, 9), group('2024', 'p2', 'm2')], protocols, 'map_w');
   assert.deepEqual(historyCategories(series), ['2024', '2026']);
+  const styles = new Map([[series[1].id, {color: '#123456', symbol: 'circle'}]]);
   assert.equal(
-    historyTraces(series, 'map_w', 'median', 'season')[1].line.color,
-    historyTraces([series[1]], 'map_w', 'median', 'season')[0].line.color
+    historyTraces(series, 'map_w', 'median', 'season', styles)[1].line.color,
+    historyTraces([series[1]], 'map_w', 'median', 'season', styles)[0].line.color
   );
+  assert.equal(historyTraces([series[1]], 'map_w', 'median', 'season', styles)[0].marker.color, '#123456');
 });
 
 test('team history opens on threshold power per kg, with a fallback only when it has no values', () => {

@@ -33,8 +33,13 @@ export function historySeries(groups: Row[], protocols: Row[], metric: string): 
     }));
 }
 
-export function historyTraces(series: Row[], metric: string, statistic: string, dimension: string) {
-  const colors = ['#1a62b7', '#bf523e', '#248777', '#7952a3', '#ad7419', '#63734b'];
+export function historyTraces(
+  series: Row[],
+  metric: string,
+  statistic: string,
+  dimension: string,
+  styles: Map<string, {color: string; symbol: string}>
+) {
   return series.map(s => ({
     x: s.groups.map((g: Row) => g.label),
     y: s.groups.map((g: Row) => (finite(g.metrics[metric]?.[statistic]) ? g.metrics[metric][statistic] : null)),
@@ -43,8 +48,8 @@ export function historyTraces(series: Row[], metric: string, statistic: string, 
     hovertemplate: '%{x}<br>%{y:.2f}<br>%{text}<extra></extra>',
     type: 'scatter',
     mode: ['season', 'age', 'cohort'].includes(dimension) ? 'lines+markers' : 'markers',
-    marker: {size: 9, color: colors[(Number(s.code.slice(1)) - 1) % colors.length]},
-    line: {color: colors[(Number(s.code.slice(1)) - 1) % colors.length]},
+    marker: {size: 9, ...styles.get(s.id)},
+    line: {color: styles.get(s.id)?.color},
     connectgaps: false
   }));
 }

@@ -1,11 +1,13 @@
 import {tr} from './i18n';
 import {useEffect, useState} from 'react';
 import {progressionSeries, seriesConnector} from './athleteProgressionModel';
+import {seriesStyles} from './seriesStyleModel';
 import {metricLabel as baseLabel} from './metrics';
 type Row = Record<string, any>;
 export function AthleteProgression({
   tests,
   protocols,
+  colors,
   metric,
   setMetric,
   metrics,
@@ -14,6 +16,7 @@ export function AthleteProgression({
 }: {
   tests: Row[];
   protocols: Row[];
+  colors: Map<string, string>;
   metric: string;
   setMetric: (m: string) => void;
   metrics: string[];
@@ -25,6 +28,8 @@ export function AthleteProgression({
   const series = progressionSeries(tests, protocols, metric);
   const selected = selection ?? series.slice(0, metric.startsWith('threshold_power_') ? 4 : 1).map(s => s.id),
     shown = series.filter(s => selected.includes(s.id));
+  // From all the series, so that hiding one does not change the others.
+  const styles = seriesStyles(series, colors);
   const connector = metric.startsWith('threshold_power_') ? seriesConnector(shown, metric) : null;
   // UI-VUOTI-01: without any test the progression has nothing to show.
   if (!tests.length) return null;
@@ -94,9 +99,10 @@ export function AthleteProgression({
                   name: s.code + ' · ' + s.title,
                   type: 'scatter',
                   mode: 'lines+markers',
+                  marker: {size: 8, ...styles.get(s.id)},
+                  line: {color: styles.get(s.id)!.color},
                   connectgaps: false
                 })),
-                // Last, so the series keep their colours.
                 ...(connector
                   ? [
                       {

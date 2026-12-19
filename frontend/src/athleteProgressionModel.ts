@@ -23,6 +23,7 @@ export function progressionSeries(tests: Row[], protocols: Row[], metric: string
       const p = protocols.find(p => p.id === t.protocol_id);
       buckets.set(id, {
         id,
+        protocol_id: t.protocol_id,
         title: (p?.name || 'Protocollo') + ' · ' + (p?.version || '?'),
         method:
           a.preset?.name ||

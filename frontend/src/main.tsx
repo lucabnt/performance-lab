@@ -38,6 +38,7 @@ const archiveTabs: [string, string, string][] = [
 ];
 import {TimeInput, validTimes} from './time';
 import {AthleteProgression} from './AthleteProgression';
+import {protocolColors} from './seriesStyleModel';
 import {rememberedSelection, saveSelection, loadArchiveSelection} from './archiveSelection';
 import {TestSignals} from './TestSignals';
 import {hasRecordedTrace, hasSignalChart} from './signalChartModel';
@@ -1327,6 +1328,7 @@ function App() {
                   key={selected}
                   tests={athleteTests.map(withThresholdPower)}
                   protocols={state.protocol}
+                  colors={protocolColors(state.test, org)}
                   metric={progressionMetric || defaultProgression(athleteTests)}
                   setMetric={setProgressionMetric}
                   metrics={[

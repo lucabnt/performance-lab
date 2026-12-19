@@ -1,5 +1,11 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 20 dicembre 2026 — un colore per protocollo (sorgenti)
+
+- Modelli frontend 52 superati, build e formato riusciti. Backend non modificato, suite Python non ripetuta.
+- GUI web con archivio sintetico: stesso colore per l'incrementale in due atleti e in Storici e confronti, colore diverso per il 2 × 8.
+- Non provati: Android, interfaccia inglese, società con più di otto protocolli. Non inclusa in `rc-20261219-06`.
+
 ## 20 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261219-06
 
 - **Firma:** release generato e firmato dal titolare in Android Studio il 19 dicembre. `apksigner`: schema v2, `CN=Luca Bontempi, C=IT`, certificato SHA-256 `a04c6d2d…406d` (lo stesso delle alpha precedenti). `versionCode` 1200, `versionName` 0.12.0. Zipalign `-P 16` e scansione percorsi superati. **104.344.564 byte**, SHA-256 `407056d938a99bdbfc33bd0540598395a3113751eba77375adf6171844ddabb4`.

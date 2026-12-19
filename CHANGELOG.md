@@ -1,5 +1,10 @@
 # Changelog
 
+## 20 dicembre 2026 — un colore per protocollo (sorgenti)
+
+- **Progressione e Storici e confronti:** ogni versione di protocollo ha lo stesso colore per tutti gli atleti della società, con qualsiasi filtro o metrica. Metodi diversi dello stesso protocollo condividono il colore e si distinguono dalla forma dei punti.
+- Non inclusa in `rc-20261219-06`.
+
 ## 20 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261219-06
 
 - APK release firmato dal titolare con la chiave delle alpha precedenti e cartella di release `dist/release/Fuorigiri-0.12.0-rc-20261219-06/` con cinque allegati, checksum e note. Sostituisce quella da `rc-20261219-04`, conservata. Non pubblicata, nessun tag. [Prove](docs/VERIFICA.md).

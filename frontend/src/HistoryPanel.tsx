@@ -4,6 +4,7 @@ import {anaerobicMetrics} from './anaerobic';
 import {metricLabel, numberText} from './metrics';
 import {EmptyTable} from './EmptyTable';
 import {tr} from './i18n';
+import {protocolColors, seriesStyles} from './seriesStyleModel';
 import {storedThresholdMetrics} from './thresholdPowerModel';
 import {
   defaultHistoryMetric,
@@ -64,6 +65,7 @@ export function HistoryPanel({
   const series = historySeries(data?.groups || [], protocols, metric);
   const selected = initialHistorySelection(series, selection, metric),
     shown = series.filter(s => selected.includes(s.id));
+  const styles = seriesStyles(series, protocolColors(state.test, org));
   const metricOptions = [
     ...new Set([
       'threshold_power_wkg',
@@ -280,7 +282,7 @@ export function HistoryPanel({
                   </p>
                 )}
                 <Plot
-                  data={historyTraces(shown, metric, statistic, filters.dimension)}
+                  data={historyTraces(shown, metric, statistic, filters.dimension, styles)}
                   layout={{
                     height: 380,
                     margin: {l: 65, r: 25, t: 25, b: 95},

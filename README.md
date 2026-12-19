@@ -4,7 +4,7 @@ Applicazione per società di ciclismo che vogliono registrare, analizzare e conf
 
 Software libero ([GPL-3.0-or-later](LICENSE)) per Windows e Android, con interfaccia in italiano e inglese. **Sviluppato da Luca Bontempi per Progetto Ciclismo - Rodengo Saiano A.S.D.**
 
-> **In English.** Fuorigiri Performance Lab is an open-source (GPL-3.0-or-later), offline-first application for cycling clubs to record, analyse, compare and archive athlete tests: incremental tests from FIT/CSV or manual entry, lactate, VO₂, sprint and Wingate, training zones, growth and maturation indicators, history and comparisons, and PDF/Markdown reports. Each club has its own local archive; data can optionally be shared between collaborators through signed, encrypted exchange via WebDAV or a shared folder. It runs on Windows and Android, with an Italian and English interface. The latest pre-release is **0.10.0-alpha.1** (see [Releases](https://github.com/lucabnt/performance-lab/releases)); the sources are at 0.11.0. The rest of the documentation is in Italian.
+> **In English.** Fuorigiri Performance Lab is an open-source (GPL-3.0-or-later), offline-first application for cycling clubs to record, analyse, compare and archive athlete tests: incremental tests from FIT/CSV or manual entry, lactate, VO₂, sprint and Wingate, training zones, growth and maturation indicators, history and comparisons, and PDF/Markdown reports. Each club has its own local archive; data can optionally be shared between collaborators through signed, encrypted exchange via WebDAV or a shared folder. It runs on Windows and Android, with an Italian and English interface. The latest pre-release is **0.11.0-alpha.1** (see [Releases](https://github.com/lucabnt/performance-lab/releases)); the sources are at 0.11.0. The rest of the documentation is in Italian.
 
 ## Cosa fa
 
@@ -20,8 +20,8 @@ Software libero ([GPL-3.0-or-later](LICENSE)) per Windows e Android, con interfa
 
 Fuorigiri è in fase **alpha**: utilizzabile, ma ancora in collaudo.
 
-- **Ultima pre-release:** `v0.10.0-alpha.1`. Download e note nella pagina [Releases](https://github.com/lucabnt/performance-lab/releases).
-- **Sorgenti:** versione 0.11.0, non ancora pubblicata come pacchetto. Novità nel [changelog](CHANGELOG.md).
+- **Ultima pre-release:** `v0.11.0-alpha.1`. Download e note nella pagina [Releases](https://github.com/lucabnt/performance-lab/releases).
+- **Sorgenti:** versione 0.12.0, non ancora pubblicata come pacchetto. Novità nel [changelog](CHANGELOG.md).
 - **Ancora da collaudare:**
   - installazione su un PC Windows pulito con l'antivirus Defender attivo (alcune build precedenti sono state bloccate, vedi [diagnosi](docs/WINDOWS_DEFENDER.md));
   - Android su telefoni reali (oggi è provato su emulatore);

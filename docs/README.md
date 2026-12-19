@@ -1,6 +1,6 @@
 # Documentazione di Fuorigiri Performance Lab
 
-Le guide descrivono i sorgenti attuali (versione 0.11.0). Un pacchetto già compilato può essere più vecchio: lo stato delle prove è nel [registro delle verifiche](VERIFICA.md).
+Le guide descrivono i sorgenti attuali (versione 0.12.0). Un pacchetto già compilato può essere più vecchio: lo stato delle prove è nel [registro delle verifiche](VERIFICA.md).
 
 ## Usare l'app
 

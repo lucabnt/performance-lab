@@ -1,5 +1,9 @@
 # Changelog
 
+## 19 dicembre 2026 — versione 0.12.0 (sorgenti)
+
+- Versione prodotto **0.12.0** (Android `versionCode` 1200), con i test aerobici a prove descritti sotto. Il numero cambia perché la 0.11.0-alpha.1, già pubblicata, non gestisce questi test: così si riconosce quali dispositivi vanno aggiornati.
+
 ## 15 dicembre 2026 — test a prove: FTHR da FC massima e zone per canale (sorgenti)
 
 - Nel calcolo dei riferimenti la FTHR si può ricavare anche dalla **FC massima delle prove** (mantenuta 5 s con il tracciato, dichiarata a mano), con coefficiente, combinazione e arrotondamento come gli altri calcoli.

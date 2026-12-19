@@ -1,5 +1,13 @@
 # Changelog
 
+## 20 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261219-06
+
+- APK release firmato dal titolare con la chiave delle alpha precedenti e cartella di release `dist/release/Fuorigiri-0.12.0-rc-20261219-06/` con cinque allegati, checksum e note. Sostituisce quella da `rc-20261219-04`, conservata. Non pubblicata, nessun tag. [Prove](docs/VERIFICA.md).
+
+## 19 dicembre 2026 — candidato locale rc-20261219-06 (0.12.0)
+
+- Sostituisce `rc-20261219-05` e aggiunge la correzione delle caselle a discesa su schermo stretto. Build Windows e Android nuove, verificate e confezionate; APK release da firmare. Nessuna pubblicazione né tag. [Prove](docs/VERIFICA.md).
+
 ## 19 dicembre 2026 — caselle a discesa su schermo stretto (sorgenti)
 
 - In Storici e confronti, nella Progressione e negli altri moduli le caselle a discesa restano dentro il riquadro anche sul telefono, con la freccia visibile. Prima si allargavano quanto la voce più lunga e venivano tagliate a destra. Aspetto su desktop invariato.

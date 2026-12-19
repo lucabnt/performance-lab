@@ -1,5 +1,25 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 20 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261219-06
+
+- **Firma:** release generato e firmato dal titolare in Android Studio il 19 dicembre. `apksigner`: schema v2, `CN=Luca Bontempi, C=IT`, certificato SHA-256 `a04c6d2d…406d` (lo stesso delle alpha precedenti). `versionCode` 1200, `versionName` 0.12.0. Zipalign `-P 16` e scansione percorsi superati. **104.344.564 byte**, SHA-256 `407056d938a99bdbfc33bd0540598395a3113751eba77375adf6171844ddabb4`.
+- **Confronto con il candidato:** stesse 261 voci del release non firmato di `rc-20261219-06`; contenuto identico, anche dentro le `.imy` di Chaquopy, salvo le intestazioni di 2076 `.pyc` e `assets/chaquopy/build.json`.
+- **Installazione:** Pixel_9 API 35 x86_64 in sessione di sola lettura: 0.11.0-alpha.1 firmata installata e avviata, poi aggiornata con `install -r` a questo APK; hash installato uguale, avvio fino alla schermata iniziale. Nessuna società creata: conservazione dei dati con il release non provata (provata con il debug).
+- **Errori nel registro:** nella prima di due prove due `FATAL EXCEPTION` di processi non identificati, circa 80 e 45 secondi prima dell'avvio della 0.12.0; il secondo mentre era in prova la 0.11.0. Nella seconda prova, con registro completo, nessun FATAL/ANR e processo della 0.12.0 ancora attivo dopo l'avvio.
+- **Cartella di release** `dist/release/Fuorigiri-0.12.0-rc-20261219-06/` (non pubblicata, nessun tag): installer, portabile, sorgenti e wheel native dal candidato dopo il ricontrollo dei checksum, APK firmato, `SHA256SUMS.txt` sui cinque allegati (riverificato) e `RELEASE_NOTES.md`. Output originale di Android Studio conservato in `.local/android-studio-release-20261219-06`.
+- Non provato: telefono ARM64, installazione e riapertura Windows con Defender attivo.
+
+## 19 dicembre 2026 — candidato locale rc-20261219-06 (0.12.0, Windows + Android)
+
+- **Origine:** commit `bfd4770` più le modifiche non registrate in un commit (stile delle caselle a discesa e documenti); albero Git del contenuto `605e1c0eaa4b0f430655d5f790be1c947f22e0e5`, identico prima delle verifiche e dopo le build (`candidate.json`: `working_tree_dirty` vero, `source_tree`). `npm ci` e frontend nuovi. Sostituisce `rc-20261219-05`. Questa registrazione è successiva e non è nello ZIP dei sorgenti.
+- **Correzione:** difetto riprodotto nel browser a 375 px (caselle di 469 px in un riquadro che finisce a 361 px); dopo la correzione nessun campo esce dal riquadro in pagine principali, schede dell'Archivio e profilo. A 1280 px Storici e Progressione in ordine. Finestre di inserimento non controllate a schermo stretto. Nel browser, a 375 e 1280 px, si vede anche il tratteggio fra metodi.
+- **Sorgenti:** Python 429 superati, 1 saltato; Python 3.12 con le versioni Android 428 superati, 2 saltati; gli altri passi di `scripts/verify.py` riusciti.
+- **Windows** (`.local/candidate-windows-20261219-06`): launcher SHA-256 `fea523d8…7a3b`; Defender su bundle e installer **senza minacce**; smoke riuscito.
+- **Android** (`.local/candidate-android-20261219-06`): zipalign e firma debug verificati, release non firmato; 222 ELF con **4 non allineati a 16 KB** (già noti); scanner dei percorsi predefinito pulito, `--strict` solo percorsi upstream Chaquopy già noti.
+- **Emulatore** Pixel_9 API 35 x86_64: installato sopra `rc-20261219-05` (stesso versionCode, dati conservati), hash uguale a quello compilato, strumentale **OK (2 test)**; elenco Atleti entro 17 s, caselle di Progressione e Storici dentro il riquadro con la freccia visibile; nessun FATAL/ANR.
+- **Confezionamento** → `dist/candidates/Fuorigiri-0.12.0-rc-20261219-06/`: 25 checksum riverificati. SHA-256: installer `2c9e539c…5352`, portabile `a43fc5fa…6b42`, APK release non firmato `971f2eaf…cc15`, APK debug `e4c27f01…c379`, sorgenti `d4426b04…3342`.
+- **Non eseguiti:** tratteggio fra metodi e test a prove su Android, interfaccia inglese, firma release, installazione e riapertura Windows con Defender attivo (WIN-AV-01), PC pulito, telefono ARM64, pagine 16 KB, provider cloud reali. Galleria delle schermate non aggiornata. Nessuna pubblicazione né tag.
+
 ## 19 dicembre 2026 — candidato locale rc-20261219-05 (0.12.0, Windows + Android)
 
 - **Origine:** commit `bfd4770` con working tree pulito, albero `11fbd07fceded41ff8541a51081cea17ea99eac6` identico prima delle verifiche e dopo le build. `npm ci` e frontend nuovi. Sostituisce `rc-20261219-04`. Una prima build da `5f4d205` è stata interrotta e scartata perché i sorgenti erano cambiati.

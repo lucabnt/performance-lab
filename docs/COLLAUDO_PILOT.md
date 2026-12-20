@@ -2,6 +2,8 @@
 
 ## Candidato corrente — rc-20261220-01, 0.12.0, Windows + Android, 20 dicembre 2026
 
+**Pubblicato il 20 dicembre 2026** come pre-release [`v0.12.0-alpha.1`](https://github.com/lucabnt/performance-lab/releases/tag/v0.12.0-alpha.1). La pubblicazione non chiude le prove sotto: restano aperte.
+
 Consegna locale `dist/candidates/Fuorigiri-0.12.0-rc-20261220-01/`, dal commit `dfd225a` con working tree pulito (tag `v0.12.0-alpha.1`). Sostituisce `rc-20261219-06` e il suo APK firmato. Aggiunge l'avviso di nuova versione in Archivio e scambio, un colore per protocollo in Progressione e Storici e l'app Android in orizzontale. **Aggiornare tutti i dispositivi della società prima di creare protocolli a prove** ([guida](PROTOCOLLI_E_CAMPI_CUSTOM.md#test-aerobici-a-prove-test-prove-01)).
 
 - **Windows:** launcher nuovo (SHA-256 `3b3de523…8b8d`): installazione, avvio e riapertura con Defender attivo, poi W-01…W-07. Provare un protocollo a prove con un FIT reale.

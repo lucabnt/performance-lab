@@ -1,5 +1,12 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 20 dicembre 2026 — pubblicazione della 0.12.0-alpha.1
+
+- **Release** [`v0.12.0-alpha.1`](https://github.com/lucabnt/performance-lab/releases/tag/v0.12.0-alpha.1) pubblicata dal titolare alle 11:57 UTC, segnata come pre-release. Tag su `dfd225a`.
+- **Allegati:** dimensioni e SHA-256 riportati dall'API GitHub per i sei file (cinque allegati e `SHA256SUMS.txt`) uguali a quelli di `dist/release/Fuorigiri-0.12.0-rc-20261220-01/`; testo uguale a `RELEASE_NOTES.md`. File non riscaricati.
+- **Avviso di nuova versione:** funzione di confronto eseguita sull'elenco reale delle release, con versione installata simulata: 0.10.0 e 0.11.0 ricevono la 0.12.0 con il link corretto, la 0.12.0 nessun avviso. Le versioni 0.10 e 0.11 pubblicate non contengono questa funzione e non avvisano.
+- Restano aperte le prove non eseguite elencate per `rc-20261220-01`.
+
 ## 20 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261220-01
 
 - **Firma:** release generato e firmato dal titolare in Android Studio. `apksigner`: schema v2, certificato SHA-256 `a04c6d2d…406d` (lo stesso delle alpha precedenti). `versionCode` 1200, `versionName` 0.12.0. Zipalign `-P 16` e scansione percorsi superati. **104.345.180 byte**, SHA-256 `55d7ccc3cf422a2686d05c7fa2136ef969ad1b280895202f8439cf1b39f99a7b`.

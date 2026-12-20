@@ -1,5 +1,14 @@
 # Prossimi passi
 
+## Dopo la 0.12.0-alpha.1 — 20 dicembre 2026
+
+La pre-release [`v0.12.0-alpha.1`](https://github.com/lucabnt/performance-lab/releases/tag/v0.12.0-alpha.1) è pubblicata (`rc-20261220-01`, commit `dfd225a`). Prove ancora aperte, da fare sui file pubblicati ([collaudo](COLLAUDO_PILOT.md)):
+
+1. **Windows:** installazione, avvio e riapertura con Defender attivo, anche su un PC pulito.
+2. **Android:** aggiornamento su un telefono reale con dati già presenti, dopo un backup; test a prove.
+3. **Dispositivi della società:** aggiornarli tutti alla 0.12.0 prima di creare protocolli a prove.
+4. **WebDAV** tra due account reali.
+
 ## Perimetro dell'alpha — 18 novembre 2026
 
 Decisioni PERIMETRO-01 ([requisiti](REQUISITI_E_TODO.md), [analisi](archivio/analisi-alternative-2026-11-18.md)), che aggiornano l'ordine dei lavori sotto:
@@ -22,7 +31,7 @@ L’utente vuole Windows e Android nell’alpha. Ordine dei lavori:
 
 Usare lo snapshot sorgenti controllato e la [selezione degli allegati](DISTRIBUZIONE.md). La storia privata resta separata. Prima dei binari completare il materiale di licenza Windows e la bonifica delle wheel Android, poi ricompilare e firmare l’APK.
 
-## Candidato corrente — rc-20261121-04, 21 novembre 2026
+## Candidato precedente — rc-20261121-04, 21 novembre 2026
 
 Windows + Android: `dist/candidates/Fuorigiri-0.10.0-rc-20261121-04/` (commit `fc63893`), `rc-20261121-03` con REPORT-ZIP-01 compatibile con Python 3.12. Su richiesta dell’utente diventa la base di `v0.10.0-alpha.1`. APK firmato, cartella `dist/release/Fuorigiri-0.10.0-alpha.1-rc-20261121-04/` con `SHA256SUMS.txt` e tag su `fc63893` pronti. Restano la creazione della release su GitHub (cinque allegati, `SHA256SUMS.txt`, testo di `RELEASE_NOTES.md`) e la pubblicazione della repository. Prima dei prossimi candidati eseguire anche `py -3.12 scripts/test_android_versions.py` (gira solo nel CI, ed è lì che è emerso l’errore 3.12).
 

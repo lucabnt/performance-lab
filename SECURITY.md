@@ -29,7 +29,7 @@ Se serve un archivio di esempio, crealo con il [corpus sintetico](docs/DATI_SINT
 
 | Versione | Correzioni di sicurezza |
 |---|---|
-| Ultima pre-release pubblicata (attualmente `0.10.0-alpha.1`) e ramo `main` | Sì |
+| Ultima pre-release pubblicata (attualmente `0.12.0-alpha.1`) e ramo `main` | Sì |
 | Candidati e build precedenti non pubblicati | No |
 
 Fuorigiri è in fase alpha ed è mantenuto da una sola persona: le segnalazioni vengono esaminate appena possibile, senza tempi di risposta garantiti. Le correzioni arrivano in una nuova release; una modifica ai sorgenti non aggiorna un EXE o un APK già installato.

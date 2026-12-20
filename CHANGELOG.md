@@ -1,5 +1,10 @@
 # Changelog
 
+## 20 dicembre 2026 — pubblicata la 0.12.0-alpha.1
+
+- Il titolare ha pubblicato su GitHub la pre-release [`v0.12.0-alpha.1`](https://github.com/lucabnt/performance-lab/releases/tag/v0.12.0-alpha.1), da `rc-20261220-01` (commit `dfd225a`), con cinque allegati e `SHA256SUMS.txt`. Sostituisce la 0.11.0-alpha.1 come ultima versione. [Prove](docs/VERIFICA.md).
+- README, SECURITY e prossimi passi allineati alla versione pubblicata.
+
 ## 20 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261220-01
 
 - APK release firmato dal titolare con la chiave delle alpha precedenti e cartella di release `dist/release/Fuorigiri-0.12.0-rc-20261220-01/` con cinque allegati, checksum e note. Sostituisce quella da `rc-20261219-06`, conservata. Non pubblicata. [Prove](docs/VERIFICA.md).

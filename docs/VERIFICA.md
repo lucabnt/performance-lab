@@ -1,5 +1,24 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 20 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261220-01
+
+- **Firma:** release generato e firmato dal titolare in Android Studio. `apksigner`: schema v2, certificato SHA-256 `a04c6d2d…406d` (lo stesso delle alpha precedenti). `versionCode` 1200, `versionName` 0.12.0. Zipalign `-P 16` e scansione percorsi superati. **104.345.180 byte**, SHA-256 `55d7ccc3cf422a2686d05c7fa2136ef969ad1b280895202f8439cf1b39f99a7b`.
+- **Confronto con il candidato:** stesse 261 voci del release non firmato di `rc-20261220-01`; contenuto identico, anche dentro le `.imy` di Chaquopy, salvo le intestazioni di 2077 `.pyc` e `assets/chaquopy/build.json`.
+- **Installazione:** Pixel_9 API 35 x86_64 in sessione di sola lettura: 0.11.0-alpha.1 firmata installata e avviata, poi aggiornata con `install -r` a questo APK; hash installato uguale, avvio fino alla schermata iniziale, nessun FATAL/ANR. Nessuna società creata: conservazione dei dati con il release non provata (provata con il debug).
+- **Cartella di release** `dist/release/Fuorigiri-0.12.0-rc-20261220-01/` (non pubblicata): installer, portabile, sorgenti e wheel native dal candidato dopo il ricontrollo dei checksum, APK firmato, `SHA256SUMS.txt` sui cinque allegati (riverificato) e `RELEASE_NOTES.md`. Output originale di Android Studio conservato in `.local/android-studio-release-rc-20261220-01`.
+- Non provato: telefono ARM64, installazione e riapertura Windows con Defender attivo.
+
+## 20 dicembre 2026 — candidato locale rc-20261220-01 (0.12.0, Windows + Android)
+
+- **Origine:** commit `dfd225a` con working tree pulito, albero `bd7e5951254443e627663b8f13b982000cc3432c` identico prima delle verifiche e dopo le build. `npm ci` e frontend nuovi. Sostituisce `rc-20261219-06`. Questa registrazione è successiva e non è nello ZIP dei sorgenti.
+- **Sorgenti:** Python 440 superati, 1 saltato; Python 3.12 con le versioni Android 439 superati, 2 saltati; gli altri passi di `scripts/verify.py` riusciti.
+- **Windows** (`.local/candidate-windows-rc-20261220-01`): launcher SHA-256 `3b3de523…8b8d`; Defender su bundle e installer **senza minacce**; smoke riuscito.
+- **Android** (`.local/candidate-android-rc-20261220-01`): zipalign e firma debug verificati, release non firmato; 222 ELF con **4 non allineati a 16 KB** (già noti); scanner dei percorsi predefinito pulito, `--strict` solo percorsi upstream Chaquopy già noti.
+- **Emulatore** Pixel_9 API 35 x86_64, sessione di sola lettura: installato sopra `rc-20261219-02` (stesso versionCode, dati conservati), hash uguale a quello compilato, strumentale **OK (2 test)**. In orizzontale elenco Atleti, grafico della progressione con i comandi a fianco, menu e Archivio in ordine; nessun FATAL/ANR. Nessun avviso di nuova versione, come previsto (ultima pubblicata 0.11.0).
+- **Confezionamento** → `dist/candidates/Fuorigiri-0.12.0-rc-20261220-01/`: 25 checksum riverificati. SHA-256: installer `1299b112…7db1`, portabile `1d2b332a…6595`, APK release non firmato `070b6f59…439d`, APK debug `317abe5e…1ca4`, sorgenti `e9939c1c…8997`.
+- **Tag** annotato `v0.12.0-alpha.1` spostato da `693a587` a `dfd225a`, in locale e su GitHub. Nessuna release pubblica collegata.
+- **Non eseguiti:** avviso di nuova versione visibile su Android e nell'app desktop, tratteggio fra metodi e test a prove su Android, interfaccia inglese, firma release, installazione e riapertura Windows con Defender attivo (WIN-AV-01), PC pulito, telefono ARM64, pagine 16 KB, provider cloud reali. Galleria delle schermate non aggiornata.
+
 ## 20 dicembre 2026 — app Android in orizzontale (sorgenti)
 
 - Browser con bridge Android simulato e archivio sintetico. A 880 × 370 il grafico della progressione era alto 360 px, con i comandi fuori schermo; ora grafico (286 px) e cinque comandi da 48 px sono visibili insieme in profilo, Storici e dettaglio test con tre scale. A 700 × 340 verificato il grafico della progressione.

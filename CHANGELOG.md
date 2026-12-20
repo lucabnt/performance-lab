@@ -1,5 +1,14 @@
 # Changelog
 
+## 20 dicembre 2026 — APK 0.12.0 firmato e cartella di release da rc-20261220-01
+
+- APK release firmato dal titolare con la chiave delle alpha precedenti e cartella di release `dist/release/Fuorigiri-0.12.0-rc-20261220-01/` con cinque allegati, checksum e note. Sostituisce quella da `rc-20261219-06`, conservata. Non pubblicata. [Prove](docs/VERIFICA.md).
+
+## 20 dicembre 2026 — candidato locale rc-20261220-01 (0.12.0)
+
+- Sostituisce `rc-20261219-06` e il suo APK firmato; aggiunge avviso di nuova versione, un colore per protocollo e app Android in orizzontale. Build Windows e Android nuove, verificate e confezionate; APK release da firmare.
+- Tag `v0.12.0-alpha.1` spostato da `693a587` a `dfd225a`. Nessuna release pubblicata. [Prove](docs/VERIFICA.md).
+
 ## 20 dicembre 2026 — app Android in orizzontale (sorgenti)
 
 - **Grafici in Scorri pagina:** con il telefono in orizzontale il grafico sta intero sullo schermo, con i comandi in colonna a destra invece che sotto. Margini e caratteri ridotti per lasciare più spazio al tracciato.

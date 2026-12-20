@@ -114,6 +114,7 @@ Le sezioni datate più recenti prevalgono sulle descrizioni storiche dello stess
 
 ## Interfaccia e report
 
+- AGGIORNAMENTI-01: avviso in Archivio e scambio da `updates.py` (API release GitHub, thread separato per non occupare Runtime.lock, silenzioso offline, nessun download). Ogni release pubblica deve avere un numero prodotto nuovo e il segno «pre-release» solo se alpha: da questi dipendono confronto e canale. Non usare `/releases/latest`, che ignora le alpha.
 - UI-ARCHIVIO-01: Archivio e scambio a schede (Importa, Esporta e report, Backup e ripristino, Sincronizzazione e collaboratori, Impostazioni società, Avanzate). UI-VUOTI-01: nella UI grafici e blocchi senza dati nascosti, tabelle vuote con messaggio (`EmptyTable`); PDF esclusi.
 - UI-SUITE-001: creazione primaria e import/export contestuali nella testata; filtri ed elenco dopo. Aprire modello/file/anteprima e istruzioni estese su richiesta; appartenenze collettive in Gruppi e nel relativo elenco Atleti filtrato (categoria o stagione), operazioni individuali nel profilo. Dal filtro categoria scegliere esplicitamente la destinazione; non assegnare automaticamente alla stagione legacy. Gli import contestuali limitano i tracciati, mentre Archivio conserva il punto completo espandibile. Non aggiungere funzioni o menu per una parità soltanto nominale. [Guida](docs/IMPORT_CSV.md).
 

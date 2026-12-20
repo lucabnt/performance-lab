@@ -1,5 +1,12 @@
 # Requisiti e to-do
 
+## AGGIORNAMENTI-01 — avviso di nuova versione, 20 dicembre 2026
+
+Richiesta dell'utente: «Possiamo implementare un avviso su aggiornamento della app in archivio e scambio quando su Github è presente una nuova release e quindi un aggiornamento? Nel modo più snello possibile»; poi, sull'avvisare delle alpha solo chi ne usa già una: «predisponi perchè avvenga».
+
+- Implementato nei sorgenti: `updates.py` e `UpdateNotice.tsx`. Confronto su major.minor.patch: due alpha con lo stesso numero, o la stabile con il numero dell'alpha installata, non producono l'avviso.
+- Canale ricavato da come GitHub segna la versione installata; versione non pubblicata trattata come alpha.
+
 ## SOGLIA-UNICA-01 — potenza di soglia unica, 19 dicembre 2026
 
 Richiesta dell'utente, testo originale: «Ha senso che vengano mostrate FTP e watt sopglia? Non sono la stessa cosa, solo da due test diversi?», poi, sulla proposta di unificarle in «Potenza di soglia» con il metodo indicato, zone comprese: «Sì, unifica».

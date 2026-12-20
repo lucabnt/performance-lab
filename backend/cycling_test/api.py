@@ -406,6 +406,9 @@ def create_app(root=None, token=None, frontend=None):
     from .sync_space import install as install_sync_space
 
     install_sync_space(app, store)
+    from .updates import install as install_updates
+
+    install_updates(app)
     from .maturation import install_api as install_maturation
 
     install_maturation(app, store, require, download)

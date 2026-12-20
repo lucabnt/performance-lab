@@ -1387,6 +1387,9 @@ Object.assign(translations, {
 });
 Object.assign(translations, {
   // UI-ARCHIVIO-01
+  'È disponibile una nuova versione di Fuorigiri:': 'A new version of Fuorigiri is available:',
+  'Fai un backup prima di aggiornare.': 'Make a backup before updating.',
+  'Apri la pagina di download': 'Open the download page',
   'Sezioni di Archivio e scambio': 'Archive and exchange sections',
   Importa: 'Import',
   'Esporta e report': 'Export and reports',

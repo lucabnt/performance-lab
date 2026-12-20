@@ -1,5 +1,11 @@
 # Changelog
 
+## 20 dicembre 2026 — avviso di nuova versione (AGGIORNAMENTI-01, sorgenti)
+
+- **Archivio e scambio:** se su GitHub c'è una versione più recente compare un avviso con il link alla pagina di download. Nessun download o installazione automatica; senza rete non compare nulla.
+- Chi usa una versione stabile è avvisato solo delle stabili; chi usa un'alpha, di entrambe.
+- Non inclusa in `rc-20261219-06`.
+
 ## 20 dicembre 2026 — un colore per protocollo (sorgenti)
 
 - **Progressione e Storici e confronti:** ogni versione di protocollo ha lo stesso colore per tutti gli atleti della società, con qualsiasi filtro o metrica. Metodi diversi dello stesso protocollo condividono il colore e si distinguono dalla forma dei punti.

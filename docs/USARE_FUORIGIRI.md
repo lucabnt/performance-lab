@@ -63,6 +63,7 @@ Le altre sezioni:
 
 La sincronizzazione **non è un backup**: se una modifica sbagliata arriva a tutti, resta sbagliata ovunque. Fai backup regolari, soprattutto prima di ogni aggiornamento.
 
+- **Nuove versioni:** quando sei connesso, **Archivio e scambio** segnala se è uscita una versione più recente e apre la pagina da cui scaricarla. Il controllo interroga GitHub e non invia dati degli atleti; nulla viene installato da solo.
 - **Creare un backup:** **Archivio e scambio → Backup e ripristino → Scarica backup**. Scegli **Proteggi con password** se il file uscirà dal dispositivo; senza la password il file non è recuperabile. Su Windows, per archivi grandi, usa **Salva direttamente su disco**.
 - **Ripristinare:** **Gestisci società → Ripristina da backup**. Il ripristino crea sempre un archivio nuovo e non sovrascrive quello esistente.
 - **Salvare gli accessi del fondatore:** il backup contiene i dati ma non le chiavi del fondatore. Le salvi a parte in **Sincronizzazione e collaboratori → Proteggi il recupero degli accessi del fondatore**, con un file protetto da password, da conservare lontano dai backup. Senza questo file, se perdi il PC del fondatore nessuno potrà più invitare nuovi collaboratori nella società.

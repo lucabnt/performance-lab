@@ -1,5 +1,11 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 20 dicembre 2026 — avviso di nuova versione (sorgenti)
+
+- Suite Python completa superata (un test saltato) prima della distinzione stabile/alpha; dopo, ripetuti solo gli 11 test di `test_updates.py`, superati. Modelli frontend 52 superati, build, linter e formato riusciti.
+- GUI web con archivio sintetico, versione installata simulata 0.10.0 e API GitHub reale: avviso per 0.11.0 su larghezza desktop e telefono, link corretto.
+- Non provati: app desktop Qt, Android, interfaccia inglese, release stabili reali (nessuna pubblicata). Non inclusa in `rc-20261219-06`.
+
 ## 20 dicembre 2026 — un colore per protocollo (sorgenti)
 
 - Modelli frontend 52 superati, build e formato riusciti. Backend non modificato, suite Python non ripetuta.

@@ -26,6 +26,7 @@ import {latestThreshold, thresholdMetrics, thresholdSource, withThresholdPower} 
 import {AthleteTrainingZones, TestZones} from './TrainingZones';
 import {AthleteReferences, referenceLabels} from './AthleteReferences';
 import {ZoneSettings} from './ZoneSettings';
+import {UpdateNotice} from './UpdateNotice';
 
 /** UI-ARCHIVIO-01: sections of Archive and exchange, with a one-line purpose each. */
 const archiveTabs: [string, string, string][] = [
@@ -1730,6 +1731,7 @@ function App() {
             )}
             {page === 'archive' && (
               <>
+                <UpdateNotice api={api} />
                 <nav className="archive-tabs" aria-label={tr('Sezioni di Archivio e scambio')}>
                   {archiveTabs.map(([id, label]) => (
                     <button

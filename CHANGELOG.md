@@ -1,5 +1,16 @@
 # Changelog
 
+## 20 dicembre 2026 — app Android in orizzontale (sorgenti)
+
+- **Grafici in Scorri pagina:** con il telefono in orizzontale il grafico sta intero sullo schermo, con i comandi in colonna a destra invece che sotto. Margini e caratteri ridotti per lasciare più spazio al tracciato.
+- **Pagine e finestre:** testata su una riga, titolo e comandi allineati, elenchi su due colonne, finestre più larghe e con barre più basse, menu su due colonne. Con la tastiera aperta le barre scorrono con il contenuto.
+- Vista ampia, orientamento verticale e desktop invariati. Non inclusa in `rc-20261219-06`.
+
+## 20 dicembre 2026 — testata Android in orizzontale (sorgenti)
+
+- Con il telefono in orizzontale società, atleta e operatore non si sovrappongono più al contenuto della pagina. Da 600 px di larghezza stanno fra il menu e il logo, così la testata fissa è più bassa. In verticale nulla cambia.
+- Non inclusa in `rc-20261219-06`.
+
 ## 20 dicembre 2026 — avviso di nuova versione (AGGIORNAMENTI-01, sorgenti)
 
 - **Archivio e scambio:** se su GitHub c'è una versione più recente compare un avviso con il link alla pagina di download. Nessun download o installazione automatica; senza rete non compare nulla.

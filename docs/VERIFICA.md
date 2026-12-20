@@ -1,5 +1,22 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 20 dicembre 2026 — app Android in orizzontale (sorgenti)
+
+- Browser con bridge Android simulato e archivio sintetico. A 880 × 370 il grafico della progressione era alto 360 px, con i comandi fuori schermo; ora grafico (286 px) e cinque comandi da 48 px sono visibili insieme in profilo, Storici e dettaglio test con tre scale. A 700 × 340 verificato il grafico della progressione.
+- A 880 × 370 nessun testo sovrapposto né scorrimento laterale in sezioni, schede dell'Archivio e profilo, né in menu, scelta del test e modifica atleta. Rotazione orizzontale–verticale–orizzontale, Esplora e Vista ampia funzionanti.
+- In verticale (375 × 812) grafico e comandi come prima; con altezza ridotta dalla tastiera le regole orizzontali non si attivano. Desktop non riaperto: le regole valgono solo per l'app Android.
+- Modelli frontend 52 superati, TypeScript, formato e build riusciti. Backend non modificato.
+- **Emulatore** Pixel_9 API 35 x86_64, sessione di sola lettura: APK debug di prova (SHA-256 `4ac75b3d…7a38`, non un candidato) installato sopra la versione precedente con archivio sintetico conservato. Spazio della pagina 870 × 336: difetto riprodotto prima dell'aggiornamento; dopo, grafico e comandi interi in profilo, Storici e dettaglio test, nessuna sovrapposizione in sezioni, schede dell'Archivio e profilo.
+- Sull'emulatore anche: scorrimento con il dito sopra il grafico, Vista ampia e Indietro, rotazione nei due versi e in verticale, tastiera aperta nella ricerca atleti, caratteri di sistema al 130 %. Strumentale **OK (2 test)**, nessun FATAL/ANR.
+- Non provati: telefono reale, finestre di inserimento su Android (archivio di sola consultazione), interfaccia inglese.
+
+## 20 dicembre 2026 — testata Android in orizzontale (sorgenti)
+
+- Difetto riprodotto nel browser con bridge Android simulato e archivio sintetico a 880 × 370: testata di 78 px con contenuto di 102 px. Causa: altezza fissa della testata desktop oltre 760 px di larghezza.
+- Dopo la correzione nessuna sovrapposizione fra testi, rilevata da uno script sulle posizioni: sette sezioni, schede dell'Archivio e profilo a 880 × 370, 700 × 340 e 375 × 812; a 880 × 370 anche 14 finestre (inserimento, import, protocolli, gruppi, analisi di un test). Dopo l'estensione della riga unica a 600 px, a 700 px è stato ricontrollato solo il profilo.
+- Modelli frontend 52 superati, TypeScript, formato e build riusciti. Backend non modificato.
+- Non provati: APK su emulatore o telefono, caratteri di sistema ingranditi, interfaccia inglese. Non inclusa in `rc-20261219-06`.
+
 ## 20 dicembre 2026 — avviso di nuova versione (sorgenti)
 
 - Suite Python completa superata (un test saltato) prima della distinzione stabile/alpha; dopo, ripetuti solo gli 11 test di `test_updates.py`, superati. Modelli frontend 52 superati, build, linter e formato riusciti.

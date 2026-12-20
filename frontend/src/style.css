@@ -631,3 +631,107 @@ details > section {
 .stacked-form > label.check > input {
   width: auto;
 }
+/* The shared desktop header has a fixed height: above 760px (phone in landscape) the Android
+   context lines wrapped out of it, over the page. Grow with the content and use the free width. */
+.android header {
+  height: auto;
+}
+@media (min-width: 600px) {
+  .android header {
+    flex-wrap: nowrap;
+  }
+  .android header .suite-context {
+    flex: 1 1 0;
+    margin-inline: 8px;
+  }
+  .android header .brand {
+    order: 1;
+    flex-shrink: 0;
+  }
+}
+/* Phone in landscape: little height, plenty of width. min-width keeps portrait out when the
+   keyboard shortens the viewport. Keep the limits equal to landscapeView in Plot.tsx. */
+@media (orientation: landscape) and (min-width: 600px) and (max-height: 500px) {
+  .android header {
+    min-height: 0;
+    padding: 2px 0;
+  }
+  .android header .suite-context {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
+  }
+  .android header .suite-context p {
+    margin: 0;
+  }
+  .android main > details.hint {
+    margin: 8px 0;
+    padding: 0 14px;
+  }
+  .android main > details.hint > summary {
+    line-height: 48px;
+  }
+  .android .page-head {
+    align-items: center;
+    margin: 8px 0;
+  }
+  .android .page-head h1 {
+    font-size: 22px;
+    margin: 0;
+  }
+  .android .page-head .actions {
+    margin: 0;
+  }
+  .android .suite-record-list {
+    grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  }
+  /* Commands beside the chart: both stay on screen while the page scrolls. */
+  .android .suite-chart:not(.suite-chart-fullscreen) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 128px;
+    gap: 8px;
+    align-items: start;
+  }
+  .android .suite-chart:not(.suite-chart-fullscreen) > .suite-chart-tools {
+    flex-flow: column nowrap;
+    align-items: stretch;
+    gap: 4px;
+    margin: 0;
+  }
+  .android .suite-chart:not(.suite-chart-fullscreen) > .suite-chart-tools button {
+    justify-content: center;
+    padding: 4px 6px;
+    font-size: 12px;
+  }
+  .android .suite-dialog:not(.suite-dialog-fullscreen) {
+    padding: 14px 18px;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 12px);
+  }
+  .android .suite-dialog:not(.suite-dialog-fullscreen, .wide) {
+    width: 640px;
+  }
+  .android .suite-dialog:not(.suite-dialog-fullscreen) > .suite-dialog-toolbar {
+    top: -14px;
+    margin: -14px -18px 10px;
+    padding: 2px 12px 2px 18px;
+  }
+  .android .suite-dialog .suite-form-actions {
+    bottom: -14px;
+    margin-bottom: -14px;
+    padding: 4px 0;
+  }
+  .android .suite-dialog nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+/* Landscape with the keyboard open: fixed bars would hide the field being edited. */
+@media (orientation: landscape) and (min-width: 600px) and (max-height: 260px) {
+  .android header,
+  .android .suite-dialog:not(.suite-dialog-fullscreen) > .suite-dialog-toolbar,
+  .android .suite-dialog .suite-form-actions {
+    position: static;
+  }
+}

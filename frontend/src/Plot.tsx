@@ -31,6 +31,10 @@ const touchModes = new Map<HTMLElement, () => void>();
   return false;
 };
 const mobile = () => document.documentElement.classList.contains('android');
+/** Phone in landscape: same limits as the compact landscape rules in style.css. */
+const landscapeView = () => mobile() && window.innerWidth >= 600 && window.innerHeight <= 500;
+/** Sticky header (or dialog toolbar) plus spacing, so chart and commands fit one screen. */
+const landscapeChrome = 84;
 
 /** Heavy engine loads only once a figure reaches the viewport; offline bundled chunk. */
 export function Plot({
@@ -82,13 +86,22 @@ function Chart({
   expand?: () => void;
   wide?: boolean;
 }) {
-  const [viewportHeight, setViewportHeight] = useState(window.innerHeight);
+  const [viewportHeight, setViewportHeight] = useState(window.innerHeight),
+    [landscape, setLandscape] = useState(landscapeView);
   useEffect(() => {
-    const resized = () => setViewportHeight(window.innerHeight);
+    const resized = () => {
+      setViewportHeight(window.innerHeight);
+      setLandscape(landscapeView());
+    };
     window.addEventListener('resize', resized);
     return () => window.removeEventListener('resize', resized);
   }, []);
-  const wideHeight = viewportHeight;
+  const inlineHeight = Math.min(layout.height || 300, 380),
+    chartHeight = wide
+      ? viewportHeight
+      : landscape
+        ? Math.max(200, Math.min(inlineHeight, viewportHeight - landscapeChrome))
+        : inlineHeight;
   const android = mobile(),
     id = useId(),
     [mode, setMode] = useState('scroll'),
@@ -150,9 +163,13 @@ function Chart({
           ...layout
         };
         if (android) {
-          configured.height = wide ? wideHeight : Math.min(layout.height || 300, 380);
+          configured.height = chartHeight;
           configured.dragmode = mode === 'scroll' ? false : mode;
-          configured.margin = {...configured.margin, l: 50, r: 50, t: 55, b: 55};
+          configured.margin =
+            landscape && !wide
+              ? {...configured.margin, l: 58, r: layout.yaxis2 ? 50 : 16, t: 32, b: 44}
+              : {...configured.margin, l: 50, r: 50, t: 55, b: 55};
+          if (landscape && !wide) configured.font = {...configured.font, size: 11};
           configured.legend = {...configured.legend, font: {size: 11}, orientation: 'h', y: 1.02, yanchor: 'bottom'};
           configured.uirevision = plotKey + '-' + reset;
           if (view.current?.key === plotKey && view.current.reset === reset)
@@ -219,7 +236,7 @@ function Chart({
         };
       if (plotly) plotly.purge(el);
     };
-  }, [plotKey, mode, reset, attempt, wide, viewportHeight]);
+  }, [plotKey, mode, reset, attempt, wide, chartHeight, landscape]);
   const label = tr('Grafico e valori'),
     format = (v: any) =>
       v == null
@@ -337,7 +354,7 @@ function Chart({
           ref={ref}
           className={'suite-chart-surface ' + (!interacting ? 'is-scroll' : '')}
           style={{
-            minHeight: wide ? wideHeight : Math.min(layout.height || 300, 380),
+            minHeight: chartHeight,
             touchAction: android && interacting ? 'none' : undefined
           }}
           aria-describedby={android ? id : undefined}

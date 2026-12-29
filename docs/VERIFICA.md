@@ -1,5 +1,12 @@
 # Verifiche locali — Fuorigiri Performance Lab
 
+## 29 dicembre 2026 — pypdf 7.4.2 (CVE-2026-150312)
+
+- **Avviso:** [GHSA-vxwm-8m4v-3m2w](https://github.com/advisories/GHSA-vxwm-8m4v-3m2w), versioni precedenti alla 7.2.0. Nella repository pypdf è importato solo da `tests/test_archive_report_layout.py`; nel bundle Windows di `rc-20261220-01` è assente dai moduli Python inclusi e compare solo la sua cartella di licenza. Assente dai requisiti Android.
+- **Aggiornamento:** pypdf 7.4.2 installato con verifica degli hash; negli hash del lockfile cambia solo questa voce.
+- **Test**, eseguiti a gruppi di file in parallelo: Python 3.13 440 superati, 1 saltato; Python 3.12 con le versioni Android 439 superati, 2 saltati; frontend 52 superati; build e gli altri passi di `scripts/verify.py` riusciti.
+- Non eseguiti: nuovo pacchetto Windows o Android; chiusura dell'avviso Dependabot, possibile solo dopo il push.
+
 ## 20 dicembre 2026 — pubblicazione della 0.12.0-alpha.1
 
 - **Release** [`v0.12.0-alpha.1`](https://github.com/lucabnt/performance-lab/releases/tag/v0.12.0-alpha.1) pubblicata dal titolare alle 11:57 UTC, segnata come pre-release. Tag su `dfd225a`.

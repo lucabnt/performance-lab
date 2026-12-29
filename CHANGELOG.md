@@ -1,5 +1,9 @@
 # Changelog
 
+## 29 dicembre 2026 — pypdf 7.4.2 (sorgenti)
+
+- pypdf aggiornato da 6.21.4 a 7.4.2 in lockfile, hash e minimo `dev` per CVE-2026-150312 (memoria eccessiva con PDF costruiti ad arte, corretta dalla 7.2.0). È una dipendenza dei soli test: l'app non la usa e la 0.12.0-alpha.1 pubblicata non richiede una sostituzione. [Prove](docs/VERIFICA.md).
+
 ## 20 dicembre 2026 — pubblicata la 0.12.0-alpha.1
 
 - Il titolare ha pubblicato su GitHub la pre-release [`v0.12.0-alpha.1`](https://github.com/lucabnt/performance-lab/releases/tag/v0.12.0-alpha.1), da `rc-20261220-01` (commit `dfd225a`), con cinque allegati e `SHA256SUMS.txt`. Sostituisce la 0.11.0-alpha.1 come ultima versione. [Prove](docs/VERIFICA.md).
